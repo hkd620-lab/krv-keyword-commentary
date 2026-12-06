@@ -3,3 +3,7 @@ node_modules/
 .env
 .env.*
 !.env.example
+
+# Preserved intermediate local diagnostics; final reviewed evidence is committed.
+docs/m2/recheck-20261207-01/
+docs/m2/recheck-20261207-02/
