@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개역한글 키워드 주석</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Gowun+Batang:wght@400;700&display=swap">
+<style>
+/* VOICE everyday study app, calm and modern: a shipped phone app, not a printed reference book
+   IDEA an onboarding carousel of the 66 books as coloured covers you spin, then app screens of cards
+   PICTURE a 3D ring of book covers that drags and spins, under one bold white headline and a white pill button
+   COLOUR night black ground #0b0b0d, white ink, cover colours by genre; one warm gold #f5c451 marks the open keyword
+   TYPE IBM Plex Sans KR 700 for titles and UI, Gowun Batang for scripture quotes
+   LAYOUT phone: one column of screens with a sticky top bar; laptop: same screens widened to 1080px, keyword page in two columns */
+:root{color-scheme:dark;--bg:#0b0b0d;--card:#17171b;--card2:#202026;--line:#2a2a31;--ink:#f4f4f6;--mute:#a3a3ad;--gold:#f5c451}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit}
+.scr{display:none;min-height:100%}
+.scr.on{display:block}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(16px,4vw) 48px}
+/* onboarding */
+#start{display:none;flex-direction:column;align-items:center;text-align:center;padding:clamp(28px,6vh,64px) 16px 28px;overflow:hidden;min-height:100%;background:radial-gradient(120% 60% at 50% 0,#1d1d24 0,var(--bg) 60%)}
+#start.on{display:flex}
+.logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(160deg,#2c2c33,#141418);display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff22,0 8px 24px #0008}
+h1{font:700 clamp(32px,6vw,48px)/1.12 "IBM Plex Sans KR",sans-serif;letter-spacing:-.02em;margin:22px 0 10px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 auto;max-width:34ch}
+.stage{width:100%;max-width:1100px;height:300px;margin:26px 0 6px;perspective:1100px;cursor:grab;touch-action:pan-y;user-select:none;position:relative}
+.stage:active{cursor:grabbing}
+.ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.cv{position:absolute;width:128px;height:188px;left:-64px;top:-94px;border-radius:16px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;color:#111;border:0;cursor:pointer;backface-visibility:hidden;box-shadow:0 10px 30px #0009,inset 0 1px 0 #ffffff55}
+.cv small{font-size:12px;font-weight:500;opacity:.75}
+.cv b{font-size:20px;line-height:1.2;font-weight:700;word-break:keep-all}
+.cv i{font-style:normal;font-size:13px;font-weight:500}
+.hint{color:var(--mute);font-size:13px;margin:0 0 22px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border-radius:999px;border:0;background:#fff;color:#0b0b0d;font-size:17px;font-weight:700;cursor:pointer;width:min(100%,360px)}
+.pill:hover{background:var(--gold)}
+.pill:focus-visible,.ghost:focus-visible,.tile:focus-visible,.kc:focus-visible,.cv:focus-visible,.back:focus-visible,.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pill:disabled{opacity:.5;cursor:default}
+.ghost{background:none;border:0;color:var(--mute);font-size:15px;margin-top:14px;min-height:44px;cursor:pointer}
+.ghost b{color:var(--ink)}
+.load{font-size:13px;color:var(--mute);margin-top:6px;min-height:20px}
+/* top bar */
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1080px;margin:0 auto;padding:10px max(16px,4vw);display:flex;align-items:center;gap:12px;min-height:64px}
+.back{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--card2);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.back:hover{background:#2e2e36}
+.bt{flex:1;font-weight:700;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt span{color:var(--mute);font-weight:500;font-size:14px;margin-left:8px}
+h2{font:700 clamp(28px,4.4vw,40px)/1.12 "IBM Plex Sans KR",sans-serif;letter-spacing:-.02em;margin:26px 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 20px}
+/* books */
+.find{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;padding:0 16px;margin:4px 0 8px}
+.find:focus{outline:2px solid var(--gold);border-color:transparent}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font-size:15px;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:#0b0b0d;border-color:#fff;font-weight:700}
+.grp{margin:26px 0 0}
+.grp h3{font-size:15px;font-weight:500;color:var(--mute);margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.grp h3 i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{position:relative;border:0;border-radius:18px;padding:14px;min-height:112px;text-align:left;color:#111;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 1px 0 #ffffff55;transition:transform .15s}
+.tile:hover{transform:translateY(-2px)}
+.tile b{font-size:19px;line-height:1.25;word-break:keep-all}
+.tile span{font-size:13px;font-weight:500;opacity:.8}
+.tag{position:absolute;top:10px;right:10px;background:#0b0b0d;color:#fff;font-size:12px;font-weight:500;border-radius:999px;padding:2px 8px}
+/* chapters */
+.hero{border-radius:24px;padding:22px;color:#111;margin:20px 0 6px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:end}
+.hero b{font-size:clamp(30px,5vw,44px);line-height:1.08;letter-spacing:-.02em}
+.hero span{font-size:14px;font-weight:500;opacity:.8}
+.hero em{font-style:normal;grid-column:2;grid-row:1/3;font-size:15px;font-weight:700;text-align:right;white-space:nowrap}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:18px}
+.cn{position:relative;min-height:56px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer}
+.cn:hover{border-color:var(--mute)}
+.cn.has::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.legend{color:var(--mute);font-size:13px;margin:14px 0 0;display:flex;align-items:center;gap:8px}
+.legend i{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block}
+/* chapter: keywords */
+.strip{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scroll-snap-type:x proximity;scrollbar-width:none}
+.strip .chip{flex:none;scroll-snap-align:start}
+.kws{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:6px 0 0}
+.kc{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 14px;align-items:start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;color:var(--ink);cursor:pointer;min-height:120px}
+.kc:hover{background:var(--card2)}
+.kc .n{grid-row:1/4;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#111;font-weight:700}
+.kc b{font-size:19px;line-height:1.35}
+.kc span{font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kc small{font-size:13px;color:var(--gold)}
+.empty{background:var(--card);border:1px dashed #3a3a44;border-radius:20px;padding:24px;display:grid;gap:12px;justify-items:start}
+.empty p{margin:0;color:var(--mute)}
+.empty .pill{width:auto}
+.msg{font-size:14px;color:var(--mute);min-height:20px}
+details.read{margin:26px 0 0;background:var(--card);border-radius:20px;border:1px solid var(--line)}
+details.read summary{cursor:pointer;padding:16px 20px;font-weight:700;min-height:52px;list-style:none;display:flex;justify-content:space-between}
+details.read summary::after{content:"펼치기";font-weight:500;color:var(--mute);font-size:14px}
+details.read[open] summary::after{content:"접기"}
+.txt{padding:0 20px 20px;font:17px/1.95 "Gowun Batang",serif}
+.txt p{margin:0 0 6px}
+sup{font:700 12px "IBM Plex Sans KR",sans-serif;color:var(--gold);margin-right:4px;vertical-align:.35em}
+mark{background:#f5c45133;color:var(--ink);border-radius:3px;padding:0 2px}
+/* keyword page */
+.kgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:6px}
+.kh{font:700 clamp(34px,5.4vw,52px)/1.08 "IBM Plex Sans KR",sans-serif;letter-spacing:-.025em;margin:22px 0 10px;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.meta span{background:var(--card2);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--mute)}
+.meta span b{color:var(--gold);font-weight:700}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:f}
+.facts li{counter-increment:f;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;background:var(--card);border-radius:18px;padding:16px 18px;font-size:16.5px;line-height:1.75}
+.facts li::before{content:counter(f);width:34px;height:34px;border-radius:50%;background:var(--gold);color:#111;font-weight:700;display:grid;place-items:center;font-size:15px}
+.panel{background:var(--card);border-radius:20px;padding:18px 18px 16px;margin:0 0 14px}
+.ph{display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;align-items:baseline;margin:0 0 12px;font-size:14px;color:var(--mute)}
+.ph b{color:var(--ink);font-size:15px}
+.ph em{font-style:normal;color:var(--gold);font-weight:700;font-size:20px;margin-right:2px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:84px;border-bottom:1px solid #3a3a44}
+.bars span{flex:1;background:#3a3a44;border-radius:4px 4px 0 0;min-height:2px}
+.bars span.on{background:var(--gold)}
+.bars span.z{background:none}
+.ticks{display:flex;gap:3px;font-size:12px;color:var(--mute);margin-top:4px}
+.ticks span{flex:1;text-align:center;white-space:nowrap;overflow:hidden}
+.ticks span.on{color:var(--gold);font-weight:700}
+.top{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.top li{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px}
+.top li i{height:10px;border-radius:5px;background:#55555f;display:block}
+.top li.me i{background:var(--gold)}
+.top li span:last-child{text-align:right;color:var(--mute);white-space:nowrap}
+.quote{background:#f4f1ea;color:#1b1a17;border-radius:20px;padding:20px 20px 16px;margin:0 0 14px}
+.quote .ph{color:#6b675e}
+.quote .ph b{color:#1b1a17}
+.quote blockquote{margin:0;font:17px/1.95 "Gowun Batang",serif}
+.quote sup{color:#a3700a}
+.quote mark{background:#f5c45199;color:inherit}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0}
+.nav .chip{min-height:46px}
+.note{color:var(--mute);font-size:13px;margin:34px 0 0;max-width:72ch;line-height:1.7}
+.qa{margin:28px 0 0;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px}
+.qah{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin:0 0 14px}
+.qah h3{margin:0;font-size:22px;font-weight:700}
+.qah span{font-size:13px;color:var(--mute)}
+.ask{display:grid;gap:10px}
+.ask textarea,.fu textarea{width:100%;font:16px/1.6 "IBM Plex Sans KR",sans-serif;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);min-height:88px;resize:vertical}
+.fu textarea{min-height:48px;padding:11px 14px}
+.ask textarea:focus,.fu textarea:focus{outline:2px solid var(--gold);border-color:transparent}
+.sugg{display:flex;flex-wrap:wrap;gap:8px}
+.sugg .chip{font-size:14px;min-height:38px;text-align:left}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pill.sm{width:auto;min-height:46px;font-size:16px;padding:0 24px}
+.items{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.item{border-bottom:1px solid var(--line)}
+.item.live{padding:14px 0}
+.item summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:14px 0;min-height:48px}
+.item summary::-webkit-details-marker{display:none}
+.item summary::before{content:"";flex:none;width:8px;height:8px;margin-top:9px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg);transition:transform .15s}
+.item details[open] summary::before{transform:rotate(45deg)}
+.iq{font-weight:700;margin:0}
+.im{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin:0 0 6px}
+.ia{white-space:pre-wrap;margin:0 0 12px;font-size:15.5px;line-height:1.85;background:var(--bg);padding:14px 16px;border-radius:14px}
+.turn{padding-left:14px;border-left:2px solid var(--line);margin:0 0 4px}
+.tq{font-weight:700;font-size:15px;margin:6px 0 8px}
+.tq span{color:var(--gold)}
+.fu{display:flex;gap:8px;align-items:flex-end;margin:4px 0 16px}
+.fu .pill{flex:none}
+.del{font:13px "IBM Plex Sans KR",sans-serif;background:none;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
+.del:hover{color:var(--ink)}
+@media(max-width:860px){.kgrid{grid-template-columns:minmax(0,1fr);gap:8px}}
+@media(max-width:600px){.stage{height:260px}.books{grid-template-columns:repeat(2,minmax(0,1fr))}.top li{grid-template-columns:6em minmax(0,1fr) 3.5em}.ticks span:not(.lb){visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.tile,.item summary::before{transition:none}}
+</style>
+</head>
+<body>
+<section class="scr" id="start" aria-label="시작">
+  <div class="logo" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M17 9c-3-2.2-7-3-11-2.6v18.4c4-.4 8 .4 11 2.6 3-2.2 7-3 11-2.6V6.4C24 6 20 6.8 17 9z" fill="#fff"/><path d="M17 9v18.4" stroke="#0b0b0d" stroke-width="1.6"/><path d="M23 4v9l2-1.4 2 1.4V4" fill="#f5c451"/></svg></div>
+  <h1>말씀을 한 장씩,<br>키워드로 깊이.</h1>
+  <p class="lead">개역한글 66권 1,189장. 장마다 핵심 키워드를 짚고, 키워드를 누르면 해설이 열립니다.</p>
+  <div class="stage" id="stage" aria-label="성경 66권 회전 목록"><div class="ring" id="ring"></div></div>
+  <p class="hint">끌어서 성경을 돌려 보세요 · 표지를 누르면 그 권이 열립니다</p>
+  <button class="pill" id="goBooks" type="button">성경 펼치기</button>
+  <button class="ghost" id="goRuth" type="button">해설 샘플 먼저 보기: <b>룻기</b></button>
+  <p class="load" id="load" aria-live="polite">본문을 불러오는 중…</p>
+</section>
+
+<section class="scr" id="sBooks" aria-label="성경 목록">
+  <div class="bar"><div class="in"><button class="back" data-go="start" aria-label="처음 화면"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M11 3 5 9l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="bt">성경 66권</div></div></div>
+  <div class="wrap">
+    <h2>어느 권을 펼칠까요?</h2>
+    <p class="sub">점이 있는 권과 장에는 키워드 해설이 준비되어 있습니다.</p>
+    <input class="find" id="find" type="search" placeholder="권 이름 검색 (예: 요한, 시편)" aria-label="권 이름 검색" autocomplete="off">
+    <div class="tabs" id="tabs"><button class="chip" data-t="all" aria-pressed="true">전체</button><button class="chip" data-t="ot" aria-pressed="false">구약 39권</button><button class="chip" data-t="nt" aria-pressed="false">신약 27권</button><button class="chip" data-t="has" aria-pressed="false">해설 있는 권</button></div>
+    <div id="groups"></div>
+  </div>
+</section>
+
+<section class="scr" id="sBook" aria-label="장 목록">
+  <div class="bar"><div class="in"><button class="back" data-go="books" aria-label="성경 목록으로"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M11 3 5 9l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="bt" id="bookBar"></div></div></div>
+  <div class="wrap" id="bookBody"></div>
+</section>
+
+<section class="scr" id="sCh" aria-label="장 키워드">
+  <div class="bar"><div class="in"><button class="back" id="chBack" aria-label="장 목록으로"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M11 3 5 9l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="bt" id="chBar"></div></div></div>
+  <div class="wrap" id="chBody"></div>
+</section>
+
+<section class="scr" id="sKw" aria-label="키워드 해설">
+  <div class="bar"><div class="in"><button class="back" id="kwBack" aria-label="키워드 목록으로"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M11 3 5 9l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="bt" id="kwBar"></div></div></div>
+  <div class="wrap" id="kwBody"></div>
+</section>
+
+<script type="application/json" id="seed">{"7-1":[
+{"k":"모압으로 떠난 가족","t":"모압","f":["사사들이 다스리던 시대, 베들레헴에 흉년이 들자 엘리멜렉은 아내 나오미와 두 아들을 데리고 모압 땅으로 옮겨 간다. '떡집'이라는 뜻의 베들레헴에 먹을 것이 떨어졌다는 역설로 이야기가 시작된다.","두 아들은 모압 여자 오르바와 룻을 아내로 맞지만, 십 년쯤 지나 엘리멜렉과 두 아들이 모두 죽고 세 과부만 남는다.","'모압'은 룻기 네 장 모두에 나오며, 룻을 부를 때마다 '모압 여인'이라는 꼬리표가 따라붙는다. 이방 여인이라는 점이 책 전체의 긴장을 만든다."],"r":"1:1–5"},
+{"k":"돌아가라, 돌아오다","t":"돌아","f":["여호와께서 자기 백성에게 양식을 주셨다는 소식을 듣고 나오미는 고향으로 돌아가기로 한다.","나오미는 두 며느리에게 각자 어머니의 집으로 돌아가라고 세 번이나 권한다. 자신에게는 더 낳아 줄 아들도, 줄 수 있는 미래도 없기 때문이다.","1장에는 '돌아가다·돌아오다'가 되풀이된다. 오르바는 자기 백성에게 돌아가고, 룻은 나오미와 함께 '돌아온다'. 장은 두 사람이 보리 추수가 시작될 때 베들레헴에 이르렀다는 말로 끝난다."],"r":"1:6–15, 1:22"},
+{"k":"어머니의 하나님이 나의 하나님","t":"나의 하나님","f":["룻은 나오미를 떠나지 않겠다고 고백한다. 가는 곳, 머무는 곳, 백성, 하나님, 죽을 곳과 묻힐 곳까지 나오미와 함께하겠다는 다섯 겹의 약속이다.","맹세의 형식으로 끝맺는다. 죽음 말고 다른 무엇이 둘을 갈라놓으면 여호와께서 자신에게 벌을 내리시기를 원한다고 말한다. 모압 여인이 이스라엘의 하나님 이름으로 맹세하는 장면이다.","나오미는 룻의 굳은 결심을 보고 더는 말리지 않는다. 룻기 전체에서 '인애(헤세드)'가 처음으로 행동이 되는 순간이다."],"r":"1:16–18"},
+{"k":"나오미에서 마라로","t":"전능자","f":["두 사람이 베들레헴에 들어서자 온 성읍이 술렁이며 '이가 나오미냐' 하고 묻는다.","나오미는 '기쁨'이라는 뜻의 자기 이름 대신 '쓰라림'이라는 뜻의 '마라'로 불러 달라고 한다. 풍족하게 나갔다가 비어서 돌아왔다는 고백이다.","나오미는 고난의 원인을 '전능자'에게 돌린다. 하나님을 원망하는 말이지만 동시에 하나님이 여전히 자기 삶의 주인이라고 인정하는 말이기도 하다. '전능자'라는 호칭은 욥기에 가장 많이 나온다."],"r":"1:19–21"}],
+"7-2":[
+{"k":"이삭 줍기","t":"이삭을 줍","f":["룻은 나오미에게 밭에 나가 은혜를 베푸는 사람을 따라 이삭을 줍게 해 달라고 청한다.","추수할 때 떨어진 이삭은 가난한 사람과 나그네와 과부를 위해 남겨 두라는 율법이 있었다(레위기 19:9–10, 신명기 24:19). 룻은 이방인이자 과부로서 이 규정의 보호를 받는다.","룻은 아침부터 저녁까지 쉬지 않고 이삭을 주워 보리 한 에바쯤을 모은다. 성실함이 보아스의 일꾼들 입을 통해 먼저 증언된다."],"r":"2:2–3, 2:7, 2:15–17"},
+{"k":"마침 그 밭이었다","t":"우연히","f":["룻이 이삭을 주우러 간 곳이 '우연히' 엘리멜렉의 친족 보아스의 밭이었다고 기록한다.","바로 이어서 '마침' 보아스가 베들레헴에서 밭으로 온다. 이야기는 하나님을 직접 등장시키지 않고, 이런 겹치는 '우연' 속에서 섭리를 보여 준다.","보아스와 일꾼들은 '여호와께서 함께하시기를', '복 주시기를' 하고 인사를 주고받는다. 일상의 인사말 속에 하나님의 이름이 자연스럽게 들어 있다."],"r":"2:3–4"},
+{"k":"그 날개 아래","t":"날개","f":["룻은 이방 여인인 자기에게 왜 이렇게 호의를 베푸느냐고 묻는다.","보아스는 룻이 남편이 죽은 뒤 시어머니에게 한 일과 부모와 고향을 떠나 낯선 백성에게 온 일을 다 들었다고 답한다.","그리고 이스라엘의 하나님 여호와의 '날개 아래' 보호를 받으러 왔으니 온전한 상을 받기를 빈다고 축복한다. 이 '날개'라는 말은 3장에서 룻이 보아스에게 하는 요청과 이어진다."],"r":"2:10–13"},
+{"k":"기업 무를 자","t":"무를 자","f":["룻이 보아스의 이름을 전하자 나오미는 그가 우리의 가까운 친족이며 '기업을 무를 자' 가운데 하나라고 알려 준다.","기업 무를 자는 가난 때문에 팔린 친족의 땅이나 몸을 되사 주어 가문을 지키는 가까운 친족을 말한다(레위기 25:25).","이 말이 나오는 순간 이야기의 방향이 바뀐다. 나오미는 '산 자와 죽은 자에게 은혜를 그치지 않는다'며 여호와를 다시 찬양하기 시작한다."],"r":"2:19–20"}],
+"7-3":[
+{"k":"타작 마당","t":"타작 마당","f":["나오미는 룻에게 몸을 씻고 기름을 바르고 옷을 갖춰 입은 뒤 밤에 보아스가 보리를 까부르는 타작 마당으로 내려가라고 일러 준다.","보아스가 먹고 마신 뒤 눕는 곳을 보아 두었다가 그 발치 이불을 들고 누우라고 한다. 이후의 일은 보아스가 일러 줄 것이라고 말한다.","룻은 '말씀대로 다 하겠다'고 답하고 그대로 행한다. 1장에서 나오미를 따른 순종이 여기서 다시 나타난다."],"r":"3:1–7"},
+{"k":"옷자락으로 덮으소서","t":"옷자락","f":["한밤중에 놀라 깬 보아스가 누구냐고 묻자, 룻은 자신을 '당신의 시녀'라고 밝힌다.","룻은 '당신의 옷자락으로 시녀를 덮으소서, 당신은 기업을 무를 자'라고 말한다. 혼인과 보호를 청하는 표현이다.","2장에서 보아스가 빈 '여호와의 날개 아래'의 보호가, 이제 보아스 자신의 옷자락을 통해 이루어지도록 룻이 요청하는 셈이다. 같은 히브리어 낱말(카나프)이 날개와 옷자락 둘 다를 뜻한다."],"r":"3:8–9"},
+{"k":"현숙한 여자","t":"현숙한","f":["보아스는 룻이 젊은 남자를 따르지 않고 가문을 잇는 길을 택했다며, 이번 인애가 처음보다 더 크다고 말한다.","그리고 룻이 '현숙한 여자'라는 것을 온 성읍 사람이 다 안다고 말한다.","'현숙한 여인'은 잠언 31장에서 칭송하는 이상적인 여인을 가리키는 말이다. 히브리어 성경의 순서에서 룻기는 잠언 바로 뒤에 놓여, 그 여인의 실제 모습처럼 읽히기도 한다."],"r":"3:10–11"},
+{"k":"더 가까운 친족","t":"기업 무를","f":["보아스는 자신이 기업 무를 자가 맞지만 자기보다 더 가까운 친족이 있다고 밝힌다.","아침에 그 사람이 책임을 지겠다고 하면 그가 하게 두고, 원하지 않으면 여호와의 살아 계심을 두고 자신이 하겠다고 맹세한다.","보아스는 룻에게 보리를 여섯 번 되어 들려 보내며 빈손으로 시어머니에게 가지 말라고 한다. 1장에서 '비어 돌아왔다'던 나오미의 손이 다시 채워지기 시작한다."],"r":"3:12–13, 3:15–18"}],
+"7-4":[
+{"k":"성문 앞의 공증","t":"성문","f":["보아스는 성문에 올라가 앉아 있다가 지나가는 그 친족을 불러 앉히고, 성읍 장로 열 명도 함께 앉게 한다.","성문은 고대 이스라엘에서 재판과 계약이 공개적으로 이루어지던 자리였다.","그 친족은 처음에는 엘리멜렉의 밭을 사겠다고 하지만, 룻과 혼인해 죽은 자의 이름으로 기업을 이어야 한다는 말을 듣고 자기 기업에 손해가 될까 하여 물러선다."],"r":"4:1–6"},
+{"k":"신을 벗다","t":"신을 벗","f":["옛 이스라엘에서는 무르거나 바꾸는 일을 확정할 때 신을 벗어 상대에게 주는 관습이 있었다고 설명을 덧붙인다.","그 친족은 '네가 사라' 하고 신을 벗어 보아스에게 넘긴다. 권리를 넘긴다는 공적인 표시다.","신명기 25:5–10에는 형제의 아내를 맞기를 거절하는 사람의 신을 벗기는 규정이 나온다. 룻기의 장면은 이 관습과 비슷하지만 모욕이 아니라 계약의 확인으로 쓰였다."],"r":"4:7–8"},
+{"k":"증인","t":"증인","f":["보아스는 장로들과 모든 백성에게 자신이 엘리멜렉의 모든 소유를 샀고 룻을 아내로 맞는다고 선언하며 '너희가 증인'이라고 말한다.","백성과 장로들은 '우리가 증인'이라고 답하며 룻이 이스라엘의 집을 세운 라헬과 레아 같기를 축복한다.","다말이 유다에게 낳아 준 베레스의 집 같기를 비는 축복도 더해진다. 다말 역시 가문을 잇기 위해 위험을 무릅쓴 이방 여인이었다는 점에서 룻과 겹친다."],"r":"4:9–12"},
+{"k":"오벳, 다윗의 할아버지","t":"다윗","f":["보아스와 룻 사이에 아들이 태어나고, 여인들은 여호와께서 나오미에게 기업 무를 자를 끊지 않으셨다고 찬송한다.","여인들은 룻을 '일곱 아들보다 귀한 며느리'라고 부르고, 나오미는 아기를 품에 안아 기른다. 1장의 빈손이 4장에서 가득 찬 품으로 바뀐다.","아이의 이름은 오벳이며, 그는 이새의 아버지, 다윗의 할아버지가 된다. 책은 베레스에서 다윗까지 열 대의 족보로 끝나고, 마태복음 1장 예수의 족보에 룻의 이름이 다시 나온다."],"r":"4:13–22"}]}</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G=[{n:'율법서',c:'#f2b84b',a:0,b:4},{n:'역사서',c:'#ee8a5c',a:5,b:16},{n:'시가서',c:'#7fd1b9',a:17,b:21},{n:'대선지서',c:'#7fa8f5',a:22,b:26},{n:'소선지서',c:'#a9bdf7',a:27,b:38},{n:'복음서',c:'#f7d774',a:39,b:42},{n:'역사서',c:'#f0a27a',a:43,b:43},{n:'바울 서신',c:'#8fd694',a:44,b:56},{n:'일반 서신',c:'#f2a5c0',a:57,b:64},{n:'예언서',c:'#f08a8a',a:65,b:65}];
+const gOf=i=>G.find(g=>i>=g.a&&i<=g.b);
+const tint=c=>'linear-gradient(155deg,'+c+','+'color-mix(in srgb,'+c+' 70%,#000))';
+const SEED=JSON.parse($('seed').textContent);
+let B=null;const KW={...SEED};let db=null,sample=null,tab='all',fq='';
+/* ---------- carousel ---------- */
+const ring=$('ring'),stage=$('stage');
+const pick=[0,1,7,8,17,18,19,20,22,23,26,31,39,40,41,42,43,44,45,48,57,61,64,65];
+const NAMES=['창세기','출애굽기','레위기','민수기','신명기','여호수아','사사기','룻기','사무엘상','사무엘하','열왕기상','열왕기하','역대상','역대하','에스라','느헤미야','에스더','욥기','시편','잠언','전도서','아가','이사야','예레미야','예레미야애가','에스겔','다니엘','호세아','요엘','아모스','오바댜','요나','미가','나훔','하박국','스바냐','학개','스가랴','말라기','마태복음','마가복음','누가복음','요한복음','사도행전','로마서','고린도전서','고린도후서','갈라디아서','에베소서','빌립보서','골로새서','데살로니가전서','데살로니가후서','디모데전서','디모데후서','디도서','빌레몬서','히브리서','야고보서','베드로전서','베드로후서','요한일서','요한2서','요한3서','유다서','요한계시록'];
+const NCH=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
+const STEP=360/pick.length;let R=0;
+function sizeRing(){R=Math.round(pick.length*140/(2*Math.PI));}
+sizeRing();
+ring.innerHTML=pick.map((bi,i)=>{const g=gOf(bi);return '<button class="cv" type="button" data-b="'+bi+'" style="background:'+tint(g.c)+';transform:rotateY('+(i*STEP)+'deg) translateZ('+R+'px)" aria-label="'+NAMES[bi]+' 열기"><small>'+g.n+'</small><b>'+NAMES[bi]+'</b><i>'+NCH[bi]+'장</i></button>'}).join('');
+let ang=0,vel=0,drag=false,lx=0,moved=0,raf=0;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function paint(){ring.style.transform='translateZ(-'+R+'px) rotateY('+ang+'deg)'}
+function tick(){if(!drag){ang+=vel;vel*=.95;if(Math.abs(vel)<.04&&!still)vel=-.08}paint();raf=requestAnimationFrame(tick)}
+stage.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;moved=0;vel=0});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lx;lx=e.clientX;moved+=Math.abs(dx);ang+=dx*.25;vel=dx*.25});
+addEventListener('pointerup',()=>{drag=false});
+stage.addEventListener('click',e=>{const c=e.target.closest('.cv');if(c&&moved<6)go('b-'+c.dataset.b)});
+stage.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){ang+=STEP;paint()}if(e.key==='ArrowRight'){ang-=STEP;paint()}});
+/* ---------- routing ---------- */
+let lastH=null;
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!==lastH)window.scrollTo(0,0);lastH=location.hash}
+function go(h){if(location.hash==='#'+h)route();else location.hash=h}
+function route(){
+  const h=location.hash.slice(1);
+  cancelAnimationFrame(raf);
+  if(!h||h==='start'){show('start');raf=requestAnimationFrame(tick);return}
+  if(h==='books'){renderBooks();show('sBooks');return}
+  if(!B){show('start');raf=requestAnimationFrame(tick);pending=h;return}
+  const m=h.match(/^b-(\d+)(?:-(\d+))?(?:-k(\d+))?$/);
+  if(!m||+m[1]>65){go('books');return}
+  const b=+m[1],c=m[2]?+m[2]:0,k=m[3]!=null?+m[3]:-1;
+  if(!c){renderBook(b);show('sBook');return}
+  if(c>B[b][1].length){go('b-'+b);return}
+  if(k<0){renderCh(b,c);show('sCh');return}
+  const ks=KW[b+'-'+c];
+  if(!ks||!ks[k]){go('b-'+b+'-'+c);return}
+  renderKw(b,c,k);show('sKw');
+}
+let pending=null;
+addEventListener('hashchange',route);
+document.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
+$('goBooks').onclick=()=>go('books');
+$('goRuth').onclick=()=>go('b-7-1');
+/* ---------- books ---------- */
+const hasBook=b=>Object.keys(KW).some(k=>k.split('-')[0]==b);
+function renderBooks(){
+  const out=[];const seen=new Set();
+  G.forEach(g=>{
+    const list=[];for(let i=g.a;i<=g.b;i++){
+      if(tab==='ot'&&i>38)continue;if(tab==='nt'&&i<39)continue;if(tab==='has'&&!hasBook(i))continue;
+      if(fq&&!NAMES[i].includes(fq))continue;list.push(i)}
+    if(!list.length)return;
+    const key=g.n+(g.a>38?'n':'o');
+    out.push('<div class="grp"><h3><i style="background:'+g.c+'"></i>'+(g.a===43?'역사서 (신약)':g.n)+'</h3><div class="books">'+list.map(i=>'<button class="tile" data-b="'+i+'" style="background:'+tint(g.c)+'"><b>'+NAMES[i]+'</b><span>'+NCH[i]+'장</span>'+(hasBook(i)?'<em class="tag">해설</em>':'')+'</button>').join('')+'</div></div>');
+  });
+  $('groups').innerHTML=out.join('')||'<p class="sub" style="margin-top:24px">"'+esc(fq)+'"와 맞는 권이 없습니다.</p>';
+}
+$('groups').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)go('b-'+t.dataset.b)});
+$('find').addEventListener('input',e=>{fq=e.target.value.trim();renderBooks()});
+$('tabs').addEventListener('click',e=>{const t=e.target.closest('.chip');if(!t)return;tab=t.dataset.t;$('tabs').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===t));renderBooks()});
+/* ---------- book ---------- */
+function renderBook(b){
+  const g=gOf(b),n=B[b][1].length,done=[...Array(n)].filter((_,i)=>KW[b+'-'+(i+1)]).length;
+  const vs=B[b][1].reduce((a,c)=>a+c.length,0);
+  $('bookBar').innerHTML=esc(NAMES[b])+'<span>'+n+'장</span>';
+  $('bookBody').innerHTML='<div class="hero" style="background:'+tint(g.c)+'"><span>'+(b<39?'구약':'신약')+' · '+g.n+'</span><b>'+esc(NAMES[b])+'</b><em>'+n+'장<br>'+vs.toLocaleString()+'절</em></div>'+
+   '<h2>장을 고르세요</h2><p class="sub">'+(done?'해설이 준비된 장 '+done+'개 · 나머지 장은 장 화면에서 AI로 만들 수 있습니다.':'아직 해설이 없는 권입니다. 장을 열면 AI로 키워드와 해설을 만들 수 있습니다.')+'</p>'+
+   '<div class="chs">'+[...Array(n)].map((_,i)=>'<button class="cn'+(KW[b+'-'+(i+1)]?' has':'')+'" data-c="'+(i+1)+'" aria-label="'+(i+1)+'장">'+(i+1)+'</button>').join('')+'</div>'+
+   '<p class="legend"><i></i>키워드 해설이 있는 장</p>';
+  $('bookBody').querySelector('.chs').onclick=e=>{const t=e.target.closest('.cn');if(t)go('b-'+b+'-'+t.dataset.c)};
+}
+/* ---------- chapter ---------- */
+let busy=false;
+function renderCh(b,c){
+  const g=gOf(b),vv=B[b][1][c-1],ks=KW[b+'-'+c],n=B[b][1].length;
+  $('chBar').innerHTML=esc(NAMES[b])+' '+c+'장<span>'+vv.length+'절</span>';
+  $('chBack').onclick=()=>go('b-'+b);
+  let html='<div class="strip" id="strip">'+[...Array(n)].map((_,i)=>'<button class="chip" data-c="'+(i+1)+'" aria-pressed="'+(i+1===c)+'">'+(i+1)+'장</button>').join('')+'</div>';
+  html+='<h2>'+esc(NAMES[b])+' '+c+'장의 키워드</h2>';
+  if(ks){
+    html+='<p class="sub">키워드를 누르면 본문 정리, 등장 빈도, 개역한글 본문이 열립니다.'+(SEED[b+'-'+c]?'':' (AI가 만든 해설)')+'</p><div class="kws">'+
+      ks.map((k,i)=>'<button class="kc" data-k="'+i+'"><span class="n" style="background:'+g.c+'">'+(i+1)+'</span><b>'+esc(k.k)+'</b><span>'+esc(k.f[0])+'</span><small>'+esc(NAMES[b])+' '+esc(k.r)+'</small></button>').join('')+'</div>';
+  }else{
+    html+='<div class="empty"><p>이 장에는 아직 키워드 해설이 없습니다. 본문을 바탕으로 AI가 키워드 3~4개와 해설을 만들고, 만든 결과는 저장되어 다음부터 바로 열립니다.</p><button class="pill" id="gen" type="button"'+(sample&&!busy?'':' disabled')+'>'+(busy?'만드는 중…':'AI로 키워드와 해설 만들기')+'</button><p class="msg" id="gmsg">'+(sample?'':'AI 기능을 쓸 수 없는 화면이면 버튼이 꺼져 있습니다.')+'</p></div>';
+  }
+  html+='<details class="read"'+(ks?'':' open')+'><summary>본문 읽기 · 개역한글</summary><div class="txt">'+vv.map((v,i)=>'<p><sup>'+(i+1)+'</sup>'+esc(v)+'</p>').join('')+'</div></details>'+NOTE;
+  $('chBody').innerHTML=html;
+  $('strip').onclick=e=>{const t=e.target.closest('.chip');if(t)go('b-'+b+'-'+t.dataset.c)};
+  const cur=$('strip').querySelector('[aria-pressed=true]');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'});
+  const kws=$('chBody').querySelector('.kws');if(kws)kws.onclick=e=>{const t=e.target.closest('.kc');if(t)go('b-'+b+'-'+c+'-k'+t.dataset.k)};
+  const gb=$('gen');if(gb)gb.onclick=()=>gen(b,c);
+}
+/* ---------- refs & counts ---------- */
+function refs(r,c0){const out=[];let ch=c0;String(r).split(/[,;]\s*/).forEach(p=>{const m=p.trim().match(/^(?:(\d+):)?(\d+)(?:\s*[–-]\s*(\d+))?$/);if(!m)return;if(m[1])ch=+m[1];const a=+m[2],z=m[3]?+m[3]:a;for(let v=a;v<=z&&v<a+60;v++)out.push([ch,v])});return out}
+function count(t){const per=[];let all=0;const by=B.map((bk,bi)=>{let s=0;bk[1].forEach(ch=>ch.forEach(v=>{if(v.includes(t))s++}));all+=s;return[bi,s]});return{all,by}}
+function hl(s,t){const e=esc(s);if(!t)return e;const et=esc(t);return e.split(et).join('<mark>'+et+'</mark>')}
+/* ---------- keyword ---------- */
+function renderKw(b,c,k){
+  const g=gOf(b),ks=KW[b+'-'+c],x=ks[k],chs=B[b][1];
+  $('kwBar').innerHTML=esc(NAMES[b])+' '+c+'장<span>키워드 '+(k+1)+'/'+ks.length+'</span>';
+  $('kwBack').onclick=()=>go('b-'+b+'-'+c);
+  const t=x.t||'';
+  const per=chs.map(ch=>ch.filter(v=>t&&v.includes(t)).length),mx=Math.max(1,...per),inBook=per.reduce((a,v)=>a+v,0);
+  const ct=t?count(t):{all:0,by:[]};
+  const top=ct.by.filter(r=>r[1]).sort((p,q)=>q[1]-p[1]).slice(0,5);
+  if(t&&!top.some(r=>r[0]===b)&&inBook)top.push([b,inBook]);
+  const tmx=Math.max(1,...top.map(r=>r[1]));
+  const lb=new Set([1,chs.length,c]);for(let i=5;i<chs.length;i+=5)lb.add(i);
+  const vs=refs(x.r,c).filter(([h,v])=>chs[h-1]&&chs[h-1][v-1]);
+  let q='',last=0;vs.forEach(([h,v])=>{q+=(last&&last!==h?' ':'')+'<sup>'+h+':'+v+'</sup>'+hl(chs[h-1][v-1],t)+' ';last=h});
+  $('kwBody').innerHTML='<div class="kgrid"><div>'+
+   '<h1 class="kh">'+esc(x.k)+'</h1>'+
+   '<div class="meta"><span>'+esc(NAMES[b])+' '+esc(x.r)+'</span>'+(t?'<span>검색어 ‘'+esc(t)+'’ · '+esc(NAMES[b])+' <b>'+inBook+'</b>절</span>':'')+'</div>'+
+   '<ol class="facts">'+x.f.map(f=>'<li><span>'+esc(f)+'</span></li>').join('')+'</ol></div><div>'+
+   (t?'<div class="panel"><div class="ph"><b>'+esc(NAMES[b])+' 장별 등장</b><span><em>'+inBook+'</em>절</span></div>'+
+    '<div class="bars" role="img" aria-label="'+per.map((v,i)=>(i+1)+'장 '+v+'절').join(', ')+'">'+per.map((v,i)=>'<span class="'+(v?'':'z ')+(i+1===c?'on':'')+'" style="height:'+(v?Math.max(6,v/mx*100):0)+'%" title="'+(i+1)+'장 '+v+'절"></span>').join('')+'</div>'+
+    '<div class="ticks" aria-hidden="true">'+per.map((v,i)=>'<span class="'+(lb.has(i+1)?'lb ':'')+(i+1===c?'on':'')+'">'+(lb.has(i+1)||chs.length<=24?i+1:'')+'</span>').join('')+'</div></div>'+
+    '<div class="panel"><div class="ph"><b>성경 전체에서</b><span><em>'+ct.all.toLocaleString()+'</em>절</span></div><ul class="top">'+top.map(r=>'<li class="'+(r[0]===b?'me':'')+'"><span>'+NAMES[r[0]]+'</span><i style="width:'+Math.max(4,r[1]/tmx*100)+'%"></i><span>'+r[1]+'절</span></li>').join('')+'</ul></div>':'')+
+   '<div class="quote"><div class="ph"><b>개역한글 · '+esc(NAMES[b])+' '+esc(x.r)+'</b><span>대한성서공회 1961</span></div><blockquote>'+q+'</blockquote></div></div></div>'+
+   '<section class="qa" aria-label="AI 질문"><div class="qah"><h3>AI에게 질문하기</h3><span>이 키워드와 본문을 바탕으로 답합니다 · 답변은 자동 저장</span></div>'+
+   '<div class="ask"><textarea id="ask" placeholder="이 키워드에 대해 궁금한 것을 물어보세요 (Enter 전송, Shift+Enter 줄바꿈)" aria-label="질문"></textarea>'+
+   '<div class="sugg">'+['이 본문을 쉽게 풀어서 설명해 줘','연결되는 다른 성경 본문을 알려 줘','당시의 배경과 풍습을 알려 줘','오늘 신앙생활에 어떻게 적용할 수 있을까?'].map(t=>'<button class="chip" type="button">'+t+'</button>').join('')+'</div>'+
+   '<div class="row"><button class="pill sm" id="send" type="button">질문하기</button><span class="msg" id="qmsg"></span></div></div><ol class="items" id="items"></ol></section>'+
+   '<div class="nav"><button class="chip" id="pv"'+(k?'':' disabled')+'>이전 키워드</button><button class="chip" id="nx"'+(k<ks.length-1?'':' disabled')+'>다음 키워드</button><button class="chip" id="up">'+c+'장 키워드 목록</button></div>'+NOTE;
+  $('pv').onclick=()=>go('b-'+b+'-'+c+'-k'+(k-1));
+  $('nx').onclick=()=>go('b-'+b+'-'+c+'-k'+(k+1));
+  $('up').onclick=()=>go('b-'+b+'-'+c);
+  CUR={b,c,k,id:b+'-'+c+'-'+k};
+  const ta=$('ask');
+  $('kwBody').querySelectorAll('.sugg .chip').forEach(x=>x.onclick=()=>{ta.value=x.textContent;ta.focus()});
+  $('send').onclick=()=>ask(ta.value);
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();ask(ta.value)}});
+  renderQA();
+}
+/* ---------- AI Q&A ---------- */
+let CUR=null,qa=[],qb=null,lastNew=null;const openIds=new Set(),fuDraft={};
+const fmt=ms=>{const d=new Date(ms);return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const qset=t=>{const m=$('qmsg');if(m)m.textContent=t};
+function renderQA(){
+  const box=$('items');if(!box||!CUR)return;
+  const send=$('send');
+  if(!sample){send.disabled=true;qset(aiTried?'이 화면에서는 AI 질문을 쓸 수 없습니다.':'AI 기능을 불러오는 중…')}else{send.disabled=!!qb;if($('qmsg').textContent==='AI 기능을 불러오는 중…')qset('')}
+  const list=qa.filter(x=>x.kid===CUR.id);
+  let h='';
+  if(qb&&qb.kid===CUR.id&&!qb.parent)h+='<li class="item live"><p class="iq">'+esc(qb.q)+'</p><p class="im">답변 작성 중…</p><p class="ia" id="live"></p></li>';
+  h+=list.map(x=>{const key=x.id||('l'+x.at);if(lastNew&&x.at===lastNew){openIds.add(key);lastNew=null}
+    return '<li class="item"><details data-key="'+esc(key)+'"'+(openIds.has(key)?' open':'')+'><summary><p class="iq">'+esc(x.q)+'</p></summary><div class="im"><span>'+fmt(x.at)+(x.local?' · 저장 안 됨':'')+'</span>'+(x.id&&!x.local?'<button class="del" type="button" data-del="'+esc(x.id)+'">삭제</button>':'')+'</div><p class="ia">'+esc(x.a)+'</p>'+
+    (x.turns||[]).map(u=>'<div class="turn"><p class="tq"><span>↳</span> '+esc(u.q)+'</p><p class="ia">'+esc(u.a)+'</p></div>').join('')+
+    (qb&&qb.parent===x.id?'<div class="turn"><p class="tq"><span>↳</span> '+esc(qb.q)+'</p><p class="ia" id="live"></p></div>':'')+
+    (x.id&&!x.local?'<div class="fu"><textarea rows="1" data-fu="'+esc(x.id)+'" placeholder="이 답변에 이어서 질문하기" aria-label="이어서 질문">'+esc(fuDraft[x.id]||'')+'</textarea><button class="pill sm" type="button" data-fs="'+esc(x.id)+'"'+(qb?' disabled':'')+'>질문</button></div>':'')+'</details></li>'}).join('');
+  box.innerHTML=h||'<li class="msg" style="padding:14px 0">아직 저장된 질문이 없습니다. 위 예시를 눌러 시작해 보세요.</li>';
+  const lv=$('live');if(lv)lv.textContent=qb.text||'생각하는 중…';
+  box.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{d.open?openIds.add(d.dataset.key):openIds.delete(d.dataset.key)}));
+  box.querySelectorAll('[data-fu]').forEach(t=>{t.addEventListener('input',()=>{fuDraft[t.dataset.fu]=t.value});t.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();follow(t.dataset.fu,t.value)}})});
+  box.querySelectorAll('[data-fs]').forEach(x=>x.onclick=()=>follow(x.dataset.fs,fuDraft[x.dataset.fs]||''));
+  box.querySelectorAll('[data-del]').forEach(x=>x.onclick=async()=>{x.disabled=true;try{await db.collection('qa').doc(x.dataset.del).delete()}catch(e){x.disabled=false;qset('삭제하지 못했습니다.')}});
+}
+function ctx(b,c,k,q){
+  const x=KW[b+'-'+c][k],chs=B[b][1];
+  const vs=refs(x.r,c).filter(([h,v])=>chs[h-1]&&chs[h-1][v-1]).map(([h,v])=>'['+h+':'+v+'] '+chs[h-1][v-1]).join(' ');
+  return '당신은 개역한글 성경으로 공부하는 한국어 독자를 돕는 성경 공부 도우미입니다.\n'+
+   '지금 독자가 보고 있는 키워드: '+x.k+'\n본문: '+NAMES[b]+' '+c+'장 ('+x.r+')\n'+
+   '앱에 정리된 내용:\n- '+x.f.join('\n- ')+'\n개역한글(1961, 저작권 만료) 본문: '+vs+'\n\n독자의 질문: '+q+'\n\n'+
+   '한국어로 5~10문장 정도로 간결하게 답하세요. 마크다운 기호(#, **)는 쓰지 말고, 항목이 필요하면 줄 앞에 "- "를 쓰세요. '+
+   '본문이 직접 말하는 내용과 해석(교파·학자마다 다른 견해)을 구분하고, 해석이 갈리는 곳은 여러 견해를 공정하게 소개하세요. 성경 구절은 책 장:절을 밝히세요. '+
+   '개역개정·새번역·공동번역 등 저작권이 있는 한국어 번역문은 인용하지 말고, 구절을 인용할 때는 개역한글(1961)만 쓰거나 현대어로 풀어 쓰세요.';
+}
+const errMsg=e=>e&&e.code==='rate_limited'?'요청이 많습니다. 잠시 후 다시 시도해 주세요.':e&&e.code==='not_granted'?'AI 사용이 허용되지 않았습니다.':'답변을 받지 못했습니다. 다시 시도해 주세요.';
+const onT=({text})=>{if(qb)qb.text=text;const l=$('live');if(l)l.textContent=text};
+async function ask(text){
+  const q=(text||'').trim();
+  if(!q){qset('질문을 입력해 주세요.');return}
+  if(qb){qset('앞 질문의 답변을 기다리는 중입니다.');return}
+  if(!sample){qset('AI 기능을 쓸 수 없습니다.');return}
+  const {b,c,k,id}=CUR;
+  qb={kid:id,q,text:''};$('ask').value='';qset('');renderQA();
+  try{
+    const r=await sample([{role:'user',content:ctx(b,c,k,q)}],{modelTier:'quick',cache:false,onText:onT});
+    const row={kid:id,k:KW[b+'-'+c][k].k,q,a:(r.text||qb.text||'').trim()+(r.truncated?'\n(답변이 길어 일부가 잘렸습니다.)':''),at:Date.now()};
+    qb=null;lastNew=row.at;
+    if(db){try{await db.collection('qa').add(row)}catch(e){qa.unshift({...row,local:true});qset('답변을 저장하지 못했습니다.')}}
+    else{qa.unshift({...row,local:true});qset('저장 기능을 쓸 수 없어 이 화면에만 표시됩니다.')}
+  }catch(e){qb=null;qset(errMsg(e))}
+  renderQA();
+}
+async function follow(id,text){
+  const q=(text||'').trim(),x=qa.find(r=>r.id===id);if(!x)return;
+  if(!q){qset('이어서 할 질문을 입력해 주세요.');return}
+  if(qb){qset('앞 질문의 답변을 기다리는 중입니다.');return}
+  if(!sample)return;
+  const m=x.kid.match(/^(\d+)-(\d+)-(\d+)$/);if(!m||!KW[m[1]+'-'+m[2]]||!KW[m[1]+'-'+m[2]][+m[3]])return;
+  qb={kid:x.kid,parent:id,q,text:''};delete fuDraft[id];openIds.add(id);renderQA();
+  const turns=x.turns||[];
+  const msgs=[{role:'user',content:ctx(+m[1],+m[2],+m[3],x.q)},{role:'assistant',content:x.a}];
+  turns.forEach(u=>{msgs.push({role:'user',content:u.q});msgs.push({role:'assistant',content:u.a})});
+  msgs.push({role:'user',content:q+'\n\n(앞 대화에 이어서, 같은 방식으로 한국어로 답해 주세요.)'});
+  try{
+    const r=await sample(msgs,{modelTier:'quick',cache:false,onText:onT});
+    const nt=[...turns,{q,a:(r.text||qb.text||'').trim(),at:Date.now()}];
+    qb=null;x.turns=nt;
+    try{await db.collection('qa').doc(id).update({turns:nt})}catch(e){qset('이어진 답변을 저장하지 못했습니다.')}
+  }catch(e){qb=null;fuDraft[id]=q;qset(errMsg(e))}
+  renderQA();
+}
+const NOTE='<p class="note">성경 본문: 성경전서 개역한글판 © 대한성서공회 1961. 저작재산권 보호기간이 끝난 본문을 고치지 않고 그대로 실었습니다(전자본문 출처 thiagobodruk/bible ko_krv.json, 1961년 인쇄본과 전 구절 대조본은 아님). 키워드 해설은 이 앱을 위해 새로 쓴 글이며 다른 한국어 번역문을 옮기지 않았습니다. 등장 횟수는 검색어가 들어간 절의 수입니다.</p>';
+/* ---------- AI generation ---------- */
+function clean(arr,b,c){
+  const vv=B[b][1][c-1],txt=vv.join(' ');
+  if(!Array.isArray(arr))return null;
+  const out=arr.slice(0,5).map(o=>({k:String(o&&o.k||'').slice(0,40),t:String(o&&o.t||'').slice(0,20),f:(Array.isArray(o&&o.f)?o.f:[]).map(s=>String(s).slice(0,400)).filter(Boolean).slice(0,4),r:String(o&&o.r||'').slice(0,40)}))
+   .filter(o=>o.k&&o.f.length&&refs(o.r,c).length).map(o=>({...o,t:txt.includes(o.t)?o.t:''}));
+  return out.length?out:null;
+}
+async function gen(b,c){
+  if(busy||!sample)return;busy=true;renderCh(b,c);
+  const vv=B[b][1][c-1];
+  const prompt='당신은 한국어 성경 주석가입니다. 아래는 개역한글(1961) '+NAMES[b]+' '+c+'장 본문입니다.\n\n'+vv.map((v,i)=>c+':'+(i+1)+' '+v).join('\n')+
+   '\n\n이 장을 이해하는 데 핵심이 되는 키워드 3~4개를 본문 흐름 순서로 고르고, 각 키워드를 다음 방식으로 해설하세요.\n'+
+   '- k: 키워드 제목 (2~12자, 장면이나 개념을 담은 짧은 한국어)\n- t: 이 장 본문에 글자 그대로 들어 있는 검색어 (2~6자, 본문에서 그대로 복사)\n'+
+   '- f: 본문 정리 3개. 각 1~3문장의 현대 한국어. 첫째는 본문이 말하는 사실, 둘째는 세부와 배경, 셋째는 성경 다른 곳과의 연결이나 의미. 관련 구절은 책 장:절로 밝히세요.\n'+
+   '- r: 근거 구절 범위, 예: "'+c+':1–5, '+c+':12"\n'+
+   '본문이 말하는 것과 해석을 구분하고, 해석이 갈리면 단정하지 마세요. 개역개정·새번역 등 저작권 있는 번역문은 인용하지 마세요.\n'+
+   '반드시 JSON 배열만 출력하세요: [{"k":"","t":"","f":["","",""],"r":""}]';
+  let res=null,err='';
+  try{
+    let v;
+    if(typeof sample.json==='function')v=await sample.json(prompt,{modelTier:'default'});
+    else{const r=await sample(prompt,{modelTier:'default'});const s=r.text||'';v=JSON.parse(s.slice(s.indexOf('['),s.lastIndexOf(']')+1))}
+    res=clean(v,b,c);if(!res)err='해설 형식이 맞지 않았습니다. 다시 눌러 주세요.';
+  }catch(e){err=e&&e.code==='rate_limited'?'요청이 많습니다. 잠시 후 다시 시도해 주세요.':e&&e.code==='not_granted'?'AI 사용이 허용되지 않았습니다.':'해설을 만들지 못했습니다. 다시 시도해 주세요.'}
+  busy=false;
+  if(res){KW[b+'-'+c]=res;if(db){try{await db.collection('kw').doc(b+'-'+c).set({ks:res,at:Date.now()})}catch(e){err='이 화면에는 보이지만 저장하지 못했습니다.'}}else err='저장 기능이 없어 이 화면에만 보입니다.'}
+  if(location.hash==='#b-'+b+'-'+c){renderCh(b,c);const m=$('gmsg');if(m)m.textContent=err;else if(err){$('chBody').querySelector('.sub').textContent+=' '+err}}
+}
+/* ---------- load ---------- */
+const RAW={};
+function applyRaw(){if(!B)return;Object.keys(RAW).forEach(id=>{const m=id.match(/^(\d+)-(\d+)$/);if(!m||SEED[id]||!B[+m[1]]||!B[+m[1]][1][+m[2]-1])return;const v=clean(RAW[id],+m[1],+m[2]);if(v)KW[id]=v})}
+(async()=>{
+  const L=$('load');
+  try{
+    const r=await fetch('bible.json');if(!r.ok)throw 0;
+    const rd=r.body.getReader();const parts=[];let got=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;L.textContent='본문을 불러오는 중… '+(got/1048576).toFixed(1)+' MB'}
+    const buf=new Uint8Array(got);let o=0;parts.forEach(p=>{buf.set(p,o);o+=p.length});
+    B=JSON.parse(new TextDecoder().decode(buf));
+    L.textContent='66권 1,189장 31,103절 준비됨';
+    applyRaw();
+    if(pending){const p=pending;pending=null;go(p)}
+  }catch(e){L.textContent='본문을 불러오지 못했습니다. 새로고침해 주세요.'}
+})();
+let aiTried=false;
+(async()=>{try{sample=await window.claude?.use('sample')}catch(e){sample=null}
+  aiTried=true;renderQA();
+  if(location.hash.match(/^#b-\d+-\d+$/)&&B)route()})();
+(async()=>{
+  try{db=await window.claude?.use('db')}catch(e){db=null}
+  if(!db)return;
+  db.collection('kw').onSnapshot(s=>{
+    s.docs.forEach(d=>{RAW[String(d.id)]=(d.data()||{}).ks});applyRaw();
+    if(!busy&&B&&!document.activeElement?.matches('input')&&!$('sKw').classList.contains('on'))route();
+  },()=>{});
+  db.collection('qa').orderBy('at','desc').onSnapshot(s=>{
+    const local=qa.filter(x=>x.local);
+    qa=[...local,...s.docs.map(d=>{const v=d.data()||{};return{id:d.id,kid:String(v.kid||''),q:String(v.q||''),a:String(v.a||''),at:Number(v.at)||0,turns:Array.isArray(v.turns)?v.turns.map(u=>({q:String(u&&u.q||''),a:String(u&&u.a||''),at:Number(u&&u.at)||0})):[]}})];
+    renderQA();
+  },()=>qset('저장한 질문을 불러오지 못했습니다.'));
+})();
+route();
+}
+</script>
+</body>
+</html>

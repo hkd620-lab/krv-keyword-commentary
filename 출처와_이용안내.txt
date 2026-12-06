@@ -1,0 +1,8 @@
+성경전서 개역한글판 © 대한성서공회 1961
+다운로드: 2026-12-07
+전자본문 출처: https://github.com/thiagobodruk/bible/blob/master/json/ko_krv.json
+원본 JSON과 읽기용 UTF-8 TXT를 함께 보관합니다.
+확인: 66권, 1189장, 전자본문 절 항목 31103개. 1961년 인쇄본과 전 구절 대조한 자료는 아닙니다.
+저작재산권: 2011-12-31 보호기간 만료. 대한성서공회 안내에 따라 성명표시와 동일성을 준수해야 합니다.
+공식 안내: https://www.bskorea.or.kr/bbs/content.php?co_id=subpage2_3_4_1
+https://www.bskorea.or.kr/bbs/board.php?bo_table=copyright_faq&wr_id=5
