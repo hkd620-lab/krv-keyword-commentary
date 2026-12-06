@@ -28,3 +28,8 @@ test('reject malformed refs, absent terms and invalid schema',async()=>{
  const bible=await read('개역한글_1961.json'),base=await read('data/commentary/7/1.json');
  for(const mutate of [d=>d.keywords[0].refs='1:0',d=>d.keywords[0].refs='1:999',d=>d.keywords[0].refs='1:5–1',d=>d.keywords[0].refs='bad',d=>d.keywords[0].term='없는검색어XYZ',d=>d.source='unknown',d=>d.keywords[0].facts=['one']]){const d=structuredClone(base);mutate(d);assert.throws(()=>validateCommentary(d,bible));}
 });
+
+test('book catalog metadata matches original without embedding verse text', async()=>{
+ const original=await read('개역한글_1961.json');
+ assert.deepEqual(await read('data/books.json'), original.map(b=>({name:b.name,chapters:b.chapters.length,verses:b.chapters.reduce((s,ch)=>s+ch.length,0)})));
+});
