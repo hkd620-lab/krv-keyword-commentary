@@ -1,3 +1,5 @@
+import { parseRefs } from "./lib/refs.js";
+import { countByChapter, countBook } from "./lib/count.js";
 // Optional typography never blocks the first usable learning screen.
 const fontStyles = document.createElement("link");
 fontStyles.rel = "stylesheet";
@@ -125,22 +127,16 @@ function bookScreen(b) {
 }
 function verseMarkup(chapters, refs, term = "") {
   const out = [];
-  for (const part of refs.split(",")) {
-    const m = part.trim().match(/^(\d+):(\d+)(?:[–-](\d+))?$/);
-    if (!m) continue;
-    for (let v = +m[2]; v <= +(m[3] ?? m[2]); v++) {
-      const s = chapters[+m[1] - 1]?.[v - 1];
-      if (s !== undefined)
-        out.push(
-          `<p class="verse"><sup>${m[1]}:${v}</sup>${
-            term
-              ? esc(s)
-                  .split(esc(term))
-                  .join(`<mark>${esc(term)}</mark>`)
-              : esc(s)
-          }</p>`,
-        );
-    }
+  for (const { chapter, verse, text } of parseRefs(refs, chapters)) {
+    out.push(
+      `<p class="verse"><sup>${chapter}:${verse}</sup>${
+        term
+          ? esc(text)
+              .split(esc(term))
+              .join(`<mark>${esc(term)}</mark>`)
+          : esc(text)
+      }</p>`,
+    );
   }
   return out.join("");
 }
@@ -149,9 +145,7 @@ function chapterScreen(b, c, bible, d) {
 }
 function keywordScreen(b, c, k, bible, d) {
   const x = d.keywords[k],
-    per = bible.chapters.map(
-      (ch) => ch.filter((v) => v.includes(x.term)).length,
-    ),
+    per = countByChapter(bible.chapters, x.term),
     max = Math.max(...per, 1);
   return `<article class="lesson"><a class="back" href="${url(b, c)}">‹ ${esc(books[b].name)} ${c}장 키워드</a><div class="section-head"><p class="eyebrow">키워드 ${k + 1} / ${d.keywords.length}</p><span class="pill">${d.source === "ai-draft" ? "AI 초안" : "키워드 해설"}</span></div>${progress(k + 1, d.keywords.length, "현재 키워드 위치")}<h1>${esc(x.title)}</h1><p class="muted">${esc(books[b].name)} ${esc(x.refs)} · 검색어 ‘${esc(x.term)}’</p>${reviewNotice(b, c, x) ? `<p class="notice">${esc(reviewNotice(b, c, x))}</p>` : ""}<ol class="facts">${x.facts.map((f) => `<li><span>${esc(f)}</span></li>`).join("")}</ol><section class="paper"><h2>본문에서 확인하기</h2>${verseMarkup(bible.chapters, x.refs, x.term)}${copyright}</section><section><h2>이 권에서의 등장</h2><p class="muted">‘${esc(x.term)}’이 나오는 절 ${per.reduce((a, n) => a + n, 0)}개 · 같은 절은 한 번 계산</p><div class="bars" role="img" aria-label="${per.map((n, i) => `${i + 1}장 ${n}절`).join(", ")}">${per.map((n, i) => `<div class="bar ${i + 1 === c ? "active" : ""}"><span>${n}</span><i style="height:${(n / max) * 78}px"></i><label>${i + 1}장</label></div>`).join("")}</div><button class="secondary" id="global-count">성경 전체 등장 절 수 보기</button><div id="global-result" aria-live="polite"></div></section><div class="lesson-actions">${k ? `<a class="secondary" href="${url(b, c, k - 1)}">이전 키워드</a>` : ""}<button class="primary" id="next">${k + 1 === d.keywords.length ? "이 장 학습 마치기" : "읽었어요 · 다음 키워드"}</button></div></article>`;
 }
@@ -166,7 +160,7 @@ function completionScreen(b, c, d) {
         ? { b, c: c + 1, href: url(b, c + 1) }
         : { b, c, href: url(b, c) };
   last = next;
-  return `<div class="lesson"><p class="eyebrow">이번 장 살펴보기</p><h1>${esc(books[b].name)} ${c}장 학습 정리</h1><p class="muted">${d.keywords.map((x) => esc(x.title)).join(" · ")}</p><p>이번 방문에서 살펴본 키워드 ${countDone(b, c)} / ${d.keywords.length}개</p><div class="lesson-actions"><a class="secondary" href="${url(b, c)}">다시 보기</a><a class="primary" href="${next.href}">${remaining >= 0 ? "남은 키워드 읽기" : c < books[b].chapters ? "다음 장 읽기" : "룻기 다시 보기"}</a></div></div>`;
+  return `<div class="lesson"><p class="eyebrow">이번 장 살펴보기</p><h1>${esc(books[b].name)} ${c}장 학습 정리</h1><p class="muted">${d.keywords.map((x) => esc(x.title)).join(" · ")}</p><p>이번 방문에서 살펴본 키워드 ${countDone(b, c)} / ${d.keywords.length}개</p><div class="lesson-actions"><a class="secondary" href="${url(b, c)}">다시 보기</a><a class="primary" href="${next.href}">${remaining >= 0 ? "남은 키워드 읽기" : c < books[b].chapters ? "다음 장 읽기" : "이 장 다시 보기"}</a></div></div>`;
 }
 document.querySelector(".skip").addEventListener("click", (event) => {
   event.preventDefault();
@@ -222,6 +216,7 @@ async function route() {
           load(`data/bible/${b}.json`),
           index[b]?.includes(c) ? load(`data/commentary/${b}/${c}.json`) : null,
         ]);
+        if (ticket !== epoch) return;
         if (m[4]) {
           if (!d) throw Error("이 장의 학습 해설은 아직 준비되지 않았습니다.");
           html = completionScreen(b, c, d);
@@ -245,12 +240,7 @@ async function route() {
                   const bk = await load(`data/bible/${i}.json`);
                   totals.push({
                     name: books[i].name,
-                    n: bk.chapters.reduce(
-                      (s, ch) =>
-                        s +
-                        ch.filter((v) => v.includes(d.keywords[k].term)).length,
-                      0,
-                    ),
+                    n: countBook(bk, d.keywords[k].term),
                   });
                 }
                 if (ticket !== epoch) return;
