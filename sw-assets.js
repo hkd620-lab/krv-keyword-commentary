@@ -1,4 +1,4 @@
-self.KRV_REVISION="35cb6f149e940df2";
+self.KRV_REVISION="6a0d7f94fbb12d3c";
 self.KRV_BIBLE_REVISION="5b76e6372773aca9";
 self.KRV_ASSETS=[
   "app.js",
@@ -8,10 +8,10 @@ self.KRV_ASSETS=[
   "data/commentary/7/3.json",
   "data/commentary/7/4.json",
   "data/commentary/index.json",
-  "fonts/GowunBatang-Bold.woff2",
-  "fonts/GowunBatang-Regular.woff2",
-  "fonts/IBMPlexSansKR-Bold.woff2",
-  "fonts/IBMPlexSansKR-Regular.woff2",
+  "fonts/KrvStudySans-Bold.woff2",
+  "fonts/KrvStudySans-Regular.woff2",
+  "fonts/KrvStudySerif-Bold.woff2",
+  "fonts/KrvStudySerif-Regular.woff2",
   "icons/icon-192-maskable.png",
   "icons/icon-192.png",
   "icons/icon-512-maskable.png",

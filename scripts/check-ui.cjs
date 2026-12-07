@@ -22,7 +22,20 @@ fs.mkdirSync(output, { recursive: true });
   await page.goto("http://127.0.0.1:8765");
   await page
     .getByRole("heading", { name: "한 장의 말씀에서, 깊어지는 이해." })
-    .waitFor();
+    .waitFor()
+    .catch(async (error) => {
+      console.error(
+        "Startup diagnostics",
+        JSON.stringify({
+          url: page.url(),
+          headings: await page.locator("h1").allTextContents(),
+          body: (await page.locator("body").innerText()).slice(0, 1200),
+          errors,
+          requests,
+        }),
+      );
+      throw error;
+    });
   assert.equal(requests.filter((x) => /data\/bible\//.test(x)).length, 0);
   for (const width of [360, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
@@ -93,7 +106,20 @@ fs.mkdirSync(output, { recursive: true });
   await page.goto("http://127.0.0.1:8765/#start");
   await page
     .getByRole("heading", { name: "한 장의 말씀에서, 깊어지는 이해." })
-    .waitFor();
+    .waitFor()
+    .catch(async (error) => {
+      console.error(
+        "Startup diagnostics",
+        JSON.stringify({
+          url: page.url(),
+          headings: await page.locator("h1").allTextContents(),
+          body: (await page.locator("body").innerText()).slice(0, 1200),
+          errors,
+          requests,
+        }),
+      );
+      throw error;
+    });
   await page.goto("http://127.0.0.1:8765/#b-0-3");
   await page
     .getByRole("heading", { name: "창세기 3장", exact: true })
@@ -122,7 +148,7 @@ fs.mkdirSync(output, { recursive: true });
     "Regression PASS: keyboard skip, start bookmark, Ruth current chapter isolation, completion route/title/resume, progress semantics, filter group",
   );
   console.log("Screenshots:", output);
-  const omitted = await browser.newPage();
+  const omitted = await browser.newPage({ serviceWorkers: "block" });
   await omitted.route("**/data/commentary/7/2.json", async (route) => {
     const response = await route.fetch();
     const data = await response.json();

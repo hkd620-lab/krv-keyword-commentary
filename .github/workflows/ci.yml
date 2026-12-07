@@ -10,6 +10,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: node scripts/generate-sw-assets.mjs
+      - run: git diff --exit-code -- sw-assets.js
       - run: npm run check
   ui:
     runs-on: ubuntu-latest
@@ -32,3 +34,5 @@ jobs:
           node scripts/check-ui.cjs
           node scripts/check-pwa.cjs
           node scripts/check-settings.cjs
+          node scripts/stage-pages.mjs
+          node scripts/check-pages.cjs

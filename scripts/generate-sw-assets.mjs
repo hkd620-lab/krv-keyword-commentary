@@ -11,7 +11,11 @@ const assets = [
 ];
 for (const directory of ["lib", "fonts", "icons"])
   for (const f of await readdir(new URL(`${directory}/`, root)))
-    if (!f.endsWith(".txt")) assets.push(`${directory}/${f}`);
+    if (
+      !f.endsWith(".txt") &&
+      (directory !== "fonts" || f.startsWith("KrvStudy"))
+    )
+      assets.push(`${directory}/${f}`);
 const index = JSON.parse(
   await readFile(new URL("data/commentary/index.json", root)),
 );
