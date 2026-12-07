@@ -1,3 +1,4 @@
+import { APP_VERSION } from "./lib/version.js";
 import { readState, writeState } from "./lib/storage.js";
 import { initPwa } from "./lib/pwa.js";
 import { parseRefs } from "./lib/refs.js";
@@ -33,7 +34,7 @@ async function load(path) {
 }
 const restored = readState();
 let fontSize = restored.state.fontSize;
-let storageAvailable = restored.available;
+let storageAvailable = restored.available && writeState(restored.state);
 document.documentElement.dataset.fontSize = fontSize;
 const favorites = new Set(restored.state.favorites);
 let books,
@@ -131,9 +132,13 @@ function bookScreen(b) {
   const bk = books[b];
   return `<a class="back" href="#books">‹ 성경 찾기</a><p class="eyebrow">${b < 39 ? "구약" : "신약"} 성경</p><h1>${esc(bk.name)}</h1><p class="muted">${bk.chapters}장 · ${bk.verses.toLocaleString()}절${index[b] ? " · 키워드 해설 제공" : ""}</p>${b === 7 ? path() : ""}<h2>장 선택</h2><div class="chapters">${Array.from({ length: bk.chapters }, (_, i) => `<a class="chapter-tile" href="${url(b, i + 1)}" aria-label="${i + 1}장${index[b]?.includes(i + 1) ? ", 해설 있음" : ""}">${i + 1}${index[b]?.includes(i + 1) ? '<span class="dot" aria-hidden="true">●</span>' : ""}</a>`).join("")}</div>`;
 }
-function verseMarkup(chapters, refs, term = "") {
+function verseMarkup(chapters, refs, term = "", defaultChapter = null) {
   const out = [];
-  for (const { chapter, verse, text } of parseRefs(refs, chapters)) {
+  for (const { chapter, verse, text } of parseRefs(
+    refs,
+    chapters,
+    defaultChapter,
+  )) {
     out.push(
       `<p class="verse"><sup>${chapter}:${verse}</sup>${
         term
@@ -153,7 +158,22 @@ function keywordScreen(b, c, k, bible, d) {
   const x = d.keywords[k],
     per = countByChapter(bible.chapters, x.term),
     max = Math.max(...per, 1);
-  return `<article class="lesson"><a class="back" href="${url(b, c)}">‹ ${esc(books[b].name)} ${c}장 키워드</a><div class="section-head"><p class="eyebrow">키워드 ${k + 1} / ${d.keywords.length}</p><span class="pill">${d.source === "ai-draft" ? "AI 초안" : "키워드 해설"}</span></div>${progress(k + 1, d.keywords.length, "현재 키워드 위치")}<h1>${esc(x.title)}</h1><button class="secondary" id="favorite" aria-pressed="${favorites.has(`${b}-${c}-${k}`)}">${favorites.has(`${b}-${c}-${k}`) ? "즐겨찾기 해제" : "즐겨찾기"}</button><p class="muted">${esc(books[b].name)} ${esc(x.refs)} · 검색어 ‘${esc(x.term)}’</p>${reviewNotice(b, c, x) ? `<p class="notice">${esc(reviewNotice(b, c, x))}</p>` : ""}<ol class="facts">${x.facts.map((f) => `<li><span>${esc(f)}</span></li>`).join("")}</ol><section class="paper"><h2>본문에서 확인하기</h2>${verseMarkup(bible.chapters, x.refs, x.term)}${copyright}</section><section><h2>이 권에서의 등장</h2><p class="muted">‘${esc(x.term)}’이 나오는 절 ${per.reduce((a, n) => a + n, 0)}개 · 같은 절은 한 번 계산</p><div class="bars" role="img" aria-label="${per.map((n, i) => `${i + 1}장 ${n}절`).join(", ")}">${per.map((n, i) => `<div class="bar ${i + 1 === c ? "active" : ""}"><span>${n}</span><i style="height:${(n / max) * 78}px"></i><label>${i + 1}장</label></div>`).join("")}</div><button class="secondary" id="global-count">성경 전체 등장 절 수 보기</button><div id="global-result" aria-live="polite"></div></section><div class="lesson-actions">${k ? `<a class="secondary" href="${url(b, c, k - 1)}">이전 키워드</a>` : ""}<button class="primary" id="next">${k + 1 === d.keywords.length ? "이 장 학습 마치기" : "읽었어요 · 다음 키워드"}</button></div></article>`;
+  return `<article class="lesson"><a class="back" href="${url(b, c)}">‹ ${esc(books[b].name)} ${c}장 키워드</a><div class="section-head"><p class="eyebrow">키워드 ${k + 1} / ${d.keywords.length}</p><span class="pill">${d.source === "ai-draft" ? "AI 초안" : "키워드 해설"}</span></div>${progress(k + 1, d.keywords.length, "현재 키워드 위치")}<h1>${esc(x.title)}</h1><button class="secondary" id="favorite" aria-pressed="${favorites.has(`${b}-${c}-${k}`)}">즐겨찾기</button><p class="muted">${esc(books[b].name)} ${esc(x.refs)} · 검색어 ‘${esc(x.term)}’</p>${reviewNotice(b, c, x) ? `<p class="notice">${esc(reviewNotice(b, c, x))}</p>` : ""}<ol class="facts">${x.facts.map((f) => `<li><span>${esc(f)}</span></li>`).join("")}</ol><section class="paper"><h2>본문에서 확인하기</h2>${verseMarkup(bible.chapters, x.refs, x.term, c)}${copyright}</section><section><h2>이 권에서의 등장</h2><p class="muted">‘${esc(x.term)}’이 나오는 절 ${per.reduce((a, n) => a + n, 0)}개 · 같은 절은 한 번 계산</p><div class="bars" role="img" aria-label="${per.map((n, i) => `${i + 1}장 ${n}절`).join(", ")}">${per.map((n, i) => `<div class="bar ${i + 1 === c ? "active" : ""}"><span>${n}</span><i style="height:${(n / max) * 78}px"></i><label>${i + 1}장</label></div>`).join("")}</div><button class="secondary" id="global-count">성경 전체 등장 절 수 보기</button><div id="global-result" aria-live="polite"></div></section><div class="lesson-actions">${k ? `<a class="secondary" href="${url(b, c, k - 1)}">이전 키워드</a>` : ""}<button class="primary" id="next">${k + 1 === d.keywords.length ? "이 장 학습 마치기" : "읽었어요 · 다음 키워드"}</button></div></article>`;
+}
+async function cleanFavorites() {
+  for (const id of favorites) {
+    const [b, c, k] = id.split("-").map(Number);
+    if (!books[b] || c > books[b].chapters || !index[b]?.includes(c)) {
+      favorites.delete(id);
+      continue;
+    }
+    try {
+      const d = await load(`data/commentary/${b}/${c}.json`);
+      if (!d.keywords[k]) favorites.delete(id);
+    } catch {
+      /* Keep bookmarks if a temporary network error prevents validation. */
+    }
+  }
 }
 function settingsScreen() {
   return `<section class="lesson"><a class="back" href="#home">‹ 오늘의 학습</a><h1>읽기 설정과 정보</h1><h2>글자 크기</h2><div class="filters" role="group" aria-label="글자 크기">${[
@@ -176,7 +196,7 @@ function settingsScreen() {
           })
           .join("")}</ul>`
       : '<p class="muted">키워드 해설에서 즐겨찾기를 눌러 모아 보세요.</p>'
-  }<h2>이 앱에 관하여</h2><p>본문 66권 · 키워드 해설 현재 룻기 4장 제공</p><p>버전 0.5.0 · 읽기 전용 학습 앱</p><p>성경전서 개역한글판 © 대한성서공회 1961</p><p>전자본문 출처: <a href="https://github.com/thiagobodruk/bible/blob/master/json/ko_krv.json" target="_blank" rel="noopener noreferrer">thiagobodruk/bible ko_krv.json</a>. 1961년 인쇄본과 전 구절을 대조한 자료가 아닙니다. 본문 문자열은 원본을 보존합니다.</p><p>본문과 해설을 구분해 읽어 주세요. 해석에 견해 차이가 있을 수 있습니다. 룻기 전달 해설 중 검토 중인 표현은 해당 키워드에 안내합니다.</p><p>학습 기록은 이 브라우저에만 저장됩니다. 계정 동기화와 서버 전송은 하지 않습니다. 브라우저 데이터를 지우면 학습 기록도 사라집니다.</p><p>설치와 오프라인 저장 상태는 아래 ‘설치·오프라인 저장’에서 확인하세요.</p></section>`;
+  }<h2>이 앱에 관하여</h2><p>본문 66권 · 키워드 해설 현재 룻기 4장 제공</p><p>버전 ${esc(APP_VERSION)} · 읽기 전용 학습 앱</p><p>성경전서 개역한글판 © 대한성서공회 1961</p><p>전자본문 출처: <a href="https://github.com/thiagobodruk/bible/blob/master/json/ko_krv.json" target="_blank" rel="noopener noreferrer">thiagobodruk/bible ko_krv.json</a>. 1961년 인쇄본과 전 구절을 대조한 자료가 아닙니다. 본문 문자열은 원본을 보존합니다.</p><p>본문과 해설을 구분해 읽어 주세요. 해석에 견해 차이가 있을 수 있습니다. 룻기 전달 해설 중 검토 중인 표현은 해당 키워드에 안내합니다.</p><p>학습 기록은 이 브라우저에만 저장됩니다. 계정 동기화와 서버 전송은 하지 않습니다. 브라우저 데이터를 지우면 학습 기록도 사라집니다.</p><p>설치와 오프라인 저장 상태는 아래 ‘설치·오프라인 저장’에서 확인하세요.</p></section>`;
 }
 function completionScreen(b, c, d) {
   const remaining = d.keywords.findIndex(
@@ -212,6 +232,8 @@ async function route() {
       setup = () => {};
     if (h === "home") html = home();
     else if (h === "settings") {
+      await cleanFavorites();
+      if (ticket !== epoch) return;
       html = settingsScreen();
       setup = () =>
         document.querySelectorAll("[data-size]").forEach(
@@ -281,9 +303,6 @@ async function route() {
               else favorites.add(id);
               persist();
               favorite.setAttribute("aria-pressed", favorites.has(id));
-              favorite.textContent = favorites.has(id)
-                ? "즐겨찾기 해제"
-                : "즐겨찾기";
             };
             document.querySelector("#next").onclick = () => {
               completed.add(`${b}-${c}-${k}`);
@@ -323,7 +342,8 @@ async function route() {
             };
           };
         } else html = chapterScreen(b, c, bible, d);
-        if (ticket === epoch && !m[4]) last = { b, c, href: `#${h}` };
+        if (ticket === epoch && !m[4])
+          last = { b, c, href: url(b, c, k === null ? undefined : k) };
       }
     }
     if (ticket !== epoch) return;
