@@ -31,3 +31,4 @@ jobs:
           done
           node scripts/check-ui.cjs
           node scripts/check-pwa.cjs
+          node scripts/check-settings.cjs
