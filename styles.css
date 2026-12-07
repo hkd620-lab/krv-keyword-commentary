@@ -661,3 +661,35 @@ main:focus {
   color: var(--gold);
   font-size: 13px;
 }
+
+:root {
+  --reading-size: 18px;
+}
+html[data-font-size="small"] {
+  --reading-size: 16px;
+}
+html[data-font-size="large"] {
+  --reading-size: 22px;
+}
+.verse,
+.facts li {
+  font-size: var(--reading-size);
+}
+.bottom a {
+  flex: 1;
+  max-width: 150px;
+  text-align: center;
+  padding: 10px 8px;
+}
+.lesson a[href^="https"] {
+  color: var(--gold);
+  text-decoration: underline;
+}
+@media (max-width: 700px) {
+  .bottom {
+    gap: 2px;
+  }
+  .bottom a {
+    font-size: 13px;
+  }
+}

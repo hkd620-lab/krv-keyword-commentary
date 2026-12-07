@@ -1,4 +1,4 @@
-self.KRV_REVISION="cad8f43e11e96120";
+self.KRV_REVISION="35cb6f149e940df2";
 self.KRV_BIBLE_REVISION="5b76e6372773aca9";
 self.KRV_ASSETS=[
   "app.js",
@@ -21,6 +21,8 @@ self.KRV_ASSETS=[
   "lib/learning-meta.js",
   "lib/pwa.js",
   "lib/refs.js",
+  "lib/storage.js",
+  "lib/version.js",
   "manifest.webmanifest",
   "styles.css"
 ];

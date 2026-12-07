@@ -1,3 +1,5 @@
+import { APP_VERSION } from "./lib/version.js";
+import { readState, writeState } from "./lib/storage.js";
 import { initPwa } from "./lib/pwa.js";
 import { parseRefs } from "./lib/refs.js";
 import { countByChapter, countBook } from "./lib/count.js";
@@ -30,11 +32,25 @@ async function load(path) {
     );
   return cache.get(path);
 }
+const restored = readState();
+let fontSize = restored.state.fontSize;
+let storageAvailable = restored.available && writeState(restored.state);
+document.documentElement.dataset.fontSize = fontSize;
+const favorites = new Set(restored.state.favorites);
 let books,
   index,
   epoch = 0,
-  last = null;
-const completed = new Set();
+  last = restored.state.last;
+const completed = new Set(restored.state.completed);
+function persist() {
+  storageAvailable = writeState({
+    version: 1,
+    last,
+    completed: [...completed],
+    favorites: [...favorites],
+    fontSize,
+  });
+}
 const color = (i) =>
   i < 5
     ? "#f2b84b"
@@ -74,7 +90,7 @@ function home() {
     c = last?.c ?? 1,
     n = countDone(b, c),
     href = last?.href ?? url(7, 1);
-  return `<div class="home-grid"><section><div class="intro"><p class="eyebrow">오늘의 말씀 공부</p><h1>한 장의 말씀에서,<br>깊어지는 이해.</h1><p class="muted">짧은 키워드를 따라 본문과 배경을 살펴보세요.</p></div><div class="today"><div class="book-art" aria-hidden="true">${esc(books[b].name)}</div><small class="eyebrow">${last ? "이어서 살펴보기" : "첫 번째 여정"}</small><h2>${esc(books[b].name)} ${c}장</h2><p>${b === 7 ? chapterTitles[7][c] : "말씀을 한 절씩 읽어 보세요."}</p>${index[b]?.includes(c) ? progress(n, 4) + `<small class="muted">키워드 ${n} / 4개 살펴봄</small>` : ""}<a class="primary wide" href="${href}">${last ? "이어 읽기" : "룻기 학습 시작"}</a></div><div class="section quiet"><h3>내 속도로 읽어요</h3><p class="muted">한 번에 키워드 하나만 읽어도 좋습니다. 원하는 권과 장을 자유롭게 펼쳐 보세요.</p><a class="secondary" href="#books">성경 66권 찾아보기</a></div></section><section><div class="section-head"><h2>룻기, 네 장의 여정</h2><span class="pill">해설 16개</span></div><p class="muted">돌아옴에서 새로운 시작까지</p>${path()}<div class="quiet"><small class="muted">진행 표시는 이번 방문 동안 유지됩니다.<br>성경 본문과 해설은 구분해서 읽어 주세요.</small></div></section></div>`;
+  return `<div class="home-grid"><section><div class="intro"><p class="eyebrow">오늘의 말씀 공부</p><h1>한 장의 말씀에서,<br>깊어지는 이해.</h1><p class="muted">짧은 키워드를 따라 본문과 배경을 살펴보세요.</p></div><div class="today"><div class="book-art" aria-hidden="true">${esc(books[b].name)}</div><small class="eyebrow">${last ? "이어서 살펴보기" : "첫 번째 여정"}</small><h2>${esc(books[b].name)} ${c}장</h2><p>${b === 7 ? chapterTitles[7][c] : "말씀을 한 절씩 읽어 보세요."}</p>${index[b]?.includes(c) ? progress(n, 4) + `<small class="muted">키워드 ${n} / 4개 살펴봄</small>` : ""}<a class="primary wide" href="${href}">${last ? "이어 읽기" : "룻기 학습 시작"}</a></div><div class="section quiet"><h3>내 속도로 읽어요</h3><p class="muted">한 번에 키워드 하나만 읽어도 좋습니다. 원하는 권과 장을 자유롭게 펼쳐 보세요.</p><a class="secondary" href="#books">성경 66권 찾아보기</a></div></section><section><div class="section-head"><h2>룻기, 네 장의 여정</h2><span class="pill">해설 16개</span></div><p class="muted">돌아옴에서 새로운 시작까지</p>${path()}<div class="quiet"><small class="muted">${storageAvailable ? "읽은 위치와 키워드는 이 기기에 저장됩니다." : "저장할 수 없어 이번 방문 동안만 기록이 유지됩니다."}<br>성경 본문과 해설은 구분해서 읽어 주세요.</small></div></section></div>`;
 }
 function catalog() {
   return `<a class="back" href="#home">‹ 오늘의 학습</a><h1>어느 말씀을 펼칠까요?</h1><p class="muted">66권의 본문을 읽고, 룻기에서 키워드 해설을 만나세요.</p><input type="search" id="search" placeholder="성경 이름 검색" aria-label="성경 이름 검색"><div class="filters" role="group" aria-label="성경 분류">${[
@@ -142,7 +158,45 @@ function keywordScreen(b, c, k, bible, d) {
   const x = d.keywords[k],
     per = countByChapter(bible.chapters, x.term),
     max = Math.max(...per, 1);
-  return `<article class="lesson"><a class="back" href="${url(b, c)}">‹ ${esc(books[b].name)} ${c}장 키워드</a><div class="section-head"><p class="eyebrow">키워드 ${k + 1} / ${d.keywords.length}</p><span class="pill">${d.source === "ai-draft" ? "AI 초안" : "키워드 해설"}</span></div>${progress(k + 1, d.keywords.length, "현재 키워드 위치")}<h1>${esc(x.title)}</h1><p class="muted">${esc(books[b].name)} ${esc(x.refs)} · 검색어 ‘${esc(x.term)}’</p>${reviewNotice(b, c, x) ? `<p class="notice">${esc(reviewNotice(b, c, x))}</p>` : ""}<ol class="facts">${x.facts.map((f) => `<li><span>${esc(f)}</span></li>`).join("")}</ol><section class="paper"><h2>본문에서 확인하기</h2>${verseMarkup(bible.chapters, x.refs, x.term, c)}${copyright}</section><section><h2>이 권에서의 등장</h2><p class="muted">‘${esc(x.term)}’이 나오는 절 ${per.reduce((a, n) => a + n, 0)}개 · 같은 절은 한 번 계산</p><div class="bars" role="img" aria-label="${per.map((n, i) => `${i + 1}장 ${n}절`).join(", ")}">${per.map((n, i) => `<div class="bar ${i + 1 === c ? "active" : ""}"><span>${n}</span><i style="height:${(n / max) * 78}px"></i><label>${i + 1}장</label></div>`).join("")}</div><button class="secondary" id="global-count">성경 전체 등장 절 수 보기</button><div id="global-result" aria-live="polite"></div></section><div class="lesson-actions">${k ? `<a class="secondary" href="${url(b, c, k - 1)}">이전 키워드</a>` : ""}<button class="primary" id="next">${k + 1 === d.keywords.length ? "이 장 학습 마치기" : "읽었어요 · 다음 키워드"}</button></div></article>`;
+  return `<article class="lesson"><a class="back" href="${url(b, c)}">‹ ${esc(books[b].name)} ${c}장 키워드</a><div class="section-head"><p class="eyebrow">키워드 ${k + 1} / ${d.keywords.length}</p><span class="pill">${d.source === "ai-draft" ? "AI 초안" : "키워드 해설"}</span></div>${progress(k + 1, d.keywords.length, "현재 키워드 위치")}<h1>${esc(x.title)}</h1><button class="secondary" id="favorite" aria-pressed="${favorites.has(`${b}-${c}-${k}`)}">즐겨찾기</button><p class="muted">${esc(books[b].name)} ${esc(x.refs)} · 검색어 ‘${esc(x.term)}’</p>${reviewNotice(b, c, x) ? `<p class="notice">${esc(reviewNotice(b, c, x))}</p>` : ""}<ol class="facts">${x.facts.map((f) => `<li><span>${esc(f)}</span></li>`).join("")}</ol><section class="paper"><h2>본문에서 확인하기</h2>${verseMarkup(bible.chapters, x.refs, x.term, c)}${copyright}</section><section><h2>이 권에서의 등장</h2><p class="muted">‘${esc(x.term)}’이 나오는 절 ${per.reduce((a, n) => a + n, 0)}개 · 같은 절은 한 번 계산</p><div class="bars" role="img" aria-label="${per.map((n, i) => `${i + 1}장 ${n}절`).join(", ")}">${per.map((n, i) => `<div class="bar ${i + 1 === c ? "active" : ""}"><span>${n}</span><i style="height:${(n / max) * 78}px"></i><label>${i + 1}장</label></div>`).join("")}</div><button class="secondary" id="global-count">성경 전체 등장 절 수 보기</button><div id="global-result" aria-live="polite"></div></section><div class="lesson-actions">${k ? `<a class="secondary" href="${url(b, c, k - 1)}">이전 키워드</a>` : ""}<button class="primary" id="next">${k + 1 === d.keywords.length ? "이 장 학습 마치기" : "읽었어요 · 다음 키워드"}</button></div></article>`;
+}
+async function cleanFavorites() {
+  for (const id of favorites) {
+    const [b, c, k] = id.split("-").map(Number);
+    if (!books[b] || c > books[b].chapters || !index[b]?.includes(c)) {
+      favorites.delete(id);
+      continue;
+    }
+    try {
+      const d = await load(`data/commentary/${b}/${c}.json`);
+      if (!d.keywords[k]) favorites.delete(id);
+    } catch {
+      /* Keep bookmarks if a temporary network error prevents validation. */
+    }
+  }
+}
+function settingsScreen() {
+  return `<section class="lesson"><a class="back" href="#home">‹ 오늘의 학습</a><h1>읽기 설정과 정보</h1><h2>글자 크기</h2><div class="filters" role="group" aria-label="글자 크기">${[
+    ["small", "작게"],
+    ["medium", "보통"],
+    ["large", "크게"],
+  ]
+    .map(
+      ([size, label]) =>
+        `<button data-size="${size}" aria-pressed="${fontSize === size}">${label}</button>`,
+    )
+    .join(
+      "",
+    )}</div><p id="save-status" role="status">${storageAvailable ? "설정과 학습 기록을 이 기기에 저장합니다." : "이 브라우저에서는 저장할 수 없습니다. 이번 방문 동안만 유지됩니다."}</p><h2>즐겨찾기</h2>${
+    favorites.size
+      ? `<ul>${[...favorites]
+          .map((id) => {
+            const [b, c, k] = id.split("-").map(Number);
+            return `<li><a class="back" href="${url(b, c, k)}">${esc(books[b].name)} ${c}장 · 키워드 ${k + 1}</a></li>`;
+          })
+          .join("")}</ul>`
+      : '<p class="muted">키워드 해설에서 즐겨찾기를 눌러 모아 보세요.</p>'
+  }<h2>이 앱에 관하여</h2><p>본문 66권 · 키워드 해설 현재 룻기 4장 제공</p><p>버전 ${esc(APP_VERSION)} · 읽기 전용 학습 앱</p><p>성경전서 개역한글판 © 대한성서공회 1961</p><p>전자본문 출처: <a href="https://github.com/thiagobodruk/bible/blob/master/json/ko_krv.json" target="_blank" rel="noopener noreferrer">thiagobodruk/bible ko_krv.json</a>. 1961년 인쇄본과 전 구절을 대조한 자료가 아닙니다. 본문 문자열은 원본을 보존합니다.</p><p>본문과 해설을 구분해 읽어 주세요. 해석에 견해 차이가 있을 수 있습니다. 룻기 전달 해설 중 검토 중인 표현은 해당 키워드에 안내합니다.</p><p>학습 기록은 이 브라우저에만 저장됩니다. 계정 동기화와 서버 전송은 하지 않습니다. 브라우저 데이터를 지우면 학습 기록도 사라집니다.</p><p>설치와 오프라인 저장 상태는 아래 ‘설치·오프라인 저장’에서 확인하세요.</p></section>`;
 }
 function completionScreen(b, c, d) {
   const remaining = d.keywords.findIndex(
@@ -155,7 +209,7 @@ function completionScreen(b, c, d) {
         ? { b, c: c + 1, href: url(b, c + 1) }
         : { b, c, href: url(b, c) };
   last = next;
-  return `<div class="lesson"><p class="eyebrow">이번 장 살펴보기</p><h1>${esc(books[b].name)} ${c}장 학습 정리</h1><p class="muted">${d.keywords.map((x) => esc(x.title)).join(" · ")}</p><p>이번 방문에서 살펴본 키워드 ${countDone(b, c)} / ${d.keywords.length}개</p><div class="lesson-actions"><a class="secondary" href="${url(b, c)}">다시 보기</a><a class="primary" href="${next.href}">${remaining >= 0 ? "남은 키워드 읽기" : c < books[b].chapters ? "다음 장 읽기" : "이 장 다시 보기"}</a></div></div>`;
+  return `<div class="lesson"><p class="eyebrow">이번 장 살펴보기</p><h1>${esc(books[b].name)} ${c}장 학습 정리</h1><p class="muted">${d.keywords.map((x) => esc(x.title)).join(" · ")}</p><p>저장된 학습 키워드 ${countDone(b, c)} / ${d.keywords.length}개</p><div class="lesson-actions"><a class="secondary" href="${url(b, c)}">다시 보기</a><a class="primary" href="${next.href}">${remaining >= 0 ? "남은 키워드 읽기" : c < books[b].chapters ? "다음 장 읽기" : "이 장 다시 보기"}</a></div></div>`;
 }
 document.querySelector(".skip").addEventListener("click", (event) => {
   event.preventDefault();
@@ -172,10 +226,32 @@ async function route() {
     ]);
     const raw = location.hash.slice(1);
     const h = !raw || raw === "start" || raw === "main" ? "home" : raw;
+    if (last && (!books[last.b] || last.c > books[last.b].chapters))
+      last = null;
     let html,
       setup = () => {};
     if (h === "home") html = home();
-    else if (h === "books") {
+    else if (h === "settings") {
+      await cleanFavorites();
+      if (ticket !== epoch) return;
+      html = settingsScreen();
+      setup = () =>
+        document.querySelectorAll("[data-size]").forEach(
+          (button) =>
+            (button.onclick = () => {
+              fontSize = button.dataset.size;
+              document.documentElement.dataset.fontSize = fontSize;
+              persist();
+              document
+                .querySelectorAll("[data-size]")
+                .forEach((b) => b.setAttribute("aria-pressed", b === button));
+              document.querySelector("#save-status").textContent =
+                storageAvailable
+                  ? "글자 크기를 저장했습니다."
+                  : "저장할 수 없어 이번 방문 동안만 적용합니다.";
+            }),
+        );
+    } else if (h === "books") {
       html = catalog();
       setup = () => {
         let f = "all";
@@ -220,8 +296,17 @@ async function route() {
             throw Error("이 키워드는 아직 준비되지 않았습니다.");
           html = keywordScreen(b, c, k, bible, d);
           setup = () => {
+            const favorite = document.querySelector("#favorite");
+            favorite.onclick = () => {
+              const id = `${b}-${c}-${k}`;
+              if (favorites.has(id)) favorites.delete(id);
+              else favorites.add(id);
+              persist();
+              favorite.setAttribute("aria-pressed", favorites.has(id));
+            };
             document.querySelector("#next").onclick = () => {
               completed.add(`${b}-${c}-${k}`);
+              persist();
               if (k + 1 < d.keywords.length) location.hash = url(b, c, k + 1);
               else location.hash = `${url(b, c)}-done`;
             };
@@ -257,12 +342,14 @@ async function route() {
             };
           };
         } else html = chapterScreen(b, c, bible, d);
-        if (ticket === epoch && !m[4]) last = { b, c, href: `#${h}` };
+        if (ticket === epoch && !m[4])
+          last = { b, c, href: url(b, c, k === null ? undefined : k) };
       }
     }
     if (ticket !== epoch) return;
     main.innerHTML = html;
     setup();
+    persist();
     if (h.endsWith("-done")) dispatchEvent(new Event("learning-complete"));
     document.title = `${main.querySelector("h1")?.textContent ?? "학습"} | 개역한글 키워드 주석`;
     document.querySelectorAll(".bottom a").forEach((a) => {
@@ -271,7 +358,9 @@ async function route() {
           ? h === "home"
           : a.hash === "#books"
             ? h === "books"
-            : h.startsWith("b-7");
+            : a.hash === "#settings"
+              ? h === "settings"
+              : h.startsWith("b-7");
       if (active) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
