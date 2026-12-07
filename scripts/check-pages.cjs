@@ -19,6 +19,8 @@ const path = require("node:path");
       const f = path.resolve(root, rel);
       if (!f.startsWith(root + path.sep)) throw Error("outside root");
       let data = await fs.readFile(f);
+      if (rel === "app.js" && revision)
+        data = Buffer.from(data.toString() + "\n// fixture-app-revision-1");
       if (rel === "sw.js")
         data = Buffer.from(data.toString() + `\n// test update ${revision}`);
       if (rel === "sw-assets.js" && revision)
@@ -43,7 +45,7 @@ const path = require("node:path");
           ".png": "image/png",
         }[ext] || "text/plain",
       );
-      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Cache-Control", "public, max-age=600");
       res.end(data);
     } catch {
       res.writeHead(404).end();
@@ -103,6 +105,14 @@ const path = require("node:path");
     const keys = await page.evaluate(() => caches.keys());
     assert.ok(!keys.includes(oldShell));
     assert.ok(keys.includes("krv-shell-fixture-1"));
+    const appV2 = await page.evaluate(async () => {
+      const cache = await caches.open("krv-shell-fixture-1");
+      return (
+        await (await cache.match(new URL("app.js", location.href))).text()
+      ).includes("fixture-app-revision-1");
+    });
+    assert.equal(appV2, true, "new shell must bypass fresh HTTP cache");
+    console.log("Max-age=600 new app.js cache refresh PASS");
     await context.setOffline(true);
     await page.reload();
     await page.locator(".facts").waitFor();

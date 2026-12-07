@@ -15,7 +15,12 @@ export function validateCommentary(d, bible) {
   );
   for (const k of d.keywords) {
     assert.ok(typeof k.title === "string" && k.title.trim());
-    assert.ok(typeof k.term === "string" && k.term.trim());
+    assert.ok(
+      typeof k.term === "string" &&
+        k.term === k.term.trim() &&
+        Array.from(k.term).length >= 2 &&
+        Array.from(k.term).length <= 6,
+    );
     assert.ok(
       chapters[d.chapter - 1].some((v) => v.includes(k.term)),
       `Term absent: ${k.term}`,

@@ -7,7 +7,13 @@ self.addEventListener("install", (event) =>
   event.waitUntil(
     caches
       .open(SHELL)
-      .then((cache) => cache.addAll(self.KRV_ASSETS.map(absolute))),
+      .then((cache) =>
+        cache.addAll(
+          self.KRV_ASSETS.map(
+            (p) => new Request(absolute(p), { cache: "reload" }),
+          ),
+        ),
+      ),
   ),
 );
 self.addEventListener("activate", (event) =>
@@ -38,11 +44,14 @@ self.addEventListener("fetch", (event) => {
     return;
   const path = url.href.slice(self.registration.scope.length).split("?")[0];
   if (path.startsWith("data/")) {
+    const targetCache = path.startsWith("data/bible/") ? DATA : SHELL;
     const refresh = async () => {
       try {
-        const r = await fetch(event.request);
+        const r = await fetch(
+          new Request(event.request, { cache: "no-cache" }),
+        );
         if (r.ok) {
-          const cache = await caches.open(DATA);
+          const cache = await caches.open(targetCache);
           await cache.put(event.request, r.clone());
         }
         return r;
@@ -54,8 +63,7 @@ self.addEventListener("fetch", (event) => {
     event.waitUntil(pending);
     event.respondWith(
       (async () =>
-        (await (await caches.open(DATA)).match(event.request)) ||
-        (await caches.match(event.request)) ||
+        (await (await caches.open(targetCache)).match(event.request)) ||
         (await pending) ||
         new Response(
           JSON.stringify({ error: "오프라인 저장되지 않은 자료입니다." }),
@@ -64,11 +72,17 @@ self.addEventListener("fetch", (event) => {
     );
   } else if (event.request.mode === "navigate")
     event.respondWith(
-      fetch(event.request).catch(() => caches.match(absolute("index.html"))),
+      caches
+        .open(SHELL)
+        .then((cache) => cache.match(absolute("index.html")))
+        .then((cached) => cached || fetch(event.request)),
     );
   else if (self.KRV_ASSETS.includes(path))
     event.respondWith(
-      caches.match(event.request).then((r) => r || fetch(event.request)),
+      caches
+        .open(SHELL)
+        .then((cache) => cache.match(event.request))
+        .then((r) => r || fetch(event.request)),
     );
 });
 self.addEventListener("message", (event) => {
@@ -84,7 +98,11 @@ self.addEventListener("message", (event) => {
         try {
           const cache = await caches.open(DATA);
           for (let i = 0; i < 66; i++) {
-            await cache.add(absolute(`data/bible/${i}.json`));
+            await cache.add(
+              new Request(absolute(`data/bible/${i}.json`), {
+                cache: "reload",
+              }),
+            );
             port.postMessage({ progress: i + 1, total: 66 });
           }
           port.postMessage({ done: true });
