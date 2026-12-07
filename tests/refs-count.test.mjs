@@ -45,3 +45,28 @@ test("counts verses once, retains zero chapters, literal text and stable tie ord
   );
   assert.throws(() => countByChapter(chapters, ""));
 });
+
+test("commentary omitted chapter has identical validator and renderer positions", async () => {
+  const { validateCommentary } =
+    await import("../scripts/validate-commentary.mjs");
+  const { readFile } = await import("node:fs/promises");
+  const bible = JSON.parse(
+    await readFile(new URL("../개역한글_1961.json", import.meta.url)),
+  );
+  const d = JSON.parse(
+    await readFile(new URL("../data/commentary/7/2.json", import.meta.url)),
+  );
+  d.keywords[3].refs = "19–20";
+  assert.ok(validateCommentary(d, bible));
+  assert.deepEqual(
+    parseRefs(d.keywords[3].refs, bible[7].chapters, d.chapter).map(
+      (x) => x.chapter,
+    ),
+    [2, 2],
+  );
+  for (const term of ["룻", "1234567", " 모압"]) {
+    const bad = structuredClone(d);
+    bad.keywords[0].term = term;
+    assert.throws(() => validateCommentary(bad, bible));
+  }
+});

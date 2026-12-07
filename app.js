@@ -116,9 +116,13 @@ function bookScreen(b) {
   const bk = books[b];
   return `<a class="back" href="#books">‹ 성경 찾기</a><p class="eyebrow">${b < 39 ? "구약" : "신약"} 성경</p><h1>${esc(bk.name)}</h1><p class="muted">${bk.chapters}장 · ${bk.verses.toLocaleString()}절${index[b] ? " · 키워드 해설 제공" : ""}</p>${b === 7 ? path() : ""}<h2>장 선택</h2><div class="chapters">${Array.from({ length: bk.chapters }, (_, i) => `<a class="chapter-tile" href="${url(b, i + 1)}" aria-label="${i + 1}장${index[b]?.includes(i + 1) ? ", 해설 있음" : ""}">${i + 1}${index[b]?.includes(i + 1) ? '<span class="dot" aria-hidden="true">●</span>' : ""}</a>`).join("")}</div>`;
 }
-function verseMarkup(chapters, refs, term = "") {
+function verseMarkup(chapters, refs, term = "", defaultChapter = null) {
   const out = [];
-  for (const { chapter, verse, text } of parseRefs(refs, chapters)) {
+  for (const { chapter, verse, text } of parseRefs(
+    refs,
+    chapters,
+    defaultChapter,
+  )) {
     out.push(
       `<p class="verse"><sup>${chapter}:${verse}</sup>${
         term
@@ -138,7 +142,7 @@ function keywordScreen(b, c, k, bible, d) {
   const x = d.keywords[k],
     per = countByChapter(bible.chapters, x.term),
     max = Math.max(...per, 1);
-  return `<article class="lesson"><a class="back" href="${url(b, c)}">‹ ${esc(books[b].name)} ${c}장 키워드</a><div class="section-head"><p class="eyebrow">키워드 ${k + 1} / ${d.keywords.length}</p><span class="pill">${d.source === "ai-draft" ? "AI 초안" : "키워드 해설"}</span></div>${progress(k + 1, d.keywords.length, "현재 키워드 위치")}<h1>${esc(x.title)}</h1><p class="muted">${esc(books[b].name)} ${esc(x.refs)} · 검색어 ‘${esc(x.term)}’</p>${reviewNotice(b, c, x) ? `<p class="notice">${esc(reviewNotice(b, c, x))}</p>` : ""}<ol class="facts">${x.facts.map((f) => `<li><span>${esc(f)}</span></li>`).join("")}</ol><section class="paper"><h2>본문에서 확인하기</h2>${verseMarkup(bible.chapters, x.refs, x.term)}${copyright}</section><section><h2>이 권에서의 등장</h2><p class="muted">‘${esc(x.term)}’이 나오는 절 ${per.reduce((a, n) => a + n, 0)}개 · 같은 절은 한 번 계산</p><div class="bars" role="img" aria-label="${per.map((n, i) => `${i + 1}장 ${n}절`).join(", ")}">${per.map((n, i) => `<div class="bar ${i + 1 === c ? "active" : ""}"><span>${n}</span><i style="height:${(n / max) * 78}px"></i><label>${i + 1}장</label></div>`).join("")}</div><button class="secondary" id="global-count">성경 전체 등장 절 수 보기</button><div id="global-result" aria-live="polite"></div></section><div class="lesson-actions">${k ? `<a class="secondary" href="${url(b, c, k - 1)}">이전 키워드</a>` : ""}<button class="primary" id="next">${k + 1 === d.keywords.length ? "이 장 학습 마치기" : "읽었어요 · 다음 키워드"}</button></div></article>`;
+  return `<article class="lesson"><a class="back" href="${url(b, c)}">‹ ${esc(books[b].name)} ${c}장 키워드</a><div class="section-head"><p class="eyebrow">키워드 ${k + 1} / ${d.keywords.length}</p><span class="pill">${d.source === "ai-draft" ? "AI 초안" : "키워드 해설"}</span></div>${progress(k + 1, d.keywords.length, "현재 키워드 위치")}<h1>${esc(x.title)}</h1><p class="muted">${esc(books[b].name)} ${esc(x.refs)} · 검색어 ‘${esc(x.term)}’</p>${reviewNotice(b, c, x) ? `<p class="notice">${esc(reviewNotice(b, c, x))}</p>` : ""}<ol class="facts">${x.facts.map((f) => `<li><span>${esc(f)}</span></li>`).join("")}</ol><section class="paper"><h2>본문에서 확인하기</h2>${verseMarkup(bible.chapters, x.refs, x.term, c)}${copyright}</section><section><h2>이 권에서의 등장</h2><p class="muted">‘${esc(x.term)}’이 나오는 절 ${per.reduce((a, n) => a + n, 0)}개 · 같은 절은 한 번 계산</p><div class="bars" role="img" aria-label="${per.map((n, i) => `${i + 1}장 ${n}절`).join(", ")}">${per.map((n, i) => `<div class="bar ${i + 1 === c ? "active" : ""}"><span>${n}</span><i style="height:${(n / max) * 78}px"></i><label>${i + 1}장</label></div>`).join("")}</div><button class="secondary" id="global-count">성경 전체 등장 절 수 보기</button><div id="global-result" aria-live="polite"></div></section><div class="lesson-actions">${k ? `<a class="secondary" href="${url(b, c, k - 1)}">이전 키워드</a>` : ""}<button class="primary" id="next">${k + 1 === d.keywords.length ? "이 장 학습 마치기" : "읽었어요 · 다음 키워드"}</button></div></article>`;
 }
 function completionScreen(b, c, d) {
   const remaining = d.keywords.findIndex(
