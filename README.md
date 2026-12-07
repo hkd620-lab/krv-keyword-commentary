@@ -1,14 +1,26 @@
 # 개역한글 키워드 주석
 
-M1: 본문 분할, 룻기 해설 이관 및 데이터 검증. 화면과 PWA는 이후 마일스톤에서 구현합니다.
+성경 66권 본문과 룻기 4장·16개 키워드 해설을 읽는 한국어 학습 PWA입니다. 검정·금색의 오늘 학습 홈, 권/장 탐색, 본문 근거, 빈도, 글자 크기, 즐겨찾기와 이어 읽기를 제공합니다. 설치 없이도 읽을 수 있고, 전체 본문 저장 뒤에는 오프라인으로 읽습니다.
 
-## 확인
+## 로컬 확인
 
-Node.js 24 이상. 외부 패키지 설치 없이 `npm run split`, `npm run check`를 실행합니다.
-원본은 `개역한글_1961.json`, 권별 파일은 `data/bible/0.json`~`65.json`입니다. 원본의 객체 구조(name, abbrev, chapters)를 보존합니다.
-해설은 `data/commentary/7/1.json`~`4.json`, 목록은 `data/commentary/index.json`입니다.
-시제품과 전달 원본은 `handoff/`에 보존합니다. 상세 계획은 HANDOFF.md를 따릅니다.
+Node.js 24 이상, 외부 런타임 의존성 없음. `npm run check`로 데이터·단위 검증, `python3 -m http.server 8765 --bind 127.0.0.1`로 앱을 엽니다.
 
-성경전서 개역한글판 © 대한성서공회 1961
-전자본문 출처: thiagobodruk/bible ko_krv.json. 1961년 인쇄본과 전 구절을 대조한 자료가 아닙니다.
-출처와 이용 조건은 `출처와_이용안내.txt`를 참고하세요.
+- `npm run split`: 원본 JSON에서 66권과 책 메타데이터 재생성
+- `npm run pwa`: 앱 셸 자산과 내용 해시 기반 서비스 워커 버전 갱신. 런타임 파일 변경 뒤 실행하고 생성된 sw-assets.js를 커밋합니다.
+- `npm run stage`: 새 `_site/`에 공개할 런타임 파일만 복사. 기존 폴더를 덮어쓰지 않습니다. PAGES_OUTPUT으로 새 경로 지정 가능.
+- Playwright 개발 검증: `scripts/check-ui.cjs`, `check-pwa.cjs`, `check-settings.cjs`, `check-pages.cjs`. 기본은 Playwright Chromium, BROWSER_CHANNEL=chrome으로 로컬 Chrome 선택. PLAYWRIGHT_MODULE에 외부 임시 설치 모듈 경로 지정 가능. UI 캡처는 기본 새 임시 폴더로 저장됩니다.
+
+## 공개 배포
+
+GitHub Pages는 Actions 방식으로 설정했습니다. `main` 푸시 시 단위 검증→서비스 워커 자산 정합성 확인→런타임 선별→공개 배포합니다. main 외 브랜치의 수동 실행은 배포하지 않습니다. 저장소 하위 경로를 지원합니다. 공개 URL은 실제 첫 배포 성공 뒤 사용 가능합니다.
+
+PR은 M1→M2→M3→M4→M5→M6 순서로 의존합니다. CC 독립 검토 뒤 허 대표가 순서대로 병합합니다. 앞 PR 병합 후 다음 PR의 기준을 main으로 바꿉니다.
+
+## 자료와 출처
+
+성경전서 개역한글판 © 대한성서공회 1961. 전자본문 출처: thiagobodruk/bible ko_krv.json. 1961년 인쇄본과 전 구절을 대조한 자료가 아닙니다. 본문 문자열은 원본 그대로 보존합니다. `출처와_이용안내.txt`, `HANDOFF.md`를 참고하세요.
+
+전달 원본 `handoff/`는 변경하지 않습니다. 룻기 해설 중 사실관계 검토 사항 2건은 화면에 별도 안내합니다. 해설 검토 확정과 범위 확대는 후속 작업입니다. 글꼴 라이선스는 fonts/에 포함합니다. 계정·결제·AI API 호출은 현재 구현 범위에 없습니다.
+
+글꼴 최적화: 원본은 fonts/에 보존하고 현재 콘텐츠용 KRV Study Sans/Serif 파생 파일만 배포합니다. 텍스트를 추가하면 개발 환경에 fonttools·brotli를 설치하고 `python3 scripts/subset-fonts.py`, `npm run pwa`를 실행합니다.

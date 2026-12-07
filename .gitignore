@@ -7,3 +7,9 @@ node_modules/
 # Preserved intermediate local diagnostics; final reviewed evidence is committed.
 docs/m2/recheck-20261207-01/
 docs/m2/recheck-20261207-02/
+
+_site/
+
+_site-*/
+
+docs/m6/final-20261207/

@@ -4,3 +4,5 @@ https://github.com/google/fonts/tree/main/ofl/gowunbatang
 Regular and Bold TTF files converted losslessly to WOFF2 with fontTools.
 Licenses are preserved as IBMPlexSansKR-OFL.txt and GowunBatang-OFL.txt.
 Downloaded 2026-12-07. No third-party font requests are made by the app.
+
+KrvStudySans / KrvStudySerif are character-subset derivatives for the current app and Bible. Internal font names are renamed to KRV Study Sans / Serif in compliance with reserved-font-name conditions. Full WOFF2 sources above remain unmodified; only subset files are deployed and cached. Regenerate with scripts/subset-fonts.py after adding text.

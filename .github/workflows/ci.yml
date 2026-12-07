@@ -32,3 +32,5 @@ jobs:
           node scripts/check-ui.cjs
           node scripts/check-pwa.cjs
           node scripts/check-settings.cjs
+          node scripts/stage-pages.mjs
+          node scripts/check-pages.cjs

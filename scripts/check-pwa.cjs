@@ -102,7 +102,7 @@ const assert = require("node:assert/strict");
   await page.locator(".facts").waitFor();
   assert.equal(await page.locator(".copyright").count(), 1);
   assert.ok(
-    await page.evaluate(() => document.fonts.check('16px "Gowun Batang"')),
+    await page.evaluate(() => document.fonts.check('16px "KRV Study Serif"')),
   );
   assert.deepEqual(errors, []);
   console.log(

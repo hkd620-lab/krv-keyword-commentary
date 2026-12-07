@@ -1,30 +1,30 @@
 @font-face {
-  font-family: "IBM Plex Sans KR";
+  font-family: "KRV Study Sans";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("fonts/IBMPlexSansKR-Regular.woff2") format("woff2");
+  src: url("fonts/KrvStudySans-Regular.woff2") format("woff2");
 }
 @font-face {
-  font-family: "IBM Plex Sans KR";
+  font-family: "KRV Study Sans";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("fonts/IBMPlexSansKR-Bold.woff2") format("woff2");
+  src: url("fonts/KrvStudySans-Bold.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Gowun Batang";
+  font-family: "KRV Study Serif";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("fonts/GowunBatang-Regular.woff2") format("woff2");
+  src: url("fonts/KrvStudySerif-Regular.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Gowun Batang";
+  font-family: "KRV Study Serif";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("fonts/GowunBatang-Bold.woff2") format("woff2");
+  src: url("fonts/KrvStudySerif-Bold.woff2") format("woff2");
 }
 :root {
   color-scheme: dark;
@@ -43,7 +43,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    16px/1.65 "IBM Plex Sans KR",
+    16px/1.65 "KRV Study Sans",
     sans-serif;
 }
 a {
@@ -170,7 +170,7 @@ small {
   place-items: center;
   color: var(--gold);
   font:
-    26px "Gowun Batang",
+    26px "KRV Study Serif",
     serif;
   transform: rotate(8deg);
   margin: 10px 10px 15px 24px;
@@ -450,18 +450,18 @@ input[type="search"] {
 }
 .paper h2 {
   font:
-    700 20px "IBM Plex Sans KR",
+    700 20px "KRV Study Sans",
     sans-serif;
 }
 .verse {
   font:
-    18px/1.95 "Gowun Batang",
+    18px/1.95 "KRV Study Serif",
     serif;
   margin-bottom: 18px;
 }
 .verse sup {
   font:
-    12px "IBM Plex Sans KR",
+    12px "KRV Study Sans",
     sans-serif;
   color: #716957;
   margin-right: 9px;
@@ -472,7 +472,7 @@ mark {
 }
 .copyright {
   font:
-    12px/1.6 "IBM Plex Sans KR",
+    12px/1.6 "KRV Study Sans",
     sans-serif;
   opacity: 0.85;
   border-top: 1px solid #9997;
