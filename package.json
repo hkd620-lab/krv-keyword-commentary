@@ -1,0 +1,1 @@
+{"name":"krv-keyword-commentary","private":true,"type":"module","scripts":{"split":"node scripts/split-bible.mjs","validate":"node scripts/validate-commentary.mjs","test":"node --test","check":"npm run validate && npm test"}}
