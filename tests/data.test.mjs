@@ -42,3 +42,13 @@ test('UI review notices follow term and refs rather than position/title', async(
  assert.equal(reviewNotice(0,1,d.keywords[0]),'');
  assert.equal(reviewNotice(7,1,{...d.keywords[0],refs:'1:6'}),'');
 });
+
+test('PWA shell lists existing local assets and installable icons',async()=>{
+ const {runInNewContext}=await import('node:vm');const scope={self:{}};
+ runInNewContext(await readFile(new URL('sw-assets.js',root),'utf8'),scope);
+ assert.ok(scope.self.KRV_REVISION);assert.ok(scope.self.KRV_BIBLE_REVISION);
+ for(const path of scope.self.KRV_ASSETS)assert.ok((await readFile(new URL(path,root))).length);
+ assert.equal(scope.self.KRV_ASSETS.some(p=>p.startsWith('data/bible/')),false);
+ const manifest=await read('manifest.webmanifest');assert.equal(manifest.display,'standalone');assert.equal(manifest.scope,'./');
+ for(const icon of manifest.icons){const bytes=await readFile(new URL(icon.src,root));const size=Number(icon.sizes.split('x')[0]);assert.equal(bytes.readUInt32BE(16),size);assert.equal(bytes.readUInt32BE(20),size);}
+});

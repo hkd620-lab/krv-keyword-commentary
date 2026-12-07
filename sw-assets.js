@@ -1,0 +1,26 @@
+self.KRV_REVISION="cad8f43e11e96120";
+self.KRV_BIBLE_REVISION="5b76e6372773aca9";
+self.KRV_ASSETS=[
+  "app.js",
+  "data/books.json",
+  "data/commentary/7/1.json",
+  "data/commentary/7/2.json",
+  "data/commentary/7/3.json",
+  "data/commentary/7/4.json",
+  "data/commentary/index.json",
+  "fonts/GowunBatang-Bold.woff2",
+  "fonts/GowunBatang-Regular.woff2",
+  "fonts/IBMPlexSansKR-Bold.woff2",
+  "fonts/IBMPlexSansKR-Regular.woff2",
+  "icons/icon-192-maskable.png",
+  "icons/icon-192.png",
+  "icons/icon-512-maskable.png",
+  "icons/icon-512.png",
+  "index.html",
+  "lib/count.js",
+  "lib/learning-meta.js",
+  "lib/pwa.js",
+  "lib/refs.js",
+  "manifest.webmanifest",
+  "styles.css"
+];

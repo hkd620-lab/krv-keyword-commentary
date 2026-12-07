@@ -1,15 +1,6 @@
+import { initPwa } from "./lib/pwa.js";
 import { parseRefs } from "./lib/refs.js";
 import { countByChapter, countBook } from "./lib/count.js";
-// Optional typography never blocks the first usable learning screen.
-const fontStyles = document.createElement("link");
-fontStyles.rel = "stylesheet";
-fontStyles.href =
-  "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;700&family=Gowun+Batang:wght@400;700&display=optional";
-fontStyles.media = "print";
-fontStyles.addEventListener("load", () => {
-  fontStyles.media = "all";
-});
-document.head.append(fontStyles);
 import { chapterTitles, reviewNotice } from "./lib/learning-meta.js";
 const main = document.querySelector("main");
 const esc = (s) =>
@@ -272,6 +263,7 @@ async function route() {
     if (ticket !== epoch) return;
     main.innerHTML = html;
     setup();
+    if (h.endsWith("-done")) dispatchEvent(new Event("learning-complete"));
     document.title = `${main.querySelector("h1")?.textContent ?? "학습"} | 개역한글 키워드 주석`;
     document.querySelectorAll(".bottom a").forEach((a) => {
       const active =
@@ -293,3 +285,5 @@ async function route() {
 }
 addEventListener("hashchange", route);
 route();
+
+initPwa();

@@ -30,3 +30,4 @@ jobs:
             sleep 1
           done
           node scripts/check-ui.cjs
+          node scripts/check-pwa.cjs

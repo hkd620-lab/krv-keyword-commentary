@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0b0b0d" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
     <title>개역한글 키워드 주석</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -13,9 +15,30 @@
       <a class="brand" href="#home"
         ><span class="logo" aria-hidden="true">冊</span
         ><span>개역한글<small>키워드 주석</small></span></a
+      ><span id="connection-status" role="status"></span
       ><span class="header-note">한 장씩, 깊이 읽는 성경</span>
     </header>
+    <aside id="install-banner" class="pwa-tools" hidden>
+      <p id="install-help"></p>
+      <button id="install-app" class="primary">홈 화면에 추가</button
+      ><button id="install-dismiss" class="secondary">나중에</button>
+    </aside>
     <main id="main" tabindex="-1"></main>
+    <section class="pwa-tools" id="offline-tools">
+      <details id="offline-controls">
+        <summary>설치·오프라인 저장</summary>
+        <p id="offline-message" role="status">
+          오프라인 읽기를 준비하고 있습니다.
+        </p>
+        <button id="download-bible" class="secondary" disabled>
+          전체 본문 오프라인 저장</button
+        ><button id="update-app" class="secondary" hidden>새 버전 적용</button>
+        <p class="muted">
+          처음 보는 권은 온라인 연결이 필요합니다. 전체 저장 뒤에는 모든 권을
+          오프라인으로 읽을 수 있습니다.
+        </p>
+      </details>
+    </section>
     <nav class="bottom" aria-label="주 메뉴">
       <a href="#home">오늘의 학습</a><a href="#books">성경 찾기</a
       ><a href="#b-7">룻기 여정</a>
