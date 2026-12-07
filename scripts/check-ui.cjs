@@ -122,6 +122,21 @@ fs.mkdirSync(output, { recursive: true });
     "Regression PASS: keyboard skip, start bookmark, Ruth current chapter isolation, completion route/title/resume, progress semantics, filter group",
   );
   console.log("Screenshots:", output);
+  const omitted = await browser.newPage();
+  await omitted.route("**/data/commentary/7/2.json", async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    data.keywords[3].refs = "19–20";
+    await route.fulfill({ response, json: data });
+  });
+  await omitted.goto("http://127.0.0.1:8765/#b-7-2-k3");
+  await omitted.locator(".facts").waitFor();
+  assert.equal(await omitted.locator(".verse").count(), 2);
+  assert.equal(
+    await omitted.locator(".verse sup").first().textContent(),
+    "2:19",
+  );
+  console.log("Omitted chapter renderer PASS");
   assert.deepEqual(errors, []);
   console.log(
     "PASS: 3 widths, 16 keywords, copyright, lazy loading, next/resume, search/filter, invalid routes, global counts, zero JS errors",
