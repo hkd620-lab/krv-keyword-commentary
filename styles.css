@@ -810,6 +810,10 @@ html[data-font-size="large"] {
   gap: 8px;
   margin-block: 8px;
 }
+#sermon-print:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
 .sermon-writing {
   margin-block: 16px;
 }
@@ -817,6 +821,8 @@ html[data-font-size="large"] {
   margin-top: 8px;
 }
 #sermon-list {
+  max-block-size: min(38vh, 320px);
+  overflow-y: auto;
   list-style: none;
   padding: 0;
 }
@@ -871,7 +877,9 @@ html[data-font-size="large"] {
     color: black;
   }
   body:has(#sermon-pulpit:not([hidden])) > :not(main),
-  #sermon-pulpit .sermon-pulpit-actions {
+  #sermon-pulpit .sermon-pulpit-actions,
+  #sermon-pulpit-status,
+  #sermon-pulpit:not([data-print-ready]) .sermon-pulpit-paper {
     display: none;
   }
   body:has(#sermon-pulpit:not([hidden])) main,

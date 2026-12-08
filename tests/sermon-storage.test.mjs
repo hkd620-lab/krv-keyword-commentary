@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   decodeSermonBackup, encodeSermonBackup, mergeSermonBackups,
+  sermonNoteLimit, SermonNoteLimitError,
 } from "../lib/sermon-storage.js";
 
 const draft = {
@@ -37,10 +38,45 @@ test("sermon restore preserves both versions without adding duplicates on retry"
     notes: [draft, { ...incoming, id: newId }],
     added: 1,
     conflicts: 1,
+    skipped: 0,
   });
   assert.deepEqual(mergeSermonBackups(merged.notes, [incoming]), {
     notes: merged.notes,
     added: 0,
     conflicts: 0,
+    skipped: 0,
+  });
+});
+
+test("sermon restore does not multiply edited notes when backups travel between devices", () => {
+  const edited = { ...draft, outline: "기기 B에서 수정한 개요" };
+  const copyId = "b".repeat(32);
+  const transferred = mergeSermonBackups([draft], [edited], () => copyId);
+  const onB = mergeSermonBackups([edited], transferred.notes, () => "c".repeat(32));
+  assert.equal(onB.added, 1);
+  assert.deepEqual(onB.notes.map((note) => note.outline), [edited.outline, draft.outline]);
+  assert.equal(mergeSermonBackups(transferred.notes, onB.notes).added, 0);
+  assert.equal(mergeSermonBackups(onB.notes, transferred.notes).added, 0);
+});
+
+test("sermon restore fills only free slots and reports additional unique notes", () => {
+  const full = Array.from({ length: sermonNoteLimit }, (_, index) => ({
+    ...draft, id: index.toString(16).padStart(32, "0"), title: "설교 " + index,
+  }));
+  const extra = { ...draft, id: "e".repeat(32), title: "추가 설교" };
+  const renamedDuplicate = { ...full[0], id: "f".repeat(32) };
+  const incoming = [full.at(-1), extra, renamedDuplicate];
+  assert.throws(() => decodeSermonBackup(encodeSermonBackup([...full, extra])), SermonNoteLimitError);
+  assert.deepEqual(mergeSermonBackups(full.slice(0, -1), incoming), {
+    notes: full,
+    added: 1,
+    conflicts: 0,
+    skipped: 1,
+  });
+  assert.deepEqual(mergeSermonBackups(full, incoming), {
+    notes: full,
+    added: 0,
+    conflicts: 0,
+    skipped: 1,
   });
 });
