@@ -52,15 +52,9 @@
         },
         {
           "id": "7-1-moab-f3",
-          "type": "interpretation",
-          "text": "'모압'은 룻기 네 장 모두에 나오며, 룻을 부를 때마다 '모압 여인'이라는 꼬리표가 따라붙는다. 이방 여인이라는 점이 책 전체의 긴장을 만든다.",
+          "type": "observation",
+          "text": "개역한글 본문에서 ‘모압’은 룻기 1·2·4장에 나오며 3장에는 나오지 않는다. 룻은 여러 장면에서 ‘모압 여인’으로 소개되고, 보아스에게 자신을 ‘이방 여인’이라고 말한다.",
           "refs": [
-            {
-              "book": 7,
-              "chapter": 1,
-              "first": 4,
-              "last": 4
-            },
             {
               "book": 7,
               "chapter": 1,
@@ -75,18 +69,22 @@
             },
             {
               "book": 7,
+              "chapter": 2,
+              "first": 10,
+              "last": 10
+            },
+            {
+              "book": 7,
               "chapter": 4,
               "first": 5,
-              "last": 5
+              "last": 10
             }
           ],
           "sources": [
-            "ruth-handoff",
             "krv-1961"
           ],
           "review": {
-            "status": "correction-needed",
-            "note": "‘모압’은 룻기 3장에는 등장하지 않습니다. 아래 전달 해설의 관련 표현은 수정 검토 중입니다."
+            "status": "pending"
           }
         }
       ]

@@ -164,6 +164,18 @@ async function checkReadingNavigation(browser) {
       assert.ok((await page.locator(".verse").count()) > 0);
       assert.equal(await page.locator(".copyright").count(), 1);
     }
+  for (const [hash, id, text] of [
+    ["b-7-1-kw-moab", "7-1-moab-f3", /1·2·4장에 나오며 3장에는 나오지 않는다/],
+    ["b-7-4-kw-witnesses", "7-4-witnesses-f3", /다말의 출신은 밝히지 않는다/],
+  ]) {
+    await page.goto("http://127.0.0.1:8765/#" + hash);
+    const claim = page.locator(`[data-claim-id="${id}"]`);
+    await claim.getByText(text).waitFor();
+    await claim.getByText("본문 관찰 · 검토 대기").waitFor();
+    await claim.locator("summary").click();
+    await claim.getByText(/성경전서 개역한글판/).waitFor();
+    assert.equal(await claim.getByText(/룻기 키워드 해설 전달본/).count(), 0);
+  }
   await page.goto("http://127.0.0.1:8765/#b-7-1-k0");
   await page.getByRole("button", { name: "읽었어요 · 다음 키워드" }).click();
   await page.waitForURL("**/#b-7-1-kw-return");

@@ -200,29 +200,33 @@
         },
         {
           "id": "7-4-witnesses-f3",
-          "type": "interpretation",
-          "text": "다말이 유다에게 낳아 준 베레스의 집 같기를 비는 축복도 더해진다. 다말 역시 가문을 잇기 위해 위험을 무릅쓴 이방 여인이었다는 점에서 룻과 겹친다.",
+          "type": "observation",
+          "text": "백성과 장로들은 보아스의 집이 다말이 유다에게 낳은 베레스의 집과 같기를 빈다. 창세기 38장은 다말이 엘의 아내가 되었고 베레스를 낳았다고 기록하지만 다말의 출신은 밝히지 않는다.",
           "refs": [
             {
               "book": 7,
               "chapter": 4,
-              "first": 12,
+              "first": 11,
               "last": 12
             },
             {
               "book": 0,
               "chapter": 38,
-              "first": 24,
+              "first": 6,
+              "last": 6
+            },
+            {
+              "book": 0,
+              "chapter": 38,
+              "first": 27,
               "last": 30
             }
           ],
           "sources": [
-            "ruth-handoff",
             "krv-1961"
           ],
           "review": {
-            "status": "correction-needed",
-            "note": "다말의 출신은 창세기 38장에 명시되지 않습니다. 관련 해설은 견해로 구분해 읽어 주세요."
+            "status": "pending"
           }
         }
       ]
