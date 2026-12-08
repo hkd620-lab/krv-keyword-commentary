@@ -8,6 +8,7 @@ const assets = [
   "manifest.webmanifest",
   "data/books.json",
   "data/commentary/index.json",
+  "data/commentary/sources.json",
 ];
 for (const directory of ["lib", "fonts", "icons"])
   for (const f of await readdir(new URL(`${directory}/`, root)))

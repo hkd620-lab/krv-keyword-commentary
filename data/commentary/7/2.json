@@ -1,47 +1,316 @@
 {
+  "version": 2,
   "book": 7,
   "chapter": 2,
-  "source": "human-reviewed",
+  "origin": "human-reviewed",
   "keywords": [
     {
+      "id": "7-2-gleaning",
       "title": "이삭 줍기",
       "term": "이삭을 줍",
-      "facts": [
-        "룻은 나오미에게 밭에 나가 은혜를 베푸는 사람을 따라 이삭을 줍게 해 달라고 청한다.",
-        "추수할 때 떨어진 이삭은 가난한 사람과 나그네와 과부를 위해 남겨 두라는 율법이 있었다(레위기 19:9–10, 신명기 24:19). 룻은 이방인이자 과부로서 이 규정의 보호를 받는다.",
-        "룻은 아침부터 저녁까지 쉬지 않고 이삭을 주워 보리 한 에바쯤을 모은다. 성실함이 보아스의 일꾼들 입을 통해 먼저 증언된다."
-      ],
-      "refs": "2:2–3, 2:7, 2:15–17"
+      "refs": "2:2–3, 2:7, 2:15–17",
+      "claims": [
+        {
+          "id": "7-2-gleaning-f1",
+          "type": "observation",
+          "text": "룻은 나오미에게 밭에 나가 은혜를 베푸는 사람을 따라 이삭을 줍게 해 달라고 청한다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 2,
+              "first": 2,
+              "last": 2
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        },
+        {
+          "id": "7-2-gleaning-f2",
+          "type": "background",
+          "text": "추수할 때 떨어진 이삭은 가난한 사람과 나그네와 과부를 위해 남겨 두라는 율법이 있었다(레위기 19:9–10, 신명기 24:19). 룻은 이방인이자 과부로서 이 규정의 보호를 받는다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 2,
+              "first": 2,
+              "last": 3
+            },
+            {
+              "book": 2,
+              "chapter": 19,
+              "first": 9,
+              "last": 10
+            },
+            {
+              "book": 4,
+              "chapter": 24,
+              "first": 19,
+              "last": 19
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        },
+        {
+          "id": "7-2-gleaning-f3",
+          "type": "interpretation",
+          "text": "룻은 아침부터 저녁까지 쉬지 않고 이삭을 주워 보리 한 에바쯤을 모은다. 성실함이 보아스의 일꾼들 입을 통해 먼저 증언된다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 2,
+              "first": 7,
+              "last": 7
+            },
+            {
+              "book": 7,
+              "chapter": 2,
+              "first": 17,
+              "last": 17
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        }
+      ]
     },
     {
+      "id": "7-2-by-chance",
       "title": "마침 그 밭이었다",
       "term": "우연히",
-      "facts": [
-        "룻이 이삭을 주우러 간 곳이 '우연히' 엘리멜렉의 친족 보아스의 밭이었다고 기록한다.",
-        "바로 이어서 '마침' 보아스가 베들레헴에서 밭으로 온다. 이야기는 하나님을 직접 등장시키지 않고, 이런 겹치는 '우연' 속에서 섭리를 보여 준다.",
-        "보아스와 일꾼들은 '여호와께서 함께하시기를', '복 주시기를' 하고 인사를 주고받는다. 일상의 인사말 속에 하나님의 이름이 자연스럽게 들어 있다."
-      ],
-      "refs": "2:3–4"
+      "refs": "2:3–4",
+      "claims": [
+        {
+          "id": "7-2-by-chance-f1",
+          "type": "observation",
+          "text": "룻이 이삭을 주우러 간 곳이 '우연히' 엘리멜렉의 친족 보아스의 밭이었다고 기록한다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 2,
+              "first": 3,
+              "last": 3
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        },
+        {
+          "id": "7-2-by-chance-f2",
+          "type": "interpretation",
+          "text": "바로 이어서 '마침' 보아스가 베들레헴에서 밭으로 온다. 이야기는 하나님을 직접 등장시키지 않고, 이런 겹치는 '우연' 속에서 섭리를 보여 준다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 2,
+              "first": 3,
+              "last": 4
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        },
+        {
+          "id": "7-2-by-chance-f3",
+          "type": "observation",
+          "text": "보아스와 일꾼들은 '여호와께서 함께하시기를', '복 주시기를' 하고 인사를 주고받는다. 일상의 인사말 속에 하나님의 이름이 자연스럽게 들어 있다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 2,
+              "first": 4,
+              "last": 4
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        }
+      ]
     },
     {
+      "id": "7-2-wings",
       "title": "그 날개 아래",
       "term": "날개",
-      "facts": [
-        "룻은 이방 여인인 자기에게 왜 이렇게 호의를 베푸느냐고 묻는다.",
-        "보아스는 룻이 남편이 죽은 뒤 시어머니에게 한 일과 부모와 고향을 떠나 낯선 백성에게 온 일을 다 들었다고 답한다.",
-        "그리고 이스라엘의 하나님 여호와의 '날개 아래' 보호를 받으러 왔으니 온전한 상을 받기를 빈다고 축복한다. 이 '날개'라는 말은 3장에서 룻이 보아스에게 하는 요청과 이어진다."
-      ],
-      "refs": "2:10–13"
+      "refs": "2:10–13",
+      "claims": [
+        {
+          "id": "7-2-wings-f1",
+          "type": "observation",
+          "text": "룻은 이방 여인인 자기에게 왜 이렇게 호의를 베푸느냐고 묻는다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 2,
+              "first": 10,
+              "last": 10
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        },
+        {
+          "id": "7-2-wings-f2",
+          "type": "observation",
+          "text": "보아스는 룻이 남편이 죽은 뒤 시어머니에게 한 일과 부모와 고향을 떠나 낯선 백성에게 온 일을 다 들었다고 답한다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 2,
+              "first": 11,
+              "last": 11
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        },
+        {
+          "id": "7-2-wings-f3",
+          "type": "interpretation",
+          "text": "그리고 이스라엘의 하나님 여호와의 '날개 아래' 보호를 받으러 왔으니 온전한 상을 받기를 빈다고 축복한다. 이 '날개'라는 말은 3장에서 룻이 보아스에게 하는 요청과 이어진다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 2,
+              "first": 12,
+              "last": 12
+            },
+            {
+              "book": 7,
+              "chapter": 3,
+              "first": 9,
+              "last": 9
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        }
+      ]
     },
     {
+      "id": "7-2-redeemer",
       "title": "기업 무를 자",
       "term": "무를 자",
-      "facts": [
-        "룻이 보아스의 이름을 전하자 나오미는 그가 우리의 가까운 친족이며 '기업을 무를 자' 가운데 하나라고 알려 준다.",
-        "기업 무를 자는 가난 때문에 팔린 친족의 땅이나 몸을 되사 주어 가문을 지키는 가까운 친족을 말한다(레위기 25:25).",
-        "이 말이 나오는 순간 이야기의 방향이 바뀐다. 나오미는 '산 자와 죽은 자에게 은혜를 그치지 않는다'며 여호와를 다시 찬양하기 시작한다."
-      ],
-      "refs": "2:19–20"
+      "refs": "2:19–20",
+      "claims": [
+        {
+          "id": "7-2-redeemer-f1",
+          "type": "observation",
+          "text": "룻이 보아스의 이름을 전하자 나오미는 그가 우리의 가까운 친족이며 '기업을 무를 자' 가운데 하나라고 알려 준다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 2,
+              "first": 19,
+              "last": 20
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        },
+        {
+          "id": "7-2-redeemer-f2",
+          "type": "background",
+          "text": "기업 무를 자는 가난 때문에 팔린 친족의 땅이나 몸을 되사 주어 가문을 지키는 가까운 친족을 말한다(레위기 25:25).",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 2,
+              "first": 20,
+              "last": 20
+            },
+            {
+              "book": 2,
+              "chapter": 25,
+              "first": 25,
+              "last": 25
+            },
+            {
+              "book": 2,
+              "chapter": 25,
+              "first": 47,
+              "last": 49
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        },
+        {
+          "id": "7-2-redeemer-f3",
+          "type": "interpretation",
+          "text": "이 말이 나오는 순간 이야기의 방향이 바뀐다. 나오미는 '산 자와 죽은 자에게 은혜를 그치지 않는다'며 여호와를 다시 찬양하기 시작한다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 2,
+              "first": 20,
+              "last": 20
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        }
+      ]
     }
   ]
 }

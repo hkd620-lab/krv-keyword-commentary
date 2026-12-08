@@ -65,6 +65,17 @@ const path = require("node:path");
     const requests = [];
     page.on("request", (r) => requests.push(r.url()));
     const base = "http://127.0.0.1:8877" + prefix;
+    const oldReading = JSON.stringify({
+      version: 1,
+      last: { b: 7, c: 1, href: "#b-7-1-k0" },
+      completed: ["7-1-0"],
+      favorites: ["7-1-0"],
+      fontSize: "large",
+    });
+    await page.addInitScript((value) => {
+      if (!localStorage.getItem("krv-reading-v1"))
+        localStorage.setItem("krv-reading-v1", value);
+    }, oldReading);
     await page.goto(base + "#b-7-1-k0");
     await page.locator(".facts").waitFor();
     await page.evaluate(async () => {
@@ -116,6 +127,23 @@ const path = require("node:path");
     await context.setOffline(true);
     await page.reload();
     await page.locator(".facts").waitFor();
+    assert.equal(await page.locator("#favorite").getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator("html").getAttribute("data-font-size"), "large");
+    const reading = await page.evaluate(() => ({
+      old: localStorage.getItem("krv-reading-v1"),
+      current: JSON.parse(localStorage.getItem("krv-reading-v2")),
+    }));
+    assert.equal(reading.old, oldReading);
+    assert.deepEqual(reading.current, {
+      version: 2,
+      last: { b: 7, c: 1, href: "#b-7-1-kw-moab" },
+      completed: ["7-1-moab"],
+      favorites: ["7-1-moab"],
+      fontSize: "large",
+    });
+    const sources = page.locator('[data-claim-id="7-1-moab-f3"] .claim-sources');
+    await sources.locator("summary").click();
+    await sources.getByText(/룻기 키워드 해설 전달본/).waitFor();
     assert.equal(
       await page.evaluate(async () => {
         let n = 0;
@@ -131,7 +159,7 @@ const path = require("node:path");
         .every((u) => u.includes(prefix)),
     );
     console.log(
-      "Pages PASS: repository subpath routes/assets/SW scope, update activation reload, old shell cleanup, 66 offline books retained across UI update",
+      "Pages PASS: subpath, shell update, offline sources, migrated reading state and 66 cached books retained",
     );
   } finally {
     await browser.close();

@@ -20,6 +20,7 @@ test("Pages runtime allowlist preserves Bible bytes and excludes private/source 
   assert.ok(files.includes("fonts/IBMPlexSansKR-OFL.txt"));
   assert.ok(files.includes("fonts/KrvStudySans-Regular.woff2"));
   assert.ok(!files.includes("fonts/IBMPlexSansKR-Regular.woff2"));
+  assert.ok(files.includes("data/commentary/sources.json"));
   for (let b = 0; b < 66; b++)
     assert.deepEqual(
       await readFile(join(output, `data/bible/${b}.json`)),

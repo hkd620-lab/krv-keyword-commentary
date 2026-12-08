@@ -15,7 +15,7 @@ const assert = require("node:assert/strict");
   await page.goto("http://127.0.0.1:8765/#b-7-2-k0");
   await page.locator("#favorite").click();
   await page.locator("#next").click();
-  await page.waitForURL("**/#b-7-2-k1");
+  await page.waitForURL("**/#b-7-2-kw-by-chance");
   await page.getByRole("link", { name: "설정·정보", exact: true }).click();
   await page.getByRole("button", { name: "크게", exact: true }).click();
   await page.reload();
@@ -32,13 +32,13 @@ const assert = require("node:assert/strict");
   );
   assert.equal(
     await page
-      .getByRole("link", { name: "룻기 2장 · 키워드 1", exact: true })
+      .getByRole("link", { name: "룻기 2장 · 이삭 줍기", exact: true })
       .count(),
     1,
   );
   await page.getByRole("link", { name: "오늘의 학습", exact: true }).click();
   await page.getByRole("link", { name: "이어 읽기", exact: true }).click();
-  await page.waitForURL("**/#b-7-2-k1");
+  await page.waitForURL("**/#b-7-2-kw-by-chance");
   await page.locator(".facts").waitFor();
   assert.equal(
     await page
@@ -107,6 +107,44 @@ const assert = require("node:assert/strict");
     .getByRole("heading", { name: "읽기 설정과 정보" })
     .waitFor();
   assert.equal(await invalidPage.locator("main li a").count(), 0);
+  const reordered = await browser.newContext({ serviceWorkers: "block" });
+  const legacy = JSON.stringify({
+    version: 1,
+    completed: ["7-2-0"],
+    favorites: ["7-2-1"],
+    last: { b: 7, c: 2, href: "#b-7-2-k1" },
+    fontSize: "large",
+  });
+  await reordered.addInitScript((value) => {
+    if (!localStorage.getItem("krv-reading-v1"))
+      localStorage.setItem("krv-reading-v1", value);
+  }, legacy);
+  await reordered.route("**/data/commentary/7/2.json", async (route) => {
+    const response = await route.fetch();
+    const chapter = await response.json();
+    chapter.keywords.reverse();
+    await route.fulfill({ response, json: chapter });
+  });
+  const migrationPage = await reordered.newPage();
+  await migrationPage.goto("http://127.0.0.1:8765/#home");
+  await migrationPage.getByRole("link", { name: "이어 읽기" }).click();
+  await migrationPage.waitForURL("**/#b-7-2-kw-by-chance");
+  await migrationPage.getByRole("heading", { name: "마침 그 밭이었다" }).waitFor();
+  assert.equal(await migrationPage.locator("#favorite").getAttribute("aria-pressed"), "true");
+  assert.equal(await migrationPage.locator("html").getAttribute("data-font-size"), "large");
+  await migrationPage.goto("http://127.0.0.1:8765/#b-7-2");
+  const completed = migrationPage.locator('a.keyword[href="#b-7-2-kw-gleaning"] .number');
+  await completed.waitFor();
+  assert.equal(await completed.textContent(), "✓");
+  await migrationPage.goto("http://127.0.0.1:8765/#b-7-2-k1");
+  await migrationPage.getByRole("heading", { name: "마침 그 밭이었다" }).waitFor();
+  await migrationPage.locator("#favorite").click();
+  await migrationPage.reload();
+  await migrationPage.locator("#favorite").waitFor();
+  assert.equal(await migrationPage.locator("#favorite").getAttribute("aria-pressed"), "false");
+  assert.equal(await migrationPage.evaluate(() => localStorage.getItem("krv-reading-v1")), legacy);
+  await reordered.close();
+  console.log("Legacy migration PASS: same keyword after reordering, old link, progress, favorite removal, resume and settings");
   console.log("Quota-first-home and invalid-bookmark cleanup PASS");
   assert.deepEqual(errors, []);
   console.log(

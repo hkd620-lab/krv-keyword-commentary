@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {validateAll,validateCommentary} from '../scripts/validate-commentary.mjs';
+import {legacyKeywordId} from '../lib/keyword-ids.js';
 const root=new URL('../',import.meta.url);
 const read=async p=>JSON.parse(await readFile(new URL(p,root),'utf8'));
 test('66 books, 1189 chapters, 31103 verses; every original string preserved',async()=>{
@@ -20,13 +21,64 @@ test('original source checksums preserved',async()=>{
  const sums=await readFile(new URL('SHA256SUMS.txt',root),'utf8');
  for(const line of sums.trim().split('\n')){const [hash,path]=line.split(/  /);assert.equal(createHash('sha256').update(await readFile(new URL(path,root))).digest('hex'),hash);}
 });
-test('all commentary valid and transferred byte for byte',async()=>{
+test('commentary schema preserves handoff bytes, displayed text and original keyword identity',async()=>{
  await validateAll();
- for(let c=1;c<=4;c++) assert.deepEqual(await readFile(new URL(`data/commentary/7/${c}.json`,root)),await readFile(new URL(`handoff/commentary/7/${c}.json`,root)));
+ const hashes=[
+   'f6a56dce9e4004d685cdde1e42cb08cd8a22f1430c3f681153d3817745d46e76',
+   '14627ff0bbe4b0e800f343621fc858218306b4aa7dee5ecb3e3d1bd0e2a79a00',
+   'a5fd842483ee1b4357a21848e9826d3056c6ecc21e08e62ab212cc7542733b65',
+   '42f1b2890b5729fbb34aab88d3a5e35596915012d318d5926eaed6f4232c01cb',
+ ];
+ for(let c=1;c<=4;c++) {
+   const original=await readFile(new URL(`handoff/commentary/7/${c}.json`,root));
+   assert.equal(createHash('sha256').update(original).digest('hex'),hashes[c-1]);
+   const display=await read(`data/commentary/7/${c}.json`);
+   const handoff=JSON.parse(original);
+   assert.equal(display.origin,handoff.source);
+   for(const [position,word] of handoff.keywords.entries()){
+     const {id,claims,...data}=display.keywords.find((w)=>w.id===legacyKeywordId(7,c,position));
+     assert.deepEqual({...data,facts:claims.map((claim)=>claim.text)},word);
+     assert.equal(new Set(claims.map((claim)=>claim.id)).size,word.facts.length);
+   }
+ }
 });
-test('reject malformed refs, absent terms and invalid schema',async()=>{
- const bible=await read('개역한글_1961.json'),base=await read('data/commentary/7/1.json');
- for(const mutate of [d=>d.keywords[0].refs='1:0',d=>d.keywords[0].refs='1:999',d=>d.keywords[0].refs='1:5–1',d=>d.keywords[0].refs='bad',d=>d.keywords[0].term='없는검색어XYZ',d=>d.source='unknown',d=>d.keywords[0].facts=['one']]){const d=structuredClone(base);mutate(d);assert.throws(()=>validateCommentary(d,bible));}
+test('reject unstable IDs, unsupported claims, missing review evidence and invalid references',async()=>{
+ const [bible,base,sources]=await Promise.all([
+   read('개역한글_1961.json'),read('data/commentary/7/1.json'),read('data/commentary/sources.json'),
+ ]);
+ const mutateClaim=fn=>d=>fn(d.keywords[0].claims[0],d);
+ const invalid=[
+   d=>d.keywords[0].refs='1:0',
+   d=>d.keywords[0].refs='1:999',
+   d=>d.keywords[0].refs='1:5–1',
+   d=>d.keywords[0].term='없는검색어XYZ',
+   d=>d.origin='unknown',
+   d=>d.keywords[0].facts=['one'],
+   d=>d.keywords[1].id=d.keywords[0].id,
+   d=>d.keywords[0].id='9-1-moab',
+   mutateClaim((c,d)=>d.keywords[0].claims.push(structuredClone(c))),
+   mutateClaim(c=>c.refs[0].last=999),
+   mutateClaim(c=>c.type='unknown'),
+   mutateClaim(c=>c.sources=['unregistered']),
+   mutateClaim(c=>c.review={status:'correction-needed'}),
+   mutateClaim(c=>c.review={status:'reviewed'}),
+   mutateClaim(c=>c.review={status:'reviewed',reviewer:'검토자',date:'2026-02-30'}),
+   mutateClaim(c=>c.review={status:'reviewed',reviewer:'검토자',date:'2026-12-08'}),
+ ];
+ for(const mutate of invalid){
+   const d=structuredClone(base);
+   mutate(d);
+   assert.throws(()=>validateCommentary(d,bible,sources));
+ }
+ assert.ok(validateCommentary({...base,keywords:[...base.keywords].reverse()},bible,sources));
+ const reviewed=structuredClone(base);
+ const background=reviewed.keywords[0].claims[0];
+ background.review={status:'reviewed',reviewer:'테스트 검토자',date:'2026-12-08'};
+ background.sources.push('fixture-bibliography');
+ assert.ok(validateCommentary(reviewed,bible,{
+   ...sources,
+   'fixture-bibliography':{kind:'bibliography',title:'검증용 출처',citation:'테스트 자료'},
+ }));
 });
 
 test('book catalog metadata matches original without embedding verse text', async()=>{
@@ -34,19 +86,21 @@ test('book catalog metadata matches original without embedding verse text', asyn
  assert.deepEqual(await read('data/books.json'), original.map(b=>({name:b.name,chapters:b.chapters.length,verses:b.chapters.reduce((s,ch)=>s+ch.length,0)})));
 });
 
-test('UI review notices follow term and refs rather than position/title', async()=>{
- const {reviewNotice}=await import('../lib/learning-meta.js');
- const d=await read('data/commentary/7/1.json');
- assert.ok(reviewNotice(7,1,{...d.keywords[0],title:'바뀐 제목'}));
- assert.equal(reviewNotice(7,1,d.keywords[1]),'');
- assert.equal(reviewNotice(0,1,d.keywords[0]),'');
- assert.equal(reviewNotice(7,1,{...d.keywords[0],refs:'1:6'}),'');
+test('the two reported corrections remain attached to their claims, with no implied review', async()=>{
+ const claims=[];
+ for(let c=1;c<=4;c++)
+   claims.push(...(await read(`data/commentary/7/${c}.json`)).keywords.flatMap(word=>word.claims));
+ assert.equal(claims.length,48);
+ assert.deepEqual(claims.filter(c=>c.review.status==='correction-needed').map(c=>c.id),
+   ['7-1-moab-f3','7-4-witnesses-f3']);
+ assert.equal(claims.filter(c=>c.review.status==='pending').length,46);
 });
 
 test('PWA shell lists existing local assets and installable icons',async()=>{
  const {runInNewContext}=await import('node:vm');const scope={self:{}};
  runInNewContext(await readFile(new URL('sw-assets.js',root),'utf8'),scope);
  assert.ok(scope.self.KRV_REVISION);assert.ok(scope.self.KRV_BIBLE_REVISION);
+ assert.ok(scope.self.KRV_ASSETS.includes('data/commentary/sources.json'));
  for(const path of scope.self.KRV_ASSETS)assert.ok((await readFile(new URL(path,root))).length);
  assert.equal(scope.self.KRV_ASSETS.some(p=>p.startsWith('data/bible/')),false);
  const manifest=await read('manifest.webmanifest');assert.equal(manifest.display,'standalone');assert.equal(manifest.scope,'./');
