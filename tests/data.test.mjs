@@ -21,8 +21,16 @@ test('original source checksums preserved',async()=>{
  const sums=await readFile(new URL('SHA256SUMS.txt',root),'utf8');
  for(const line of sums.trim().split('\n')){const [hash,path]=line.split(/  /);assert.equal(createHash('sha256').update(await readFile(new URL(path,root))).digest('hex'),hash);}
 });
-test('commentary schema preserves handoff bytes, displayed text and original keyword identity',async()=>{
+test('commentary preserves handoff bytes and limits text changes to recorded corrections',async()=>{
  await validateAll();
+ const records=await read('docs/commentary-corrections.json');
+ const corrections=new Map();
+ for(const record of records){
+   assert.ok(!corrections.has(record.id));
+   assert.notEqual(record.before,record.after);
+   assert.ok(record.reason.trim());
+   corrections.set(record.id,record);
+ }
  const hashes=[
    'f6a56dce9e4004d685cdde1e42cb08cd8a22f1430c3f681153d3817745d46e76',
    '14627ff0bbe4b0e800f343621fc858218306b4aa7dee5ecb3e3d1bd0e2a79a00',
@@ -37,10 +45,25 @@ test('commentary schema preserves handoff bytes, displayed text and original key
    assert.equal(display.origin,handoff.source);
    for(const [position,word] of handoff.keywords.entries()){
      const {id,claims,...data}=display.keywords.find((w)=>w.id===legacyKeywordId(7,c,position));
-     assert.deepEqual({...data,facts:claims.map((claim)=>claim.text)},word);
-     assert.equal(new Set(claims.map((claim)=>claim.id)).size,word.facts.length);
+     const {facts,...unchanged}=word;
+     assert.deepEqual(data,unchanged);
+     assert.equal(claims.length,facts.length);
+     for(const [i,text] of facts.entries()){
+       const claimId=`${id}-f${i+1}`;
+       const claim=claims.find((item)=>item.id===claimId);
+       assert.ok(claim,`Missing claim ${claimId}`);
+       const correction=corrections.get(claimId);
+       if(!correction){
+         assert.equal(claim.text,text,`Unrecorded change to ${claimId}`);
+         continue;
+       }
+       assert.equal(correction.before,text);
+       assert.equal(claim.text,correction.after);
+       corrections.delete(claimId);
+     }
    }
  }
+ assert.equal(corrections.size,0,'Unused correction records');
 });
 test('reject unstable IDs, unsupported claims, missing review evidence and invalid references',async()=>{
  const [bible,base,sources]=await Promise.all([
@@ -86,14 +109,25 @@ test('book catalog metadata matches original without embedding verse text', asyn
  assert.deepEqual(await read('data/books.json'), original.map(b=>({name:b.name,chapters:b.chapters.length,verses:b.chapters.reduce((s,ch)=>s+ch.length,0)})));
 });
 
-test('the two reported corrections remain attached to their claims, with no implied review', async()=>{
+test('the two corrections use biblical references and still await review', async()=>{
  const claims=[];
  for(let c=1;c<=4;c++)
    claims.push(...(await read(`data/commentary/7/${c}.json`)).keywords.flatMap(word=>word.claims));
  assert.equal(claims.length,48);
- assert.deepEqual(claims.filter(c=>c.review.status==='correction-needed').map(c=>c.id),
-   ['7-1-moab-f3','7-4-witnesses-f3']);
- assert.equal(claims.filter(c=>c.review.status==='pending').length,46);
+ for(const id of ['7-1-moab-f3','7-4-witnesses-f3']){
+   const claim=claims.find(item=>item.id===id);
+   assert.equal(claim.type,'observation');
+   assert.deepEqual(claim.sources,['krv-1961']);
+   assert.deepEqual(claim.review,{status:'pending'});
+ }
+ const bible=await read('개역한글_1961.json');
+ const moabChapters=bible[7].chapters.flatMap((chapter,i)=>
+   chapter.some(verse=>verse.includes('모압'))?[i+1]:[]);
+ assert.deepEqual(moabChapters,[1,2,4]);
+ assert.match(bible[7].chapters[1][9],/나는 이방 여인이어늘/);
+ assert.match(bible[7].chapters[3][11],/다말이 유다에게 낳아준 베레스/);
+ assert.match(bible[0].chapters[37][1],/가나안 사람 수아라 하는 자의 딸/);
+ assert.match(bible[0].chapters[37][5],/그 이름은 다말/);
 });
 
 test('PWA shell lists existing local assets and installable icons',async()=>{

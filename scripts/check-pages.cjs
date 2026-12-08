@@ -143,7 +143,7 @@ const path = require("node:path");
     });
     const sources = page.locator('[data-claim-id="7-1-moab-f3"] .claim-sources');
     await sources.locator("summary").click();
-    await sources.getByText(/룻기 키워드 해설 전달본/).waitFor();
+    await sources.getByText(/성경전서 개역한글판/).waitFor();
     assert.equal(
       await page.evaluate(async () => {
         let n = 0;
