@@ -1,4 +1,4 @@
-self.KRV_REVISION="a9667ddac2f134b5";
+self.KRV_REVISION="f019f92d94359c90";
 self.KRV_BIBLE_REVISION="5b76e6372773aca9";
 self.KRV_ASSETS=[
   "app.js",
@@ -23,6 +23,7 @@ self.KRV_ASSETS=[
   "lib/learning-meta.js",
   "lib/pwa.js",
   "lib/refs.js",
+  "lib/sermon-drafts.js",
   "lib/sermon-notebook.js",
   "lib/sermon-storage.js",
   "lib/storage.js",
