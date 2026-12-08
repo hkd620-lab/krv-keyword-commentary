@@ -104,9 +104,19 @@ const assert = require("node:assert/strict");
   assert.ok(
     await page.evaluate(() => document.fonts.check('16px "KRV Study Serif"')),
   );
+  await page.getByRole("link", { name: "레위기 25:25", exact: true }).click();
+  await page.waitForURL("**/#b-2-25-v25");
+  await page.waitForFunction(() => document.activeElement.id === "verse-25-25");
+  await page.getByRole("button", { name: "읽던 곳으로 돌아가기" }).click();
+  await page.waitForURL("**/#b-7-2-k3");
+  await page.locator(".facts").waitFor();
+  await page.goto("http://127.0.0.1:8765/#b-4-25-v5-10");
+  await page.reload();
+  await page.waitForFunction(() => document.activeElement.id === "verse-25-5");
+  assert.equal(await page.locator(".verse-selected").count(), 6);
   assert.deepEqual(errors, []);
   console.log(
-    "PWA PASS: manifest, Chrome installability, SW control, visited book offline, missing-book recovery, 66 books saved/read offline, commentary and local fonts offline, zero JS errors",
+    "PWA PASS: installability, offline recovery, 66 books, commentary, related links and verse-range reload, local fonts, zero JS errors",
   );
   await browser.close();
 })().catch((e) => {
