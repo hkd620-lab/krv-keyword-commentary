@@ -154,7 +154,7 @@ function home() {
     c = last?.c ?? 1,
     n = countDone(b, c),
     href = last?.href ?? url(7, 1);
-  return `<div class="home-grid"><section><div class="intro"><p class="eyebrow">오늘의 말씀 공부</p><h1>한 장의 말씀에서,<br>깊어지는 이해.</h1><p class="muted">짧은 키워드를 따라 본문과 배경을 살펴보세요.</p></div><div class="today"><div class="book-art" aria-hidden="true">${esc(books[b].name)}</div><small class="eyebrow">${last ? "이어서 살펴보기" : "첫 번째 여정"}</small><h2>${esc(books[b].name)} ${c}장</h2><p>${b === 7 ? chapterTitles[7][c] : "말씀을 한 절씩 읽어 보세요."}</p>${index[b]?.includes(c) ? progress(n, 4) + `<small class="muted">키워드 ${n} / 4개 살펴봄</small>` : ""}<a class="primary wide" href="${href}">${last ? "이어 읽기" : "룻기 학습 시작"}</a></div><div class="section quiet"><h3>내 속도로 읽어요</h3><p class="muted">한 번에 키워드 하나만 읽어도 좋습니다. 원하는 권과 장을 자유롭게 펼쳐 보세요.</p><a class="secondary" href="#books">성경 66권 찾아보기</a></div></section><section><div class="section-head"><h2>룻기, 네 장의 여정</h2><span class="pill">해설 16개</span></div><p class="muted">돌아옴에서 새로운 시작까지</p>${path()}<div class="quiet"><small class="muted">${storageAvailable ? "읽은 위치와 키워드는 이 기기에 저장됩니다." : "저장할 수 없어 이번 방문 동안만 기록이 유지됩니다."}<br>성경 본문과 해설은 구분해서 읽어 주세요.</small></div></section></div>`;
+  return `<div class="home-grid"><section><div class="intro"><p class="eyebrow">오늘의 말씀 공부</p><h1>한 장의 말씀에서,<br>깊어지는 이해.</h1><p class="muted">짧은 키워드를 따라 본문과 배경을 살펴보세요.</p></div><div class="today"><div class="book-art" aria-hidden="true">${esc(books[b].name)}</div><small class="eyebrow">${last ? "이어서 살펴보기" : "첫 번째 여정"}</small><h2>${esc(books[b].name)} ${c}장</h2><p>${b === 7 ? chapterTitles[7][c] : "말씀을 한 절씩 읽어 보세요."}</p>${index[b]?.includes(c) ? progress(n, 4) + `<small class="muted">키워드 ${n} / 4개 살펴봄</small>` : ""}<a class="primary wide" href="${href}">${last ? "이어 읽기" : "룻기 학습 시작"}</a></div><div class="section quiet"><h3>내 속도로 읽어요</h3><p class="muted">한 번에 키워드 하나만 읽어도 좋습니다. 원하는 권과 장을 자유롭게 펼쳐 보세요.</p><div class="sermon-actions"><a class="secondary" href="#books">성경 66권 찾아보기</a><a class="secondary" href="#sermons">설교 노트</a></div></div></section><section><div class="section-head"><h2>룻기, 네 장의 여정</h2><span class="pill">해설 16개</span></div><p class="muted">돌아옴에서 새로운 시작까지</p>${path()}<div class="quiet"><small class="muted">${storageAvailable ? "읽은 위치와 키워드는 이 기기에 저장됩니다." : "저장할 수 없어 이번 방문 동안만 기록이 유지됩니다."}<br>성경 본문과 해설은 구분해서 읽어 주세요.</small></div></section></div>`;
 }
 function catalog() {
   return `<a class="back" href="#home">‹ 오늘의 학습</a><h1>어느 말씀을 펼칠까요?</h1><p class="muted">66권의 본문을 읽고, 룻기에서 키워드 해설을 만나세요.</p><input type="search" id="search" placeholder="성경 이름 검색" aria-label="성경 이름 검색"><div class="filters" role="group" aria-label="성경 분류">${[
@@ -206,7 +206,7 @@ function verseMarkup(b, chapters, refs, term = "", defaultChapter = null, target
     const selected = target && verse >= target.first && verse <= target.last;
     const first = selected && verse === target.first;
     const context = first
-      ? `<h2 id="verse-reference">${esc(books[b].name)} ${chapter}:${verse}${target.last === verse ? "" : `–${target.last}`}</h2>`
+      ? `<h2 id="verse-reference">${esc(books[b].name)} ${chapter}:${verse}${target.last === verse ? "" : `–${target.last}`}</h2><div class="sermon-actions">${sermonPassageLink(b, chapter, target)}</div>`
       : "";
     const back = first && target.canReturn
       ? '<button type="button" class="secondary verse-return" data-verse-back>읽던 곳으로 돌아가기</button>'
@@ -280,10 +280,17 @@ function claimMarkup(claim, sources) {
   </div></li>`;
 }
 function chapterVerseForm(total) {
-  return `<form class="verse-form" id="verse-form"><label for="verse-number">절 번호</label><input id="verse-number" name="verse" type="number" inputmode="numeric" min="1" max="${total}" step="1" required><button type="submit" class="secondary">절 이동</button></form>`;
+  return `<form class="verse-form" id="verse-form"><label for="verse-number">절 번호</label><input id="verse-number" name="verse" type="number" inputmode="numeric" min="1" max="${total}" step="1" required><label for="verse-end">끝 절 (선택)</label><input id="verse-end" name="end" type="number" inputmode="numeric" min="1" max="${total}" step="1"><button type="submit" class="secondary">절 이동</button></form>`;
+}
+function sermonPassageLink(book, chapter, target) {
+  const range = target
+    ? ":" + target.first + (target.last === target.first ? "" : "–" + target.last)
+    : "";
+  const label = `${books[book].name} ${chapter}${range || "장"}`;
+  return `<a class="secondary" href="#sermons?passage=${encodeURIComponent(label)}">이 본문으로 설교 노트</a>`;
 }
 function chapterScreen(b, c, bible, d, target, expanded) {
-  return `<div class="lesson"><a class="back" href="${url(b)}">‹ ${esc(books[b].name)} 장 선택</a><h1>${esc(books[b].name)} ${c}장</h1><div class="chips" aria-label="장 이동">${Array.from({ length: books[b].chapters }, (_, i) => `<a href="${url(b, i + 1)}" ${i + 1 === c ? 'aria-current="page"' : ""}>${i + 1}장</a>`).join("")}</div>${d ? `<div class="section-head"><h2>오늘 살펴볼 키워드</h2><span class="pill">${countDone(b, c)}/${d.keywords.length}</span></div><div class="keyword-list">${d.keywords.map((k, i) => `<a class="keyword" href="${keywordHref(k.id)}"><span class="number">${completed.has(k.id) ? "✓" : i + 1}</span><span><h3>${esc(k.title)}</h3><p>${esc(k.claims[0].text)}</p><small class="muted">${esc(k.refs)}</small></span><span aria-hidden="true">›</span></a>`).join("")}</div>` : '<p class="notice">이 장의 키워드 해설은 아직 준비 중입니다. 본문을 먼저 읽어 보세요.</p>'}<details id="chapter-text" data-chapter="${url(b, c)}" ${expanded ? "open" : ""}><summary>본문 읽기 · ${bible.chapters[c - 1].length}절</summary>${chapterVerseForm(bible.chapters[c - 1].length)}<section class="paper" aria-label="개역한글 본문">${verseMarkup(b, bible.chapters, `${c}:1–${bible.chapters[c - 1].length}`, "", null, target)}${copyright}</section></details></div>`;
+  return `<div class="lesson"><a class="back" href="${url(b)}">‹ ${esc(books[b].name)} 장 선택</a><h1>${esc(books[b].name)} ${c}장</h1><div class="chips" aria-label="장 이동">${Array.from({ length: books[b].chapters }, (_, i) => `<a href="${url(b, i + 1)}" ${i + 1 === c ? 'aria-current="page"' : ""}>${i + 1}장</a>`).join("")}</div>${d ? `<div class="section-head"><h2>오늘 살펴볼 키워드</h2><span class="pill">${countDone(b, c)}/${d.keywords.length}</span></div><div class="keyword-list">${d.keywords.map((k, i) => `<a class="keyword" href="${keywordHref(k.id)}"><span class="number">${completed.has(k.id) ? "✓" : i + 1}</span><span><h3>${esc(k.title)}</h3><p>${esc(k.claims[0].text)}</p><small class="muted">${esc(k.refs)}</small></span><span aria-hidden="true">›</span></a>`).join("")}</div>` : '<p class="notice">이 장의 키워드 해설은 아직 준비 중입니다. 본문을 먼저 읽어 보세요.</p>'}<details id="chapter-text" data-chapter="${url(b, c)}" ${expanded ? "open" : ""}><summary>본문 읽기 · ${bible.chapters[c - 1].length}절</summary>${chapterVerseForm(bible.chapters[c - 1].length)}${target ? "" : `<div class="sermon-actions">${sermonPassageLink(b, c, null)}</div>`}<section class="paper" aria-label="개역한글 본문">${verseMarkup(b, bible.chapters, `${c}:1–${bible.chapters[c - 1].length}`, "", null, target)}${copyright}</section></details></div>`;
 }
 function keywordScreen(b, c, k, bible, d, sources) {
   const x = d.keywords[k],
@@ -371,7 +378,15 @@ async function route() {
       verseTarget = null,
       setup = () => {};
     if (h === "home") html = home();
-    else if (h === "settings") {
+    else if (h === "sermons" || h.startsWith("sermons?")) {
+      const { showSermonNotebook } = await import("./lib/sermon-notebook.js");
+      if (ticket !== epoch) return;
+      const reference = new URLSearchParams(h.slice("sermons".length)).get("passage") ?? "";
+      html = '<section id="sermon-notebook" class="lesson"></section>';
+      setup = () => showSermonNotebook(main.querySelector("#sermon-notebook"), {
+        books, reference, loadBook: (book) => load(`data/bible/${book}.json`),
+      });
+    } else if (h === "settings") {
       const titles = await favoriteTitles();
       if (ticket !== epoch) return;
       html = settingsScreen(titles);
@@ -497,11 +512,21 @@ async function route() {
           const expanded = savedView?.expanded ?? (Boolean(verseTarget) || !d);
           html = chapterScreen(b, c, bible, d, verseTarget, expanded);
           setup = () => {
-            document.querySelector("#verse-form").onsubmit = (event) => {
+            const verseForm = main.querySelector("#verse-form");
+            const endInput = verseForm.elements.end;
+            endInput.oninput = () => endInput.setCustomValidity("");
+            verseForm.elements.verse.oninput = () => endInput.setCustomValidity("");
+            verseForm.onsubmit = (event) => {
               event.preventDefault();
-              const verse = document.querySelector("#verse-number").valueAsNumber;
-              if (Number.isSafeInteger(verse) && verse >= 1 && verse <= total)
-                navigateReading(verseUrl(b, c, verse));
+              const first = verseForm.elements.verse.valueAsNumber;
+              const last = endInput.value ? endInput.valueAsNumber : first;
+              if (last < first) {
+                endInput.setCustomValidity("끝 절을 시작 절과 같거나 뒤에 지정해 주세요.");
+                endInput.reportValidity();
+                return;
+              }
+              if (Number.isSafeInteger(first) && Number.isSafeInteger(last) && first >= 1 && last <= total)
+                navigateReading(verseUrl(b, c, first, last));
             };
             const back = main.querySelector("[data-verse-back]");
             if (back) back.onclick = () => history.back();

@@ -104,6 +104,70 @@ async function checkReadingNavigation(browser) {
   console.log("Reading navigation PASS: chapter and commentary return, verse routes and ranges, chapter form, invalid references, related links");
 }
 
+async function checkSermonNotebook(browser) {
+  const base = "http://127.0.0.1:8765/";
+  const page = await browser.newPage({
+    viewport: { width: 360, height: 800 }, serviceWorkers: "block",
+  });
+  await page.goto(base + "#b-7-1");
+  await page.getByText("본문 읽기 · 22절", { exact: true }).click();
+  await page.getByLabel("절 번호", { exact: true }).fill("3");
+  await page.getByLabel("끝 절 (선택)", { exact: true }).fill("2");
+  await page.getByRole("button", { name: "절 이동", exact: true }).click();
+  assert.ok(await page.locator("#verse-end").evaluate((input) => !input.validity.valid));
+  await page.getByLabel("끝 절 (선택)", { exact: true }).fill("5");
+  await page.getByRole("button", { name: "절 이동", exact: true }).click();
+  await page.waitForURL("**/#b-7-1-v3-5");
+  await page.getByRole("link", { name: "이 본문으로 설교 노트", exact: true }).click();
+  await page.getByRole("heading", { name: "설교 노트", exact: true }).waitFor();
+  assert.equal(await page.getByLabel("설교 본문").inputValue(), "룻기 1:3–5");
+  await page.getByLabel("설교 제목").fill("룻기 첫 주");
+  await page.getByLabel("설교 날짜").fill("2026-12-13");
+  await page.getByLabel("절기", { exact: true }).selectOption("대림절");
+  await page.getByLabel("중심 메시지").fill("나오미와 룻의 여정을 읽습니다.");
+  await page.getByLabel("설교 개요와 적용").fill("1. 본문 관찰\n2. 교회에 적용");
+  await page.getByLabel("기도문", { exact: true }).fill("사랑으로 인도해 주세요.");
+  await page.getByRole("button", { name: "노트 저장", exact: true }).click();
+  await page.getByText("설교 노트를 저장했습니다.").waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.screenshot({ path: path.join(output, "sermon-notebook-360.png"), fullPage: true });
+  await page.reload();
+  await page.getByLabel("날짜·절기·본문으로 찾기").fill("2026-12-13");
+  await page.getByRole("button", { name: /룻기 첫 주/ }).click();
+  assert.equal(await page.getByLabel("기도문", { exact: true }).inputValue(), "사랑으로 인도해 주세요.");
+  await page.getByRole("button", { name: "강단 보기", exact: true }).click();
+  const pulpit = page.locator("#sermon-pulpit");
+  await pulpit.getByRole("heading", { name: "룻기 첫 주", exact: true }).waitFor();
+  const expected = JSON.parse(fs.readFileSync("data/bible/7.json")).chapters[0].slice(2, 5);
+  await pulpit.getByText("성경전서 개역한글판 © 대한성서공회 1961", { exact: true }).waitFor();
+  assert.equal(await pulpit.locator("#sermon-pulpit-passage p").textContent(), expected.join("\n"));
+  await page.emulateMedia({ media: "print" });
+  assert.equal(await page.locator(".bottom").isVisible(), false);
+  assert.equal(await pulpit.locator(".sermon-pulpit-paper").isVisible(), true);
+  await page.emulateMedia({ media: "screen" });
+  await pulpit.getByRole("button", { name: "노트로 돌아가기" }).click();
+  await page.getByText("백업과 복원", { exact: true }).click();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "백업 파일 받기" }).click(),
+  ]);
+  const backup = await download.path();
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  await phone.goto(base + "#sermons");
+  await phone.getByText("백업과 복원", { exact: true }).click();
+  await phone.getByLabel("백업 파일 가져오기").setInputFiles(backup);
+  await phone.getByText("백업에서 노트 1개를 추가했습니다.").waitFor();
+  await phone.getByRole("button", { name: /룻기 첫 주/ }).click();
+  assert.equal(await phone.getByLabel("설교 본문").inputValue(), "룻기 1:3–5");
+  assert.equal(await phone.getByLabel("절기", { exact: true }).inputValue(), "대림절");
+  assert.equal(await phone.getByLabel("설교 개요와 적용").inputValue(), "1. 본문 관찰\n2. 교회에 적용");
+  await phone.getByLabel("백업 파일 가져오기").setInputFiles(backup);
+  await phone.getByText("백업에서 노트 0개를 추가했습니다.").waitFor();
+  await phone.close();
+  await page.close();
+  console.log("Sermon notebook PASS: passage, schedule, print, backup and restore on another browser context");
+}
+
 (async () => {
   const browser = await chromium.launch({
     ...(process.env.BROWSER_CHANNEL
@@ -273,6 +337,7 @@ async function checkReadingNavigation(browser) {
   );
   console.log("Omitted chapter renderer PASS");
   await checkReadingNavigation(browser);
+  await checkSermonNotebook(browser);
   assert.deepEqual(errors, []);
   console.log(
     "PASS: 3 widths, 16 keywords, copyright, lazy loading, next/resume, search/filter, invalid routes, global counts, zero JS errors",
