@@ -466,6 +466,43 @@ input[type="search"] {
   color: #716957;
   margin-right: 9px;
 }
+.verse sup a,
+.related-verse {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.related-verse {
+  color: var(--gold);
+}
+.verse-selected {
+  background: #f5c45155;
+  border-radius: 4px;
+}
+.verse-return {
+  color: inherit;
+  border-color: currentColor;
+  margin-bottom: 8px;
+}
+#verse-reference {
+  scroll-margin-top: 18px;
+}
+.verse-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.verse-form input {
+  width: 5em;
+  min-height: 42px;
+  padding: 8px;
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+}
 mark {
   background: #f5c45180;
   color: inherit;

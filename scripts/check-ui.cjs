@@ -7,6 +7,94 @@ const output =
   process.env.QA_OUTPUT_DIR ||
   fs.mkdtempSync(path.join(os.tmpdir(), "krv-m2-ui-"));
 fs.mkdirSync(output, { recursive: true });
+
+async function checkReadingNavigation(browser) {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    serviceWorkers: "block",
+  });
+  const base = "http://127.0.0.1:8765/";
+  const chapter = page.locator("#chapter-text");
+  const scrollPosition = () => page.evaluate(() => scrollY);
+  const expectScroll = (top) =>
+    page.waitForFunction((y) => Math.abs(scrollY - y) <= 2, top);
+  const expectReading = async (top) => {
+    await page.waitForURL("**/#b-7-2");
+    await chapter.locator(".verse").first().waitFor();
+    assert.equal(await chapter.evaluate((details) => details.open), true);
+    await expectScroll(top);
+  };
+  await page.goto(`${base}#b-7-2`);
+  await page.getByText("본문 읽기 · 23절", { exact: true }).click();
+  await page.locator("#verse-2-14").scrollIntoViewIfNeeded();
+  const chapterTop = await scrollPosition();
+  assert.ok(chapterTop > 500);
+  const keyword = page.locator('a.keyword[href="#b-7-2-k0"]');
+  // Activate the keyword without Playwright scrolling to its card first.
+  await keyword.evaluate((link) => link.click());
+  await page.locator(".facts").waitFor();
+  await page.goBack();
+  await expectReading(chapterTop);
+  await keyword.evaluate((link) => link.click());
+  await page.locator("[data-reading-back]").click();
+  await expectReading(chapterTop);
+
+  await page.goto(`${base}#b-7-3-v10`);
+  const target = page.locator("[data-verse-target]");
+  await target.waitFor();
+  assert.equal(await target.getAttribute("id"), "verse-3-10");
+  await page.waitForFunction(() => document.activeElement.id === "verse-3-10");
+  assert.equal(await page.getByRole("button", { name: "읽던 곳으로 돌아가기" }).count(), 0);
+  await page.getByLabel("절 번호").fill("13");
+  await page.getByRole("button", { name: "절 이동", exact: true }).click();
+  await page.waitForURL("**/#b-7-3-v13");
+  await target.waitFor();
+  assert.equal(await target.getAttribute("id"), "verse-3-13");
+  await page.reload();
+  await page.waitForFunction(() => document.activeElement.id === "verse-3-13");
+  await page.getByRole("link", { name: "오늘의 학습", exact: true }).click();
+  await page.getByRole("link", { name: "이어 읽기", exact: true }).click();
+  await page.waitForURL("**/#b-7-3-v13");
+  await page.waitForFunction(() => document.activeElement.id === "verse-3-13");
+  for (const hash of ["b-7-3-v0", "b-7-3-v19", "b-7-3-v10-9", "b-7-3-v10-19"]) {
+    await page.goto(`${base}#${hash}`);
+    await page.getByRole("heading", { name: "화면을 열 수 없습니다" }).waitFor();
+  }
+
+  await page.goto(`${base}#b-7-4-k1`);
+  const related = page.getByRole("link", { name: "신명기 25:5–10", exact: true });
+  assert.equal(await related.getAttribute("href"), "#b-4-25-v5-10");
+  await related.scrollIntoViewIfNeeded();
+  const commentaryTop = await scrollPosition();
+  await related.click();
+  await page.waitForURL("**/#b-4-25-v5-10");
+  await page.waitForFunction(() => document.activeElement.id === "verse-25-5");
+  await page.getByRole("heading", { name: "신명기 25:5–10", exact: true }).waitFor();
+  await page.screenshot({ path: path.join(output, "related-passage-390.png") });
+  assert.deepEqual(
+    await page.locator(".verse-selected sup").allTextContents(),
+    ["25:5", "25:6", "25:7", "25:8", "25:9", "25:10"],
+  );
+  await page.getByRole("button", { name: "읽던 곳으로 돌아가기" }).click();
+  await page.waitForURL("**/#b-7-4-k1");
+  await related.waitFor();
+  await expectScroll(commentaryTop);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await related.click();
+  await page.waitForFunction(() => document.activeElement.id === "verse-25-5");
+  await page.screenshot({ path: path.join(output, "related-passage-1280.png") });
+  await page.goto(`${base}#b-7-2-k0`);
+  await page.locator(".facts").waitFor();
+  assert.deepEqual(
+    await page.locator(".facts .related-verse").evaluateAll((links) =>
+      links.map((link) => [link.textContent, link.hash])),
+    [["레위기 19:9–10", "#b-2-19-v9-10"], ["신명기 24:19", "#b-4-24-v19"]],
+  );
+  await page.close();
+  console.log("Reading navigation PASS: chapter and commentary return, verse routes and ranges, chapter form, invalid references, related links");
+}
+
 (async () => {
   const browser = await chromium.launch({
     ...(process.env.BROWSER_CHANNEL
@@ -163,6 +251,7 @@ fs.mkdirSync(output, { recursive: true });
     "2:19",
   );
   console.log("Omitted chapter renderer PASS");
+  await checkReadingNavigation(browser);
   assert.deepEqual(errors, []);
   console.log(
     "PASS: 3 widths, 16 keywords, copyright, lazy loading, next/resume, search/filter, invalid routes, global counts, zero JS errors",
