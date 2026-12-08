@@ -30,7 +30,7 @@ async function checkReadingNavigation(browser) {
   await page.locator("#verse-2-14").scrollIntoViewIfNeeded();
   const chapterTop = await scrollPosition();
   assert.ok(chapterTop > 500);
-  const keyword = page.locator('a.keyword[href="#b-7-2-k0"]');
+  const keyword = page.locator('a.keyword[href="#b-7-2-kw-gleaning"]');
   // Activate the keyword without Playwright scrolling to its card first.
   await keyword.evaluate((link) => link.click());
   await page.locator(".facts").waitFor();
@@ -91,6 +91,15 @@ async function checkReadingNavigation(browser) {
       links.map((link) => [link.textContent, link.hash])),
     [["레위기 19:9–10", "#b-2-19-v9-10"], ["신명기 24:19", "#b-4-24-v19"]],
   );
+  const sources = page.locator('[data-claim-id="7-2-gleaning-f2"] .claim-sources');
+  await sources.locator("summary").click();
+  await sources.getByText(/룻기 키워드 해설 전달본/).waitFor();
+  await sources.getByText(/성경전서 개역한글판/).waitFor();
+  await sources.getByRole("link", { name: "레위기 19:9–10", exact: true }).click();
+  await page.waitForURL("**/#b-2-19-v9-10");
+  await page.getByRole("button", { name: "읽던 곳으로 돌아가기" }).click();
+  await page.waitForURL("**/#b-7-2-k0");
+  await sources.getByText(/룻기 키워드 해설 전달본/).waitFor();
   await page.close();
   console.log("Reading navigation PASS: chapter and commentary return, verse routes and ranges, chapter form, invalid references, related links");
 }
@@ -157,10 +166,10 @@ async function checkReadingNavigation(browser) {
     }
   await page.goto("http://127.0.0.1:8765/#b-7-1-k0");
   await page.getByRole("button", { name: "읽었어요 · 다음 키워드" }).click();
-  await page.waitForURL("**/#b-7-1-k1");
+  await page.waitForURL("**/#b-7-1-kw-return");
   await page.getByRole("link", { name: "오늘의 학습", exact: true }).click();
   await page.getByRole("link", { name: "이어 읽기", exact: true }).click();
-  await page.waitForURL("**/#b-7-1-k1");
+  await page.waitForURL("**/#b-7-1-kw-return");
   await page.goto("http://127.0.0.1:8765/#books");
   await page.getByRole("searchbox").fill("룻");
   assert.equal(await page.locator(".book").count(), 1);

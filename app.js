@@ -1,9 +1,10 @@
 import { APP_VERSION } from "./lib/version.js";
-import { readState, writeState } from "./lib/storage.js";
+import { READING_VERSION, readState, writeState } from "./lib/storage.js";
+import { keywordHref, legacyKeywordId, parseKeywordId } from "./lib/keyword-ids.js";
 import { initPwa } from "./lib/pwa.js";
 import { parseRefs } from "./lib/refs.js";
 import { countByChapter, countBook } from "./lib/count.js";
-import { chapterTitles, reviewNotice } from "./lib/learning-meta.js";
+import { chapterTitles } from "./lib/learning-meta.js";
 const main = document.querySelector("main");
 const esc = (s) =>
   String(s).replace(
@@ -44,7 +45,7 @@ let books,
 const completed = new Set(restored.state.completed);
 function persist() {
   storageAvailable = writeState({
-    version: 1,
+    version: READING_VERSION,
     last,
     completed: [...completed],
     favorites: [...favorites],
@@ -71,8 +72,7 @@ const color = (i) =>
                   : i < 65
                     ? "#f2a5c0"
                     : "#f08a8a";
-const url = (b, c, k) =>
-  `#b-${b}${c ? `-${c}` : ""}${k !== undefined ? `-k${k}` : ""}`;
+const url = (b, c) => `#b-${b}${c ? `-${c}` : ""}`;
 const verseUrl = (b, c, v, end = v) =>
   `${url(b, c)}-v${v}${end === v ? "" : `-${end}`}`;
 const verseId = (c, v) => `verse-${c}-${v}`;
@@ -97,7 +97,10 @@ function rememberReadingView() {
   if (!renderedEntry) return;
   const text = main.querySelector("#chapter-text");
   if (!text && !main.querySelector(".facts")) return;
-  const view = { top: scrollY, expanded: text?.open };
+  const sources = [...main.querySelectorAll(".claim-sources[open]")].map(
+    (panel) => panel.closest("[data-claim-id]").dataset.claimId,
+  );
+  const view = { top: scrollY, expanded: text?.open, sources };
   entryViews.set(renderedEntry.key, view);
   if (text) chapterViews.set(text.dataset.chapter, view);
 }
@@ -238,34 +241,76 @@ function linkedReferences(text) {
   }
   return rendered + esc(text.slice(end));
 }
+const claimTypes = {
+  observation: "본문 관찰",
+  background: "역사·문화 배경",
+  interpretation: "해석",
+  application: "적용",
+};
+const claimStatuses = {
+  draft: "초안",
+  pending: "검토 대기",
+  reviewed: "검토 완료",
+  disputed: "견해 차이",
+  "correction-needed": "수정 검토 중",
+};
+function claimMarkup(claim, sources) {
+  const { review } = claim;
+  const refs = claim.refs.map(({ book, chapter, first, last }) => {
+    const label = `${books[book].name} ${chapter}:${first}${last === first ? "" : `–${last}`}`;
+    return `<a class="claim-reference" href="${verseUrl(book, chapter, first, last)}">${esc(label)}</a>`;
+  }).join(" · ");
+  const citations = claim.sources.map((id) => {
+    const { title, citation, kind } = sources[id];
+    const label = kind === "handoff" ? "문장 출처" : "참고 자료";
+    return `<p>${label} · ${esc(title)} · ${esc(citation)}</p>`;
+  }).join("");
+  const reviewer = review.reviewer
+    ? `<p>검토 기록 · ${esc(review.reviewer)} · ${esc(review.date)}</p>`
+    : "";
+  return `<li data-claim-id="${esc(claim.id)}"><div>
+    <p class="claim-label">${esc(claimTypes[claim.type])} · ${esc(claimStatuses[review.status])}</p>
+    <p class="claim-text">${linkedReferences(claim.text)}</p>
+    ${review.note ? `<p class="notice claim-note">검토 안내 · ${esc(review.note)}</p>` : ""}
+    <details class="claim-sources"><summary>출처와 확인 구절</summary>
+      ${refs ? `<p>확인 구절 · ${refs}</p>` : ""}
+      ${citations || "<p>등록된 출처 없음</p>"}
+      ${reviewer}
+    </details>
+  </div></li>`;
+}
 function chapterVerseForm(total) {
   return `<form class="verse-form" id="verse-form"><label for="verse-number">절 번호</label><input id="verse-number" name="verse" type="number" inputmode="numeric" min="1" max="${total}" step="1" required><button type="submit" class="secondary">절 이동</button></form>`;
 }
 function chapterScreen(b, c, bible, d, target, expanded) {
-  return `<div class="lesson"><a class="back" href="${url(b)}">‹ ${esc(books[b].name)} 장 선택</a><h1>${esc(books[b].name)} ${c}장</h1><div class="chips" aria-label="장 이동">${Array.from({ length: books[b].chapters }, (_, i) => `<a href="${url(b, i + 1)}" ${i + 1 === c ? 'aria-current="page"' : ""}>${i + 1}장</a>`).join("")}</div>${d ? `<div class="section-head"><h2>오늘 살펴볼 키워드</h2><span class="pill">${countDone(b, c)}/${d.keywords.length}</span></div><div class="keyword-list">${d.keywords.map((k, i) => `<a class="keyword" href="${url(b, c, i)}"><span class="number">${completed.has(`${b}-${c}-${i}`) ? "✓" : i + 1}</span><span><h3>${esc(k.title)}</h3><p>${esc(k.facts[0])}</p><small class="muted">${esc(k.refs)}</small></span><span aria-hidden="true">›</span></a>`).join("")}</div>` : '<p class="notice">이 장의 키워드 해설은 아직 준비 중입니다. 본문을 먼저 읽어 보세요.</p>'}<details id="chapter-text" data-chapter="${url(b, c)}" ${expanded ? "open" : ""}><summary>본문 읽기 · ${bible.chapters[c - 1].length}절</summary>${chapterVerseForm(bible.chapters[c - 1].length)}<section class="paper" aria-label="개역한글 본문">${verseMarkup(b, bible.chapters, `${c}:1–${bible.chapters[c - 1].length}`, "", null, target)}${copyright}</section></details></div>`;
+  return `<div class="lesson"><a class="back" href="${url(b)}">‹ ${esc(books[b].name)} 장 선택</a><h1>${esc(books[b].name)} ${c}장</h1><div class="chips" aria-label="장 이동">${Array.from({ length: books[b].chapters }, (_, i) => `<a href="${url(b, i + 1)}" ${i + 1 === c ? 'aria-current="page"' : ""}>${i + 1}장</a>`).join("")}</div>${d ? `<div class="section-head"><h2>오늘 살펴볼 키워드</h2><span class="pill">${countDone(b, c)}/${d.keywords.length}</span></div><div class="keyword-list">${d.keywords.map((k, i) => `<a class="keyword" href="${keywordHref(k.id)}"><span class="number">${completed.has(k.id) ? "✓" : i + 1}</span><span><h3>${esc(k.title)}</h3><p>${esc(k.claims[0].text)}</p><small class="muted">${esc(k.refs)}</small></span><span aria-hidden="true">›</span></a>`).join("")}</div>` : '<p class="notice">이 장의 키워드 해설은 아직 준비 중입니다. 본문을 먼저 읽어 보세요.</p>'}<details id="chapter-text" data-chapter="${url(b, c)}" ${expanded ? "open" : ""}><summary>본문 읽기 · ${bible.chapters[c - 1].length}절</summary>${chapterVerseForm(bible.chapters[c - 1].length)}<section class="paper" aria-label="개역한글 본문">${verseMarkup(b, bible.chapters, `${c}:1–${bible.chapters[c - 1].length}`, "", null, target)}${copyright}</section></details></div>`;
 }
-function keywordScreen(b, c, k, bible, d) {
+function keywordScreen(b, c, k, bible, d, sources) {
   const x = d.keywords[k],
     per = countByChapter(bible.chapters, x.term),
     max = Math.max(...per, 1);
-  return `<article class="lesson"><a class="back" data-reading-back href="${url(b, c)}">‹ ${esc(books[b].name)} ${c}장 키워드</a><div class="section-head"><p class="eyebrow">키워드 ${k + 1} / ${d.keywords.length}</p><span class="pill">${d.source === "ai-draft" ? "AI 초안" : "키워드 해설"}</span></div>${progress(k + 1, d.keywords.length, "현재 키워드 위치")}<h1>${esc(x.title)}</h1><button class="secondary" id="favorite" aria-pressed="${favorites.has(`${b}-${c}-${k}`)}">즐겨찾기</button><p class="muted">${esc(books[b].name)} ${esc(x.refs)} · 검색어 ‘${esc(x.term)}’</p>${reviewNotice(b, c, x) ? `<p class="notice">${esc(reviewNotice(b, c, x))}</p>` : ""}<ol class="facts">${x.facts.map((f) => `<li><span>${linkedReferences(f)}</span></li>`).join("")}</ol><section class="paper"><h2>본문에서 확인하기</h2>${verseMarkup(b, bible.chapters, x.refs, x.term, c)}${copyright}</section><section><h2>이 권에서의 등장</h2><p class="muted">‘${esc(x.term)}’이 나오는 절 ${per.reduce((a, n) => a + n, 0)}개 · 같은 절은 한 번 계산</p><div class="bars" role="img" aria-label="${per.map((n, i) => `${i + 1}장 ${n}절`).join(", ")}">${per.map((n, i) => `<div class="bar ${i + 1 === c ? "active" : ""}"><span>${n}</span><i style="height:${(n / max) * 78}px"></i><label>${i + 1}장</label></div>`).join("")}</div><button class="secondary" id="global-count">성경 전체 등장 절 수 보기</button><div id="global-result" aria-live="polite"></div></section><div class="lesson-actions">${k ? `<a class="secondary" href="${url(b, c, k - 1)}">이전 키워드</a>` : ""}<button class="primary" id="next">${k + 1 === d.keywords.length ? "이 장 학습 마치기" : "읽었어요 · 다음 키워드"}</button></div></article>`;
+  return `<article class="lesson"><a class="back" data-reading-back href="${url(b, c)}">‹ ${esc(books[b].name)} ${c}장 키워드</a><div class="section-head"><p class="eyebrow">키워드 ${k + 1} / ${d.keywords.length}</p><span class="pill">${d.origin === "ai-draft" ? "AI 초안" : "키워드 해설"}</span></div>${progress(k + 1, d.keywords.length, "현재 키워드 위치")}<h1>${esc(x.title)}</h1><button class="secondary" id="favorite" aria-pressed="${favorites.has(x.id)}">즐겨찾기</button><p class="muted">${esc(books[b].name)} ${esc(x.refs)} · 검색어 ‘${esc(x.term)}’</p><ol class="facts">${x.claims.map((claim) => claimMarkup(claim, sources)).join("")}</ol><section class="paper"><h2>본문에서 확인하기</h2>${verseMarkup(b, bible.chapters, x.refs, x.term, c)}${copyright}</section><section><h2>이 권에서의 등장</h2><p class="muted">‘${esc(x.term)}’이 나오는 절 ${per.reduce((a, n) => a + n, 0)}개 · 같은 절은 한 번 계산</p><div class="bars" role="img" aria-label="${per.map((n, i) => `${i + 1}장 ${n}절`).join(", ")}">${per.map((n, i) => `<div class="bar ${i + 1 === c ? "active" : ""}"><span>${n}</span><i style="height:${(n / max) * 78}px"></i><label>${i + 1}장</label></div>`).join("")}</div><button class="secondary" id="global-count">성경 전체 등장 절 수 보기</button><div id="global-result" aria-live="polite"></div></section><div class="lesson-actions">${k ? `<a class="secondary" href="${keywordHref(d.keywords[k - 1].id)}">이전 키워드</a>` : ""}<button class="primary" id="next">${k + 1 === d.keywords.length ? "이 장 학습 마치기" : "읽었어요 · 다음 키워드"}</button></div></article>`;
 }
-async function cleanFavorites() {
+async function favoriteTitles() {
+  const titles = new Map();
   for (const id of favorites) {
-    const [b, c, k] = id.split("-").map(Number);
+    const {book: b, chapter: c} = parseKeywordId(id);
     if (!books[b] || c > books[b].chapters || !index[b]?.includes(c)) {
       favorites.delete(id);
       continue;
     }
     try {
       const d = await load(`data/commentary/${b}/${c}.json`);
-      if (!d.keywords[k]) favorites.delete(id);
+      const keyword = d.keywords.find((word) => word.id === id);
+      if (keyword) titles.set(id, keyword.title);
+      else favorites.delete(id);
     } catch {
       /* Keep bookmarks if a temporary network error prevents validation. */
     }
   }
+  return titles;
 }
-function settingsScreen() {
+function settingsScreen(titles) {
   return `<section class="lesson"><a class="back" href="#home">‹ 오늘의 학습</a><h1>읽기 설정과 정보</h1><h2>글자 크기</h2><div class="filters" role="group" aria-label="글자 크기">${[
     ["small", "작게"],
     ["medium", "보통"],
@@ -281,8 +326,8 @@ function settingsScreen() {
     favorites.size
       ? `<ul>${[...favorites]
           .map((id) => {
-            const [b, c, k] = id.split("-").map(Number);
-            return `<li><a class="back" href="${url(b, c, k)}">${esc(books[b].name)} ${c}장 · 키워드 ${k + 1}</a></li>`;
+            const {book: b, chapter: c} = parseKeywordId(id);
+            return `<li><a class="back" href="${keywordHref(id)}">${esc(books[b].name)} ${c}장 · ${esc(titles.get(id) || "키워드")}</a></li>`;
           })
           .join("")}</ul>`
       : '<p class="muted">키워드 해설에서 즐겨찾기를 눌러 모아 보세요.</p>'
@@ -290,11 +335,11 @@ function settingsScreen() {
 }
 function completionScreen(b, c, d) {
   const remaining = d.keywords.findIndex(
-    (_, k) => !completed.has(`${b}-${c}-${k}`),
+    ({ id }) => !completed.has(id),
   );
   const next =
     remaining >= 0
-      ? { b, c, href: url(b, c, remaining) }
+      ? { b, c, href: keywordHref(d.keywords[remaining].id) }
       : c < books[b].chapters
         ? { b, c: c + 1, href: url(b, c + 1) }
         : { b, c, href: url(b, c) };
@@ -327,9 +372,9 @@ async function route() {
       setup = () => {};
     if (h === "home") html = home();
     else if (h === "settings") {
-      await cleanFavorites();
+      const titles = await favoriteTitles();
       if (ticket !== epoch) return;
-      html = settingsScreen();
+      html = settingsScreen(titles);
       setup = () =>
         document.querySelectorAll("[data-size]").forEach(
           (button) =>
@@ -365,15 +410,15 @@ async function route() {
         filterBooks();
       };
     } else {
-      const m = h.match(/^b-(\d+)(?:-(\d+)(?:-k(\d+)|-(done)|-v(\d+)(?:-(\d+))?)?)?$/);
+      const m = h.match(/^b-(\d+)(?:-(\d+)(?:-k(\d+)|-(done)|-v(\d+)(?:-(\d+))?|-kw-([a-z][a-z0-9-]*))?)?$/);
       if (!m) throw Error("찾을 수 없는 화면입니다.");
       const b = +m[1],
         c = m[2] ? +m[2] : 0,
-        k = m[3] !== undefined ? +m[3] : null;
+        hasKeyword = m[3] !== undefined || m[7] !== undefined;
       if (
         !books[b] ||
         (m[2] && (c < 1 || c > books[b].chapters)) ||
-        ((k !== null || m[4] || m[5]) && !c)
+        ((hasKeyword || m[4] || m[5]) && !c)
       )
         throw Error("존재하지 않는 권 또는 장입니다.");
       if (!c) html = bookScreen(b);
@@ -383,26 +428,30 @@ async function route() {
           index[b]?.includes(c) ? load(`data/commentary/${b}/${c}.json`) : null,
         ]);
         if (ticket !== epoch) return;
+        let selectedKeyword;
         if (m[4]) {
           if (!d) throw Error("이 장의 학습 해설은 아직 준비되지 않았습니다.");
           html = completionScreen(b, c, d);
-        } else if (k !== null) {
-          if (!d?.keywords[k])
-            throw Error("이 키워드는 아직 준비되지 않았습니다.");
-          html = keywordScreen(b, c, k, bible, d);
+        } else if (hasKeyword) {
+          const id = m[7] ? `${b}-${c}-${m[7]}` : legacyKeywordId(b, c, +m[3]);
+          const k = d?.keywords.findIndex((word) => word.id === id) ?? -1;
+          if (k < 0) throw Error("이 키워드는 아직 준비되지 않았습니다.");
+          selectedKeyword = d.keywords[k];
+          const sources = await load("data/commentary/sources.json");
+          if (ticket !== epoch) return;
+          html = keywordScreen(b, c, k, bible, d, sources);
           setup = () => {
             const favorite = document.querySelector("#favorite");
             favorite.onclick = () => {
-              const id = `${b}-${c}-${k}`;
               if (favorites.has(id)) favorites.delete(id);
               else favorites.add(id);
               persist();
               favorite.setAttribute("aria-pressed", favorites.has(id));
             };
             document.querySelector("#next").onclick = () => {
-              completed.add(`${b}-${c}-${k}`);
+              completed.add(id);
               persist();
-              if (k + 1 < d.keywords.length) location.hash = url(b, c, k + 1);
+              if (k + 1 < d.keywords.length) location.hash = keywordHref(d.keywords[k + 1].id);
               else location.hash = `${url(b, c)}-done`;
             };
             document.querySelector("#global-count").onclick = async (e) => {
@@ -415,7 +464,7 @@ async function route() {
                   const bk = await load(`data/bible/${i}.json`);
                   totals.push({
                     name: books[i].name,
-                    n: countBook(bk, d.keywords[k].term),
+                    n: countBook(bk, selectedKeyword.term),
                   });
                 }
                 if (ticket !== epoch) return;
@@ -464,7 +513,7 @@ async function route() {
             c,
             href: verseTarget
               ? verseUrl(b, c, verseTarget.first, verseTarget.last)
-              : url(b, c, k === null ? undefined : k),
+              : selectedKeyword ? keywordHref(selectedKeyword.id) : url(b, c),
           };
       }
     }
@@ -472,6 +521,11 @@ async function route() {
     main.innerHTML = html;
     renderedEntry = entry;
     setup();
+    if (savedView?.sources.length) {
+      const openSources = new Set(savedView.sources);
+      for (const panel of main.querySelectorAll(".claim-sources"))
+        panel.open = openSources.has(panel.closest("[data-claim-id]").dataset.claimId);
+    }
     persist();
     if (h.endsWith("-done")) dispatchEvent(new Event("learning-complete"));
     document.title = `${main.querySelector("h1")?.textContent ?? "학습"} | 개역한글 키워드 주석`;

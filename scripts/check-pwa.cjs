@@ -18,15 +18,7 @@ const assert = require("node:assert/strict");
   await page
     .getByRole("heading", { name: "한 장의 말씀에서, 깊어지는 이해." })
     .waitFor();
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-    if (!navigator.serviceWorker.controller)
-      await new Promise((r) =>
-        navigator.serviceWorker.addEventListener("controllerchange", r, {
-          once: true,
-        }),
-      );
-  });
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const manifest = await page.evaluate(
     async () => await (await fetch("manifest.webmanifest")).json(),
   );
@@ -49,15 +41,7 @@ const assert = require("node:assert/strict");
   page.setDefaultTimeout(15000);
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://127.0.0.1:8765/#home");
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-    if (!navigator.serviceWorker.controller)
-      await new Promise((r) =>
-        navigator.serviceWorker.addEventListener("controllerchange", r, {
-          once: true,
-        }),
-      );
-  });
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   await page.goto("http://127.0.0.1:8765/#b-7-1");
   await page.locator(".keyword").first().waitFor();
   await context.setOffline(true);
@@ -101,10 +85,14 @@ const assert = require("node:assert/strict");
   await page.goto("http://127.0.0.1:8765/#b-7-2-k3");
   await page.locator(".facts").waitFor();
   assert.equal(await page.locator(".copyright").count(), 1);
+  const sources = page.locator('[data-claim-id="7-2-redeemer-f2"] .claim-sources');
+  await sources.locator("summary").click();
+  await sources.getByText(/룻기 키워드 해설 전달본/).waitFor();
+  await sources.getByText(/성경전서 개역한글판/).waitFor();
   assert.ok(
     await page.evaluate(() => document.fonts.check('16px "KRV Study Serif"')),
   );
-  await page.getByRole("link", { name: "레위기 25:25", exact: true }).click();
+  await sources.getByRole("link", { name: "레위기 25:25", exact: true }).click();
   await page.waitForURL("**/#b-2-25-v25");
   await page.waitForFunction(() => document.activeElement.id === "verse-25-25");
   await page.getByRole("button", { name: "읽던 곳으로 돌아가기" }).click();

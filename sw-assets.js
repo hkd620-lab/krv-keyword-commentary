@@ -1,4 +1,4 @@
-self.KRV_REVISION="81af02857e538b59";
+self.KRV_REVISION="e1abc442bb9762e6";
 self.KRV_BIBLE_REVISION="5b76e6372773aca9";
 self.KRV_ASSETS=[
   "app.js",
@@ -8,6 +8,7 @@ self.KRV_ASSETS=[
   "data/commentary/7/3.json",
   "data/commentary/7/4.json",
   "data/commentary/index.json",
+  "data/commentary/sources.json",
   "fonts/KrvStudySans-Bold.woff2",
   "fonts/KrvStudySans-Regular.woff2",
   "fonts/KrvStudySerif-Bold.woff2",
@@ -18,6 +19,7 @@ self.KRV_ASSETS=[
   "icons/icon-512.png",
   "index.html",
   "lib/count.js",
+  "lib/keyword-ids.js",
   "lib/learning-meta.js",
   "lib/pwa.js",
   "lib/refs.js",

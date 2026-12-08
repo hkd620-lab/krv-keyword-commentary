@@ -13,6 +13,7 @@ export async function stagePages(output) {
     "sw-assets.js",
     "data/books.json",
     "data/commentary/index.json",
+    "data/commentary/sources.json",
   ];
   for (const dir of ["lib", "fonts", "icons"])
     for (const file of await readdir(new URL(`${dir}/`, root)))

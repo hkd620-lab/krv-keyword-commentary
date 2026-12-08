@@ -1,47 +1,311 @@
 {
+  "version": 2,
   "book": 7,
   "chapter": 4,
-  "source": "human-reviewed",
+  "origin": "human-reviewed",
   "keywords": [
     {
+      "id": "7-4-city-gate",
       "title": "성문 앞의 공증",
       "term": "성문",
-      "facts": [
-        "보아스는 성문에 올라가 앉아 있다가 지나가는 그 친족을 불러 앉히고, 성읍 장로 열 명도 함께 앉게 한다.",
-        "성문은 고대 이스라엘에서 재판과 계약이 공개적으로 이루어지던 자리였다.",
-        "그 친족은 처음에는 엘리멜렉의 밭을 사겠다고 하지만, 룻과 혼인해 죽은 자의 이름으로 기업을 이어야 한다는 말을 듣고 자기 기업에 손해가 될까 하여 물러선다."
-      ],
-      "refs": "4:1–6"
+      "refs": "4:1–6",
+      "claims": [
+        {
+          "id": "7-4-city-gate-f1",
+          "type": "observation",
+          "text": "보아스는 성문에 올라가 앉아 있다가 지나가는 그 친족을 불러 앉히고, 성읍 장로 열 명도 함께 앉게 한다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 4,
+              "first": 1,
+              "last": 2
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        },
+        {
+          "id": "7-4-city-gate-f2",
+          "type": "background",
+          "text": "성문은 고대 이스라엘에서 재판과 계약이 공개적으로 이루어지던 자리였다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 4,
+              "first": 1,
+              "last": 2
+            },
+            {
+              "book": 4,
+              "chapter": 21,
+              "first": 18,
+              "last": 21
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        },
+        {
+          "id": "7-4-city-gate-f3",
+          "type": "observation",
+          "text": "그 친족은 처음에는 엘리멜렉의 밭을 사겠다고 하지만, 룻과 혼인해 죽은 자의 이름으로 기업을 이어야 한다는 말을 듣고 자기 기업에 손해가 될까 하여 물러선다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 4,
+              "first": 3,
+              "last": 6
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        }
+      ]
     },
     {
+      "id": "7-4-sandal",
       "title": "신을 벗다",
       "term": "신을 벗",
-      "facts": [
-        "옛 이스라엘에서는 무르거나 바꾸는 일을 확정할 때 신을 벗어 상대에게 주는 관습이 있었다고 설명을 덧붙인다.",
-        "그 친족은 '네가 사라' 하고 신을 벗어 보아스에게 넘긴다. 권리를 넘긴다는 공적인 표시다.",
-        "신명기 25:5–10에는 형제의 아내를 맞기를 거절하는 사람의 신을 벗기는 규정이 나온다. 룻기의 장면은 이 관습과 비슷하지만 모욕이 아니라 계약의 확인으로 쓰였다."
-      ],
-      "refs": "4:7–8"
+      "refs": "4:7–8",
+      "claims": [
+        {
+          "id": "7-4-sandal-f1",
+          "type": "observation",
+          "text": "옛 이스라엘에서는 무르거나 바꾸는 일을 확정할 때 신을 벗어 상대에게 주는 관습이 있었다고 설명을 덧붙인다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 4,
+              "first": 7,
+              "last": 7
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        },
+        {
+          "id": "7-4-sandal-f2",
+          "type": "interpretation",
+          "text": "그 친족은 '네가 사라' 하고 신을 벗어 보아스에게 넘긴다. 권리를 넘긴다는 공적인 표시다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 4,
+              "first": 7,
+              "last": 8
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        },
+        {
+          "id": "7-4-sandal-f3",
+          "type": "interpretation",
+          "text": "신명기 25:5–10에는 형제의 아내를 맞기를 거절하는 사람의 신을 벗기는 규정이 나온다. 룻기의 장면은 이 관습과 비슷하지만 모욕이 아니라 계약의 확인으로 쓰였다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 4,
+              "first": 7,
+              "last": 8
+            },
+            {
+              "book": 4,
+              "chapter": 25,
+              "first": 5,
+              "last": 10
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        }
+      ]
     },
     {
+      "id": "7-4-witnesses",
       "title": "증인",
       "term": "증인",
-      "facts": [
-        "보아스는 장로들과 모든 백성에게 자신이 엘리멜렉의 모든 소유를 샀고 룻을 아내로 맞는다고 선언하며 '너희가 증인'이라고 말한다.",
-        "백성과 장로들은 '우리가 증인'이라고 답하며 룻이 이스라엘의 집을 세운 라헬과 레아 같기를 축복한다.",
-        "다말이 유다에게 낳아 준 베레스의 집 같기를 비는 축복도 더해진다. 다말 역시 가문을 잇기 위해 위험을 무릅쓴 이방 여인이었다는 점에서 룻과 겹친다."
-      ],
-      "refs": "4:9–12"
+      "refs": "4:9–12",
+      "claims": [
+        {
+          "id": "7-4-witnesses-f1",
+          "type": "observation",
+          "text": "보아스는 장로들과 모든 백성에게 자신이 엘리멜렉의 모든 소유를 샀고 룻을 아내로 맞는다고 선언하며 '너희가 증인'이라고 말한다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 4,
+              "first": 9,
+              "last": 10
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        },
+        {
+          "id": "7-4-witnesses-f2",
+          "type": "observation",
+          "text": "백성과 장로들은 '우리가 증인'이라고 답하며 룻이 이스라엘의 집을 세운 라헬과 레아 같기를 축복한다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 4,
+              "first": 11,
+              "last": 11
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        },
+        {
+          "id": "7-4-witnesses-f3",
+          "type": "interpretation",
+          "text": "다말이 유다에게 낳아 준 베레스의 집 같기를 비는 축복도 더해진다. 다말 역시 가문을 잇기 위해 위험을 무릅쓴 이방 여인이었다는 점에서 룻과 겹친다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 4,
+              "first": 12,
+              "last": 12
+            },
+            {
+              "book": 0,
+              "chapter": 38,
+              "first": 24,
+              "last": 30
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "correction-needed",
+            "note": "다말의 출신은 창세기 38장에 명시되지 않습니다. 관련 해설은 견해로 구분해 읽어 주세요."
+          }
+        }
+      ]
     },
     {
+      "id": "7-4-obed",
       "title": "오벳, 다윗의 할아버지",
       "term": "다윗",
-      "facts": [
-        "보아스와 룻 사이에 아들이 태어나고, 여인들은 여호와께서 나오미에게 기업 무를 자를 끊지 않으셨다고 찬송한다.",
-        "여인들은 룻을 '일곱 아들보다 귀한 며느리'라고 부르고, 나오미는 아기를 품에 안아 기른다. 1장의 빈손이 4장에서 가득 찬 품으로 바뀐다.",
-        "아이의 이름은 오벳이며, 그는 이새의 아버지, 다윗의 할아버지가 된다. 책은 베레스에서 다윗까지 열 대의 족보로 끝나고, 마태복음 1장 예수의 족보에 룻의 이름이 다시 나온다."
-      ],
-      "refs": "4:13–22"
+      "refs": "4:13–22",
+      "claims": [
+        {
+          "id": "7-4-obed-f1",
+          "type": "observation",
+          "text": "보아스와 룻 사이에 아들이 태어나고, 여인들은 여호와께서 나오미에게 기업 무를 자를 끊지 않으셨다고 찬송한다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 4,
+              "first": 13,
+              "last": 14
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        },
+        {
+          "id": "7-4-obed-f2",
+          "type": "interpretation",
+          "text": "여인들은 룻을 '일곱 아들보다 귀한 며느리'라고 부르고, 나오미는 아기를 품에 안아 기른다. 1장의 빈손이 4장에서 가득 찬 품으로 바뀐다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 4,
+              "first": 15,
+              "last": 16
+            },
+            {
+              "book": 7,
+              "chapter": 1,
+              "first": 21,
+              "last": 21
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        },
+        {
+          "id": "7-4-obed-f3",
+          "type": "observation",
+          "text": "아이의 이름은 오벳이며, 그는 이새의 아버지, 다윗의 할아버지가 된다. 책은 베레스에서 다윗까지 열 대의 족보로 끝나고, 마태복음 1장 예수의 족보에 룻의 이름이 다시 나온다.",
+          "refs": [
+            {
+              "book": 7,
+              "chapter": 4,
+              "first": 17,
+              "last": 22
+            },
+            {
+              "book": 39,
+              "chapter": 1,
+              "first": 5,
+              "last": 6
+            }
+          ],
+          "sources": [
+            "ruth-handoff",
+            "krv-1961"
+          ],
+          "review": {
+            "status": "pending"
+          }
+        }
+      ]
     }
   ]
 }

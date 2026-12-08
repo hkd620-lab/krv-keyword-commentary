@@ -441,6 +441,28 @@ input[type="search"] {
   color: var(--gold);
   font-size: 26px;
 }
+.claim-label,
+.claim-sources {
+  color: var(--muted);
+  font-size: 0.8em;
+}
+.claim-label,
+.claim-text {
+  margin: 0;
+}
+.claim-note,
+.claim-sources {
+  margin: 8px 0 0;
+}
+.claim-sources summary {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.claim-reference {
+  color: var(--gold);
+  text-decoration: underline;
+}
 .paper {
   background: #f3efdf;
   color: #27251f;
