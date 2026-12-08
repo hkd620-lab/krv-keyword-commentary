@@ -351,7 +351,7 @@ async function route() {
     setup();
     persist();
     if (h.endsWith("-done")) dispatchEvent(new Event("learning-complete"));
-    document.title = `${main.querySelector("h1")?.textContent ?? "학습"} | 개역한글 키워드 주석`;
+    document.title = `${main.querySelector("h1")?.textContent ?? "학습"} | 성경주석`;
     document.querySelectorAll(".bottom a").forEach((a) => {
       const active =
         a.hash === "#home"

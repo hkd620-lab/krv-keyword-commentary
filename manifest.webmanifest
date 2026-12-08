@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "개역한글 키워드 주석",
-  "short_name": "키워드 주석",
+  "name": "성경주석",
+  "short_name": "성경주석",
   "lang": "ko",
   "start_url": "./#home",
   "scope": "./",
