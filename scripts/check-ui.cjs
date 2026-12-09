@@ -104,6 +104,59 @@ async function checkReadingNavigation(browser) {
   console.log("Reading navigation PASS: chapter and commentary return, verse routes and ranges, chapter form, invalid references, related links");
 }
 
+async function checkScriptureSearch(browser) {
+  const page = await browser.newPage({ viewport: { width: 360, height: 800 }, serviceWorkers: "block" });
+  const base = "http://127.0.0.1:8765/";
+  await page.goto(base);
+  await page.getByRole("link", { name: "성경 통합 검색", exact: true }).click();
+  const query = page.getByRole("searchbox", { name: "장절, 본문 문장, 절기 또는 주제" });
+  const search = page.getByRole("button", { name: "검색", exact: true });
+  const results = page.locator("#scripture-result-list");
+  await query.fill("롬8:28");
+  await search.click();
+  await results.getByRole("link", { name: "로마서 8:28", exact: true }).click();
+  await page.waitForURL("**/#b-44-8-v28");
+  await page.goBack();
+  await results.getByRole("link", { name: "로마서 8:28", exact: true }).waitFor();
+  assert.equal(await query.inputValue(), "롬8:28");
+
+  await query.fill("룻기 1:22–2:3");
+  await search.click();
+  await results.getByRole("link", { name: "룻기 2:1–3", exact: true }).waitFor();
+  assert.equal(await results.getByRole("link").count(), 2);
+  await query.fill("룻 1:25");
+  await search.click();
+  await page.getByText(/^장절을 확인해 주세요/).waitFor();
+  assert.equal(await results.getByRole("link").count(), 0);
+
+  await page.getByLabel("본문 검색 범위").selectOption({ label: "창세기" });
+  await query.fill("하나님이가라사대");
+  await search.click();
+  const verse = JSON.parse(fs.readFileSync("data/bible/0.json")).chapters[0][2];
+  await results.getByRole("link", { name: "창세기 1:3", exact: true }).waitFor();
+  assert.equal(await results.locator("li").first().locator("p").textContent(), verse);
+
+  await page.getByLabel("본문 검색 범위").selectOption({ label: "전체 66권" });
+  await query.fill("부활절 위로");
+  await search.click();
+  await page.getByRole("link", { name: "요한복음 20:11–18", exact: true }).click();
+  await page.waitForURL("**/#b-42-20-v11-18");
+  await page.goBack();
+  await page.getByRole("link", { name: "요한복음 20:11–18", exact: true }).waitFor();
+  assert.equal(await query.inputValue(), "부활절 위로");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.close();
+
+  const limited = await browser.newPage({ serviceWorkers: "block" });
+  await limited.route("**/data/bible/*.json", (route) => route.request().url().endsWith("/0.json")
+    ? route.continue() : route.abort());
+  await limited.goto(base + "#search?q=" + encodeURIComponent("하나님이 가라사대"));
+  await limited.getByText(/1권만 검색했습니다/).waitFor();
+  await limited.getByRole("link", { name: "창세기 1:3", exact: true }).waitFor();
+  await limited.close();
+  console.log("Scripture search PASS: references, text, topic index, history, mobile width and partial offline results");
+}
+
 (async () => {
   const browser = await chromium.launch({
     ...(process.env.BROWSER_CHANNEL
@@ -273,6 +326,7 @@ async function checkReadingNavigation(browser) {
   );
   console.log("Omitted chapter renderer PASS");
   await checkReadingNavigation(browser);
+  await checkScriptureSearch(browser);
   assert.deepEqual(errors, []);
   console.log(
     "PASS: 3 widths, 16 keywords, copyright, lazy loading, next/resume, search/filter, invalid routes, global counts, zero JS errors",

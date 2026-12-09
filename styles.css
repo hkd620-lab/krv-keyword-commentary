@@ -752,3 +752,69 @@ html[data-font-size="large"] {
     font-size: 13px;
   }
 }
+
+.scripture-search-form {
+  display: grid;
+  gap: 8px;
+  max-width: 620px;
+  margin-block-end: 28px;
+}
+.scripture-search-input {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-end: 10px;
+}
+.scripture-search-input input,
+.scripture-search-form select {
+  min-height: 50px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+.scripture-search-input input {
+  flex: 1 1 190px;
+}
+.scripture-search-form select {
+  justify-self: start;
+  max-width: 100%;
+}
+.scripture-search-form select:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 4px;
+}
+.scripture-search-results {
+  list-style: none;
+  padding: 0;
+}
+.scripture-search-results > li {
+  padding: 12px 0;
+  border-block-start: 1px solid var(--line);
+}
+.scripture-search-results h3,
+.scripture-search-results p {
+  margin: 4px 0;
+}
+.scripture-search-results p {
+  max-width: 54ch;
+  font-family: "KRV Study Serif", serif;
+}
+.scripture-result-link {
+  display: inline-block;
+  padding-block: 6px;
+  color: var(--gold);
+  font-weight: bold;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.scripture-topic-links {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+}

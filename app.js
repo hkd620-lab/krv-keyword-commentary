@@ -154,10 +154,10 @@ function home() {
     c = last?.c ?? 1,
     n = countDone(b, c),
     href = last?.href ?? url(7, 1);
-  return `<div class="home-grid"><section><div class="intro"><p class="eyebrow">오늘의 말씀 공부</p><h1>한 장의 말씀에서,<br>깊어지는 이해.</h1><p class="muted">짧은 키워드를 따라 본문과 배경을 살펴보세요.</p></div><div class="today"><div class="book-art" aria-hidden="true">${esc(books[b].name)}</div><small class="eyebrow">${last ? "이어서 살펴보기" : "첫 번째 여정"}</small><h2>${esc(books[b].name)} ${c}장</h2><p>${b === 7 ? chapterTitles[7][c] : "말씀을 한 절씩 읽어 보세요."}</p>${index[b]?.includes(c) ? progress(n, 4) + `<small class="muted">키워드 ${n} / 4개 살펴봄</small>` : ""}<a class="primary wide" href="${href}">${last ? "이어 읽기" : "룻기 학습 시작"}</a></div><div class="section quiet"><h3>내 속도로 읽어요</h3><p class="muted">한 번에 키워드 하나만 읽어도 좋습니다. 원하는 권과 장을 자유롭게 펼쳐 보세요.</p><a class="secondary" href="#books">성경 66권 찾아보기</a></div></section><section><div class="section-head"><h2>룻기, 네 장의 여정</h2><span class="pill">해설 16개</span></div><p class="muted">돌아옴에서 새로운 시작까지</p>${path()}<div class="quiet"><small class="muted">${storageAvailable ? "읽은 위치와 키워드는 이 기기에 저장됩니다." : "저장할 수 없어 이번 방문 동안만 기록이 유지됩니다."}<br>성경 본문과 해설은 구분해서 읽어 주세요.</small></div></section></div>`;
+  return `<div class="home-grid"><section><div class="intro"><p class="eyebrow">오늘의 말씀 공부</p><h1>한 장의 말씀에서,<br>깊어지는 이해.</h1><p class="muted">짧은 키워드를 따라 본문과 배경을 살펴보세요.</p></div><div class="today"><div class="book-art" aria-hidden="true">${esc(books[b].name)}</div><small class="eyebrow">${last ? "이어서 살펴보기" : "첫 번째 여정"}</small><h2>${esc(books[b].name)} ${c}장</h2><p>${b === 7 ? chapterTitles[7][c] : "말씀을 한 절씩 읽어 보세요."}</p>${index[b]?.includes(c) ? progress(n, 4) + `<small class="muted">키워드 ${n} / 4개 살펴봄</small>` : ""}<a class="primary wide" href="${href}">${last ? "이어 읽기" : "룻기 학습 시작"}</a></div><div class="section quiet"><h3>내 속도로 읽어요</h3><p class="muted">한 번에 키워드 하나만 읽어도 좋습니다. 원하는 권과 장을 자유롭게 펼쳐 보세요.</p><a class="secondary" href="#books">성경 66권 찾아보기</a> <a class="secondary" href="#search">성경 통합 검색</a></div></section><section><div class="section-head"><h2>룻기, 네 장의 여정</h2><span class="pill">해설 16개</span></div><p class="muted">돌아옴에서 새로운 시작까지</p>${path()}<div class="quiet"><small class="muted">${storageAvailable ? "읽은 위치와 키워드는 이 기기에 저장됩니다." : "저장할 수 없어 이번 방문 동안만 기록이 유지됩니다."}<br>성경 본문과 해설은 구분해서 읽어 주세요.</small></div></section></div>`;
 }
 function catalog() {
-  return `<a class="back" href="#home">‹ 오늘의 학습</a><h1>어느 말씀을 펼칠까요?</h1><p class="muted">66권의 본문을 읽고, 룻기에서 키워드 해설을 만나세요.</p><input type="search" id="search" placeholder="성경 이름 검색" aria-label="성경 이름 검색"><div class="filters" role="group" aria-label="성경 분류">${[
+  return `<a class="back" href="#home">‹ 오늘의 학습</a><h1>어느 말씀을 펼칠까요?</h1><p class="muted">66권의 본문을 읽고, 룻기에서 키워드 해설을 만나세요.</p><p><a class="secondary" href="#search">성경 통합 검색</a></p><input type="search" id="search" placeholder="성경 이름 검색" aria-label="성경 이름 검색"><div class="filters" role="group" aria-label="성경 분류">${[
     ["all", "전체"],
     ["old", "구약"],
     ["new", "신약"],
@@ -371,7 +371,17 @@ async function route() {
       verseTarget = null,
       setup = () => {};
     if (h === "home") html = home();
-    else if (h === "settings") {
+    else if (h === "search" || h.startsWith("search?")) {
+      const { showSearch } = await import("./lib/search-screen.js");
+      if (ticket !== epoch) return;
+      const params = new URLSearchParams(h.slice("search".length));
+      html = '<section id="scripture-search" class="lesson"></section>';
+      setup = () => showSearch(main.querySelector("#scripture-search"), {
+        books, query: params.get("q") ?? "", bookFilter: params.get("book") ?? "",
+        loadBook: (book) => load(`data/bible/${book}.json`),
+        chapterHref: url, verseHref: verseUrl, navigate: navigateReading,
+      });
+    } else if (h === "settings") {
       const titles = await favoriteTitles();
       if (ticket !== epoch) return;
       html = settingsScreen(titles);
@@ -534,7 +544,7 @@ async function route() {
         a.hash === "#home"
           ? h === "home"
           : a.hash === "#books"
-            ? h === "books"
+            ? h === "books" || h === "search" || h.startsWith("search?")
             : a.hash === "#settings"
               ? h === "settings"
               : h.startsWith("b-7");
