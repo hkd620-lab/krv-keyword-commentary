@@ -42,6 +42,7 @@ export function mountVerseResearch(root, {
 
   function relatedReference(ref, books) {
     const link = element("a", "link", formatPassage(ref, books));
+    link.classList.add("verse-research__reference");
     link.href = relatedLink(ref);
     if (onRelatedPassage) {
       link.addEventListener("click", (event) => {

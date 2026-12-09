@@ -128,6 +128,35 @@ async function checkReadingNavigation(browser) {
   console.log("Reading navigation PASS: chapter and commentary return, verse routes and ranges, chapter form, invalid references, link focus");
 }
 
+async function checkResearchReturn(browser) {
+  const page = await browser.newPage({ viewport: { width: 360, height: 800 }, serviceWorkers: "block" });
+  await page.goto("http://127.0.0.1:8765/#research-7-1-19-21");
+  const links = page.getByRole("link", { name: "룻기 1:20–21", exact: true, includeHidden: true });
+  const link = links.nth(1);
+  await link.waitFor({ state: "attached" });
+  const panels = page.locator(".verse-research__evidence");
+  await panels.nth(0).locator("summary").click();
+  const source = link.locator("xpath=ancestor::details");
+  if (!(await source.evaluate((panel) => panel.open))) await source.locator("summary").click();
+  await page.evaluate(() => document.fonts.ready);
+  await link.focus();
+  const top = await page.evaluate(() => scrollY);
+  const opened = () => page.locator(".verse-research__evidence[open]").evaluateAll(
+    (details) => details.map((panel) => panel.closest("[data-claim-id]").dataset.claimId));
+  const expected = await opened();
+  assert.ok(top > 0 && expected.length);
+  for (const back of [() => page.goBack(), () => page.getByRole("button", { name: "읽던 곳으로 돌아가기" }).click()]) {
+    await page.keyboard.press("Enter");
+    await page.waitForURL("**/#b-7-1-v20-21");
+    await page.locator("[data-verse-target]").waitFor();
+    await back();
+    await link.and(page.locator(":focus")).waitFor();
+    await page.waitForFunction((y) => Math.abs(scrollY - y) <= 2, top);
+    assert.deepEqual(await opened(), expected);
+  }
+  await page.close();
+}
+
 async function checkScriptureSearch(browser) {
   const page = await browser.newPage({ viewport: { width: 360, height: 800 }, serviceWorkers: "block" });
   const base = "http://127.0.0.1:8765/";
@@ -586,6 +615,7 @@ async function checkSermonPrint(browser) {
   );
   console.log("Omitted chapter renderer PASS");
   await checkReadingNavigation(browser);
+  await checkResearchReturn(browser);
   await checkScriptureSearch(browser);
   await checkSermonNotebook(browser);
   await checkSermonNoteLimit(browser);

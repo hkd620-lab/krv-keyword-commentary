@@ -74,7 +74,8 @@ const url = (b, c) => `#b-${b}${c ? `-${c}` : ""}`;
 const verseUrl = (b, c, v, end = v) =>
   `${url(b, c)}-v${v}${end === v ? "" : `-${end}`}`;
 const verseId = (c, v) => `verse-${c}-${v}`;
-const commentaryVerseLinks = ".related-verse, .claim-reference";
+const commentaryVerseLinks = ".related-verse, .claim-reference, .verse-research__reference";
+const commentarySources = ".claim-sources, .verse-research__evidence";
 const entryViews = new Map();
 const chapterViews = new Map();
 let currentEntry;
@@ -96,8 +97,8 @@ function entryForLocation() {
 function rememberReadingView() {
   if (!currentEntry) return;
   const text = main.querySelector("#chapter-text");
-  if (!text && !main.querySelector(".facts")) return;
-  const sources = [...main.querySelectorAll(".claim-sources[open]")].map(
+  if (!text && !main.querySelector(".facts, .verse-research__title")) return;
+  const sources = [...main.querySelectorAll(commentarySources)].filter((panel) => panel.open).map(
     (panel) => panel.closest("[data-claim-id]").dataset.claimId,
   );
   const view = { top: scrollY, expanded: text?.open, sources };
@@ -439,13 +440,10 @@ async function route() {
       setup = () => {
         const root = main.querySelector("#verse-research-root");
         const research = mountVerseResearch(root, {
-          passage: { book, chapter, first, last }, loadJson: load, focus: true,
+          passage: { book, chapter, first, last }, loadJson: load,
         });
         disposeView = () => research.destroy();
-        research.ready.then(() => {
-          if (ticket === epoch && root.isConnected)
-            document.title = (root.querySelector("h1")?.textContent ?? "본문 연구") + " | 개역한글 키워드 주석";
-        });
+        return research.ready;
       };
     } else if (h === "sermons" || h.startsWith("sermons?")) {
       const { showSermonNotebook } = await import("./lib/sermon-notebook.js");
@@ -577,10 +575,11 @@ async function route() {
     }
     if (ticket !== epoch) return;
     main.innerHTML = html;
-    setup();
+    await setup();
+    if (ticket !== epoch || entry.hash !== location.hash) return;
     if (savedView?.sources.length) {
       const openSources = new Set(savedView.sources);
-      for (const panel of main.querySelectorAll(".claim-sources"))
+      for (const panel of main.querySelectorAll(commentarySources))
         panel.open = openSources.has(panel.closest("[data-claim-id]").dataset.claimId);
     }
     persist();
@@ -607,7 +606,7 @@ async function route() {
       (sourceLink ?? main).focus({ preventScroll: true });
       scrollTo(0, savedView.top);
     } else if (!showSelectedVerse()) {
-      main.focus({ preventScroll: true });
+      (main.querySelector(".verse-research__title") ?? main).focus({ preventScroll: true });
       scrollTo(0, 0);
     }
   } catch (error) {
