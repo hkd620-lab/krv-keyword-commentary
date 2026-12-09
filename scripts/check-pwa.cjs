@@ -57,7 +57,12 @@ const assert = require("node:assert/strict");
   await page.getByRole("heading", { name: "화면을 열 수 없습니다" }).waitFor();
   await context.setOffline(false);
   await page.goto("http://127.0.0.1:8765/#home");
+  await page.setViewportSize({ width: 390, height: 720 });
   await page.locator("#offline-controls summary").click();
+  await page.waitForFunction(() => {
+    const save = document.querySelector("#download-bible").getBoundingClientRect();
+    return save.bottom <= document.querySelector(".bottom").getBoundingClientRect().top;
+  });
   await page.locator("#download-bible").click();
   await page
     .getByText("전체 본문 66권 저장 완료 · 오프라인에서 읽을 수 있습니다.", {

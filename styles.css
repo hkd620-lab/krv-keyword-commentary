@@ -363,6 +363,10 @@ input[type="search"] {
   padding: 26px;
   margin: 28px 0;
 }
+.paper .secondary {
+  color: inherit;
+  border-color: currentColor;
+}
 .paper h2 {
   font:
     700 20px "KRV Study Sans",
@@ -515,6 +519,12 @@ main:focus {
 }
 .pwa-tools details {
   margin: 0;
+}
+#offline-tools {
+  padding-bottom: calc(110px + env(safe-area-inset-bottom));
+}
+#download-bible {
+  scroll-margin-bottom: calc(84px + env(safe-area-inset-bottom));
 }
 #install-banner {
   padding: 20px;
