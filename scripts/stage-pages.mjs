@@ -14,6 +14,9 @@ export async function stagePages(output) {
     "data/books.json",
     "data/commentary/index.json",
     "data/commentary/sources.json",
+    "features/verse-research/data.js",
+    "features/verse-research/index.js",
+    "features/verse-research/verse-research.css",
   ];
   for (const dir of ["lib", "fonts", "icons"])
     for (const file of await readdir(new URL(`${dir}/`, root)))

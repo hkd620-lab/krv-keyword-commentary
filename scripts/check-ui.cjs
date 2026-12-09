@@ -171,6 +171,14 @@ async function checkScriptureSearch(browser) {
   assert.equal(await sermonPassage.inputValue(), "요한복음 20:11–18");
   await page.goBack();
   await page.waitForURL("**/#b-42-20-v11-18");
+  await page.getByRole("link", { name: "본문 연구", exact: true }).click();
+  await page.waitForURL("**/#research-42-20-11-18");
+  const researchHeading = page.getByRole("heading", { name: "요한복음 20:11–18", exact: true });
+  await researchHeading.and(page.locator(":focus")).waitFor();
+  assert.equal(await page.locator(".verse-research__verse[data-verse]").count(), 8);
+  await page.getByText("이 구절에 연결된 키워드 주석이 아직 없습니다.").waitFor();
+  await page.goBack();
+  await page.waitForURL("**/#b-42-20-v11-18");
   await page.goBack();
   await page.getByRole("link", { name: "요한복음 20:11–18", exact: true }).waitFor();
   assert.equal(await query.inputValue(), "부활절 위로");

@@ -78,6 +78,7 @@ const commentaryVerseLinks = ".related-verse, .claim-reference";
 const entryViews = new Map();
 const chapterViews = new Map();
 let currentEntry;
+let disposeView;
 let nextEntry = 0;
 const entryPrefix = Date.now().toString(36);
 history.scrollRestoration = "manual";
@@ -213,7 +214,11 @@ function verseMarkup(b, chapters, refs, term = "", defaultChapter = null, target
     const selected = target && verse >= target.first && verse <= target.last;
     const first = selected && verse === target.first;
     const context = first
-      ? `<h2 id="verse-reference">${esc(books[b].name)} ${chapter}:${verse}${target.last === verse ? "" : `–${target.last}`}</h2><div class="sermon-actions">${sermonPassageLink(b, chapter, target)}</div>`
+      ? `<h2 id="verse-reference">${esc(books[b].name)} ${chapter}:${verse}${target.last === verse ? "" : `–${target.last}`}</h2>
+         <div class="sermon-actions">
+           <a class="secondary" href="#research-${b}-${chapter}-${target.first}-${target.last}">본문 연구</a>
+           ${sermonPassageLink(b, chapter, target)}
+         </div>`
       : "";
     const back = first && target.canReturn
       ? '<button type="button" class="secondary verse-return" data-verse-back>읽던 곳으로 돌아가기</button>'
@@ -392,6 +397,8 @@ document.querySelector(".skip").addEventListener("click", (event) => {
 });
 async function route() {
   rememberReadingView();
+  disposeView?.();
+  disposeView = undefined;
   const returnFocus = currentEntry?.returnFocus;
   const ticket = ++epoch;
   const entry = entryForLocation();
@@ -422,6 +429,24 @@ async function route() {
         loadBook: (book) => load(`data/bible/${book}.json`),
         chapterHref: url, verseHref: verseUrl, navigate: navigateReading,
       });
+    } else if (h.startsWith("research-")) {
+      const parts = /^research-(\d+)-(\d+)-(\d+)-(\d+)$/.exec(h);
+      if (!parts) throw Error("연구할 장절을 확인해 주세요.");
+      const [book, chapter, first, last] = parts.slice(1).map(Number);
+      const { mountVerseResearch } = await import("./features/verse-research/index.js");
+      if (ticket !== epoch) return;
+      html = '<section id="verse-research-root"></section>';
+      setup = () => {
+        const root = main.querySelector("#verse-research-root");
+        const research = mountVerseResearch(root, {
+          passage: { book, chapter, first, last }, loadJson: load, focus: true,
+        });
+        disposeView = () => research.destroy();
+        research.ready.then(() => {
+          if (ticket === epoch && root.isConnected)
+            document.title = (root.querySelector("h1")?.textContent ?? "본문 연구") + " | 개역한글 키워드 주석";
+        });
+      };
     } else if (h === "sermons" || h.startsWith("sermons?")) {
       const { showSermonNotebook } = await import("./lib/sermon-notebook.js");
       if (ticket !== epoch) return;
@@ -566,7 +591,7 @@ async function route() {
         a.hash === "#home"
           ? h === "home"
           : a.hash === "#books"
-            ? h === "books" || h.startsWith("b-")
+            ? h === "books" || h.startsWith("b-") || h.startsWith("research-")
             : a.hash === "#search"
               ? h === "search" || h.startsWith("search?")
               : h === "settings";

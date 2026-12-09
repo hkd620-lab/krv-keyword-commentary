@@ -9,6 +9,9 @@ const assets = [
   "data/books.json",
   "data/commentary/index.json",
   "data/commentary/sources.json",
+  "features/verse-research/data.js",
+  "features/verse-research/index.js",
+  "features/verse-research/verse-research.css",
 ];
 for (const directory of ["lib", "fonts", "icons"])
   for (const f of await readdir(new URL(`${directory}/`, root)))

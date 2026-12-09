@@ -1,4 +1,4 @@
-self.KRV_REVISION="563139494c8e082f";
+self.KRV_REVISION="a4dd80a87641eff2";
 self.KRV_BIBLE_REVISION="5b76e6372773aca9";
 self.KRV_ASSETS=[
   "app.js",
@@ -9,6 +9,9 @@ self.KRV_ASSETS=[
   "data/commentary/7/4.json",
   "data/commentary/index.json",
   "data/commentary/sources.json",
+  "features/verse-research/data.js",
+  "features/verse-research/index.js",
+  "features/verse-research/verse-research.css",
   "fonts/KrvStudySans-Bold.woff2",
   "fonts/KrvStudySans-Regular.woff2",
   "fonts/KrvStudySerif-Bold.woff2",
