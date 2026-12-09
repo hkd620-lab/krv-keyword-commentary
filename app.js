@@ -160,6 +160,7 @@ function home() {
         <a class="primary" href="#search">성경 통합 검색</a>
         <a class="secondary" href="#books">성경 66권 찾아보기</a>
         <a class="secondary" href="#sermons">설교 노트</a>
+        <button class="secondary" id="open-offline" type="button">오프라인 저장</button>
       </div>
       ${resume}
       <p class="muted">${storageAvailable ? "읽은 위치는 이 기기에 저장됩니다." : "저장할 수 없어 이번 방문 동안만 읽은 위치가 유지됩니다."}</p>
@@ -419,7 +420,17 @@ async function route() {
       readingOpened = false,
       verseTarget = null,
       setup = () => {};
-    if (h === "home") html = home();
+    if (h === "home") {
+      html = home();
+      setup = () => {
+        main.querySelector("#open-offline").onclick = () => {
+          document.querySelector("#offline-controls").open = true;
+          const download = document.querySelector("#download-bible");
+          download.scrollIntoView({ block: "center" });
+          if (!download.disabled) download.focus({ preventScroll: true });
+        };
+      };
+    }
     else if (h === "search" || h.startsWith("search?")) {
       const { showSearch } = await import("./lib/search-screen.js");
       if (ticket !== epoch) return;
