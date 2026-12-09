@@ -74,9 +74,10 @@ const url = (b, c) => `#b-${b}${c ? `-${c}` : ""}`;
 const verseUrl = (b, c, v, end = v) =>
   `${url(b, c)}-v${v}${end === v ? "" : `-${end}`}`;
 const verseId = (c, v) => `verse-${c}-${v}`;
+const commentaryVerseLinks = ".related-verse, .claim-reference";
 const entryViews = new Map();
 const chapterViews = new Map();
-let renderedEntry;
+let currentEntry;
 let nextEntry = 0;
 const entryPrefix = Date.now().toString(36);
 history.scrollRestoration = "manual";
@@ -92,14 +93,14 @@ function entryForLocation() {
   return replacement;
 }
 function rememberReadingView() {
-  if (!renderedEntry) return;
+  if (!currentEntry) return;
   const text = main.querySelector("#chapter-text");
   if (!text && !main.querySelector(".facts")) return;
   const sources = [...main.querySelectorAll(".claim-sources[open]")].map(
     (panel) => panel.closest("[data-claim-id]").dataset.claimId,
   );
   const view = { top: scrollY, expanded: text?.open, sources };
-  entryViews.set(renderedEntry.key, view);
+  entryViews.set(currentEntry.key, view);
   if (text) chapterViews.set(text.dataset.chapter, view);
 }
 function showSelectedVerse() {
@@ -110,12 +111,20 @@ function showSelectedVerse() {
   main.querySelector("#verse-reference").scrollIntoView({ block: "start" });
   return true;
 }
-function navigateReading(href, restoreChapter = false) {
+function navigateReading(href, { restoreChapter = false, sourceLink } = {}) {
   if (href === location.hash) {
-    if (renderedEntry) showSelectedVerse();
+    showSelectedVerse();
     return;
   }
   const entry = makeEntry(href, location.hash);
+  if (currentEntry && sourceLink?.matches(commentaryVerseLinks)) {
+    // The same verse can be linked from both the commentary and its sources.
+    const links = [...main.querySelectorAll(commentaryVerseLinks)];
+    entry.returnFocus = {
+      entryKey: currentEntry.key,
+      linkIndex: links.indexOf(sourceLink),
+    };
+  }
   if (restoreChapter && chapterViews.has(href))
     entryViews.set(entry.key, chapterViews.get(href));
   history.pushState({ readingEntry: entry }, "", href);
@@ -130,10 +139,11 @@ main.addEventListener("click", (event) => {
   event.preventDefault();
   const href = link.getAttribute("href");
   const returnToChapter = link.hasAttribute("data-reading-back");
-  const origin = renderedEntry?.origin;
+  const origin = currentEntry?.origin;
   if (returnToChapter && (origin === href || origin?.startsWith(`${href}-v`)))
     history.back();
-  else navigateReading(href, returnToChapter);
+  else
+    navigateReading(href, { restoreChapter: returnToChapter, sourceLink: link });
 });
 function home() {
   const resume = last ? `
@@ -373,9 +383,10 @@ document.querySelector(".skip").addEventListener("click", (event) => {
 });
 async function route() {
   rememberReadingView();
-  renderedEntry = null;
+  const returnFocus = currentEntry?.returnFocus;
   const ticket = ++epoch;
   const entry = entryForLocation();
+  currentEntry = entry;
   const savedView = entryViews.get(entry.key);
   main.innerHTML = '<p role="status">말씀을 펼치고 있습니다…</p>';
   try {
@@ -514,7 +525,6 @@ async function route() {
     }
     if (ticket !== epoch) return;
     main.innerHTML = html;
-    renderedEntry = entry;
     setup();
     if (savedView?.sources.length) {
       const openSources = new Set(savedView.sources);
@@ -539,7 +549,10 @@ async function route() {
     if (savedView || verseTarget) await document.fonts.ready;
     if (ticket !== epoch || entry.hash !== location.hash) return;
     if (savedView) {
-      main.focus({ preventScroll: true });
+      const sourceLink = returnFocus?.entryKey === entry.key
+        ? main.querySelectorAll(commentaryVerseLinks)[returnFocus.linkIndex]
+        : null;
+      (sourceLink ?? main).focus({ preventScroll: true });
       scrollTo(0, savedView.top);
     } else if (!showSelectedVerse()) {
       main.focus({ preventScroll: true });

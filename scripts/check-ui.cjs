@@ -17,6 +17,8 @@ async function checkReadingNavigation(browser) {
   const base = "http://127.0.0.1:8765/";
   const chapter = page.locator("#chapter-text");
   const scrollPosition = () => page.evaluate(() => scrollY);
+  const expectFocus = (control) =>
+    control.and(page.locator(":focus")).waitFor({ timeout: 4000 });
   const expectScroll = (top) =>
     page.waitForFunction((y) => Math.abs(scrollY - y) <= 2, top);
   const expectReading = async (top) => {
@@ -66,9 +68,9 @@ async function checkReadingNavigation(browser) {
   await page.goto(`${base}#b-7-4-k1`);
   const related = page.getByRole("link", { name: "신명기 25:5–10", exact: true });
   assert.equal(await related.getAttribute("href"), "#b-4-25-v5-10");
-  await related.scrollIntoViewIfNeeded();
+  await related.focus();
   const commentaryTop = await scrollPosition();
-  await related.click();
+  await page.keyboard.press("Enter");
   await page.waitForURL("**/#b-4-25-v5-10");
   await page.waitForFunction(() => document.activeElement.id === "verse-25-5");
   await page.getByRole("heading", { name: "신명기 25:5–10", exact: true }).waitFor();
@@ -77,10 +79,18 @@ async function checkReadingNavigation(browser) {
     await page.locator(".verse-selected sup").allTextContents(),
     ["25:5", "25:6", "25:7", "25:8", "25:9", "25:10"],
   );
-  await page.getByRole("button", { name: "읽던 곳으로 돌아가기" }).click();
+  const returnButton = page.getByRole("button", { name: "읽던 곳으로 돌아가기" });
+  await page.keyboard.press("Shift+Tab");
+  await expectFocus(returnButton);
+  await page.keyboard.press("Enter");
   await page.waitForURL("**/#b-7-4-k1");
-  await related.waitFor();
+  await expectFocus(related);
   await expectScroll(commentaryTop);
+  await page.keyboard.press("Tab");
+  const relatedSummary = page.locator("[data-claim-id]")
+    .filter({ has: related })
+    .locator("summary");
+  await expectFocus(relatedSummary);
   await page.setViewportSize({ width: 1280, height: 900 });
   await related.click();
   await page.waitForFunction(() => document.activeElement.id === "verse-25-5");
@@ -96,13 +106,26 @@ async function checkReadingNavigation(browser) {
   await sources.locator("summary").click();
   await sources.getByText(/룻기 키워드 해설 전달본/).waitFor();
   await sources.getByText(/성경전서 개역한글판/).waitFor();
-  await sources.getByRole("link", { name: "레위기 19:9–10", exact: true }).click();
+  const sourceLink = sources.getByRole("link", {
+    name: "레위기 19:9–10",
+    exact: true,
+  });
+  await sourceLink.focus();
+  const sourcesTop = await scrollPosition();
+  await page.keyboard.press("Enter");
   await page.waitForURL("**/#b-2-19-v9-10");
-  await page.getByRole("button", { name: "읽던 곳으로 돌아가기" }).click();
+  await target.waitFor();
+  await page.goBack();
   await page.waitForURL("**/#b-7-2-k0");
+  await expectFocus(sourceLink);
+  await expectScroll(sourcesTop);
   await sources.getByText(/룻기 키워드 해설 전달본/).waitFor();
+  await page.goForward();
+  await target.waitFor();
+  await page.goBack();
+  await expectFocus(sourceLink);
   await page.close();
-  console.log("Reading navigation PASS: chapter and commentary return, verse routes and ranges, chapter form, invalid references, related links");
+  console.log("Reading navigation PASS: chapter and commentary return, verse routes and ranges, chapter form, invalid references, link focus");
 }
 
 async function checkScriptureSearch(browser) {
