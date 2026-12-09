@@ -14,7 +14,8 @@ const assert = require("node:assert/strict");
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://127.0.0.1:8765/#b-7-2-k0");
   await page.locator("#favorite").click();
-  await page.locator("#next").click();
+  await page.goto("http://127.0.0.1:8765/#b-7-2-kw-by-chance");
+  await page.locator(".facts").waitFor();
   await page.waitForURL("**/#b-7-2-kw-by-chance");
   await page.getByRole("link", { name: "설정·정보", exact: true }).click();
   await page.getByRole("button", { name: "크게", exact: true }).click();
@@ -36,7 +37,7 @@ const assert = require("node:assert/strict");
       .count(),
     1,
   );
-  await page.getByRole("link", { name: "오늘의 학습", exact: true }).click();
+  await page.getByRole("link", { name: "홈", exact: true }).click();
   await page.getByRole("link", { name: "이어 읽기", exact: true }).click();
   await page.waitForURL("**/#b-7-2-kw-by-chance");
   await page.locator(".facts").waitFor();
@@ -55,12 +56,6 @@ const assert = require("node:assert/strict");
       ),
     );
   }
-  await page.goto("http://127.0.0.1:8765/#b-7-2");
-  await page.locator(".keyword").first().waitFor();
-  assert.match(
-    await page.locator(".keyword .number").first().textContent(),
-    /✓/,
-  );
   const blocked = await browser.newContext();
   await blocked.addInitScript(() =>
     Object.defineProperty(window, "localStorage", {
@@ -88,7 +83,7 @@ const assert = require("node:assert/strict");
   const quotaPage = await quota.newPage();
   await quotaPage.goto("http://127.0.0.1:8765/#home");
   await quotaPage
-    .getByRole("heading", { name: "한 장의 말씀에서, 깊어지는 이해." })
+    .getByRole("heading", { name: "성경주석" })
     .waitFor();
   assert.match(
     await quotaPage.locator("main").textContent(),
@@ -133,9 +128,8 @@ const assert = require("node:assert/strict");
   assert.equal(await migrationPage.locator("#favorite").getAttribute("aria-pressed"), "true");
   assert.equal(await migrationPage.locator("html").getAttribute("data-font-size"), "large");
   await migrationPage.goto("http://127.0.0.1:8765/#b-7-2");
-  const completed = migrationPage.locator('a.keyword[href="#b-7-2-kw-gleaning"] .number');
-  await completed.waitFor();
-  assert.equal(await completed.textContent(), "✓");
+  assert.deepEqual(await migrationPage.evaluate(() =>
+    JSON.parse(localStorage.getItem("krv-reading-v2")).completed), ["7-2-gleaning"]);
   await migrationPage.goto("http://127.0.0.1:8765/#b-7-2-k1");
   await migrationPage.getByRole("heading", { name: "마침 그 밭이었다" }).waitFor();
   await migrationPage.locator("#favorite").click();
@@ -144,11 +138,11 @@ const assert = require("node:assert/strict");
   assert.equal(await migrationPage.locator("#favorite").getAttribute("aria-pressed"), "false");
   assert.equal(await migrationPage.evaluate(() => localStorage.getItem("krv-reading-v1")), legacy);
   await reordered.close();
-  console.log("Legacy migration PASS: same keyword after reordering, old link, progress, favorite removal, resume and settings");
+  console.log("Legacy migration PASS: same keyword after reordering, old link, stored history, favorite removal, resume and settings");
   console.log("Quota-first-home and invalid-bookmark cleanup PASS");
   assert.deepEqual(errors, []);
   console.log(
-    "Settings PASS: size, completed keyword, favorites and resume survive reload; 3 widths at large size; blocked storage stays usable",
+    "Settings PASS: size, favorites and resume survive reload; 3 widths at large size; blocked storage stays usable",
   );
   await browser.close();
 })().catch((e) => {

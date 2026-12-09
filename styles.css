@@ -139,42 +139,6 @@ small {
   color: var(--gold);
   margin-bottom: 12px;
 }
-.home-grid {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 64px;
-}
-.intro {
-  margin-bottom: 32px;
-}
-.today {
-  border: 1px solid #77612f;
-  border-radius: 24px;
-  padding: 30px;
-  background: #201d15;
-  position: relative;
-  overflow: hidden;
-}
-.today h2 {
-  font-size: 32px;
-  margin: 6px 0 12px;
-}
-.today .book-art {
-  float: right;
-  width: 78px;
-  height: 105px;
-  border: 1px solid #c49d4c;
-  border-left: 8px solid #8b6829;
-  border-radius: 3px 12px 12px 3px;
-  display: grid;
-  place-items: center;
-  color: var(--gold);
-  font:
-    26px "KRV Study Serif",
-    serif;
-  transform: rotate(8deg);
-  margin: 10px 10px 15px 24px;
-}
 .primary,
 .secondary {
   min-height: 50px;
@@ -195,25 +159,6 @@ small {
   background: transparent;
   color: var(--ink);
 }
-.wide {
-  width: 100%;
-  margin-top: 20px;
-}
-.progress {
-  height: 7px;
-  background: #424039;
-  border-radius: 20px;
-  overflow: hidden;
-  margin: 20px 0 8px;
-}
-.progress span {
-  display: block;
-  height: 100%;
-  background: var(--gold);
-}
-.section {
-  margin-top: 36px;
-}
 .section-head {
   display: flex;
   justify-content: space-between;
@@ -224,62 +169,6 @@ small {
   font-size: 14px;
   color: var(--gold);
   min-height: 44px;
-}
-.path {
-  list-style: none;
-  padding: 0;
-  position: relative;
-}
-.path li {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  position: relative;
-  padding: 0 0 24px;
-}
-.path li:not(:last-child):after {
-  content: "";
-  position: absolute;
-  left: 25px;
-  top: 53px;
-  height: calc(100% - 52px);
-  width: 2px;
-  background: var(--line);
-}
-.node {
-  width: 52px;
-  height: 52px;
-  flex: none;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--panel);
-  font-size: 20px;
-}
-.current .node {
-  background: var(--gold);
-  color: #18150d;
-  box-shadow: 0 0 0 6px #f5c45114;
-}
-.done .node {
-  border-color: var(--gold);
-  color: var(--gold);
-}
-.path a {
-  flex: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  min-height: 64px;
-}
-.path strong,
-.path small {
-  display: block;
-}
-.path small {
-  color: var(--muted);
 }
 .pill {
   display: inline-block;
@@ -395,13 +284,26 @@ input[type="search"] {
   max-width: 780px;
   margin: auto;
 }
+.reading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.reading-resume {
+  margin-block: 28px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+}
+#chapter-commentary {
+  scroll-margin-block-start: 20px;
+}
 .keyword-list {
   display: grid;
   gap: 12px;
 }
 .keyword {
   display: grid;
-  grid-template-columns: 38px 1fr 20px;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 15px;
   align-items: start;
   background: var(--panel);
@@ -409,17 +311,8 @@ input[type="search"] {
   border-radius: 16px;
   padding: 22px;
 }
-.number {
-  color: var(--gold);
-  font-size: 22px;
-}
 .keyword h3 {
   margin: 0 0 8px;
-}
-.keyword p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
 }
 .facts {
   padding: 0;
@@ -537,14 +430,6 @@ mark {
   border-top: 1px solid #9997;
   padding-top: 14px;
 }
-.lesson-actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 28px;
-}
-.lesson-actions > * {
-  flex: 1;
-}
 details {
   margin-top: 28px;
 }
@@ -552,39 +437,6 @@ summary {
   cursor: pointer;
   min-height: 48px;
   padding: 12px 0;
-}
-.bars {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-  height: 130px;
-  padding-bottom: 28px;
-  margin-top: 26px;
-}
-.bar {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  display: flex;
-  justify-content: end;
-  flex-direction: column;
-  position: relative;
-  text-align: center;
-  font-size: 12px;
-}
-.bar i {
-  display: block;
-  min-height: 2px;
-  background: #66616d;
-  border-radius: 5px 5px 0 0;
-}
-.bar.active i {
-  background: var(--gold);
-}
-.bar label {
-  position: absolute;
-  top: 100%;
-  width: 100%;
 }
 .notice {
   border-left: 3px solid var(--gold);
@@ -618,16 +470,6 @@ summary {
   main {
     padding: 28px 20px 120px;
   }
-  .home-grid {
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
-  .today {
-    padding: 24px;
-  }
-  .today h2 {
-    font-size: 28px;
-  }
   .bottom a {
     padding: 10px 14px;
     font-size: 14px;
@@ -646,19 +488,8 @@ summary {
   .books {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .lesson-actions {
-    flex-wrap: wrap;
-  }
-  .lesson-actions > * {
-    flex: 1 1 140px;
-  }
   h1 {
     letter-spacing: -1px;
-  }
-  .today .book-art {
-    width: 64px;
-    height: 90px;
-    margin-right: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -671,28 +502,6 @@ summary {
 main:focus {
   outline: none;
 }
-.ranking {
-  list-style: none;
-  padding: 0;
-}
-.ranking li {
-  display: grid;
-  grid-template-columns: 95px 1fr 50px;
-  gap: 12px;
-  align-items: center;
-  margin: 12px 0;
-}
-.ranking i {
-  height: 8px;
-  background: var(--gold);
-  border-radius: 6px;
-  display: block;
-}
-.ranking strong {
-  text-align: right;
-  font-size: 14px;
-}
-
 [hidden] {
   display: none !important;
 }

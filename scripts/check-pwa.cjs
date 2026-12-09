@@ -16,7 +16,7 @@ const assert = require("node:assert/strict");
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://127.0.0.1:8765/#home");
   await page
-    .getByRole("heading", { name: "한 장의 말씀에서, 깊어지는 이해." })
+    .getByRole("heading", { name: "성경주석" })
     .waitFor();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const manifest = await page.evaluate(

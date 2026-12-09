@@ -26,7 +26,8 @@ async function checkReadingNavigation(browser) {
     await expectScroll(top);
   };
   await page.goto(`${base}#b-7-2`);
-  await page.getByText("본문 읽기 · 23절", { exact: true }).click();
+  await chapter.locator(".verse").first().waitFor();
+  assert.equal(await chapter.evaluate((details) => details.open), true);
   await page.locator("#verse-2-14").scrollIntoViewIfNeeded();
   const chapterTop = await scrollPosition();
   assert.ok(chapterTop > 500);
@@ -53,7 +54,7 @@ async function checkReadingNavigation(browser) {
   assert.equal(await target.getAttribute("id"), "verse-3-13");
   await page.reload();
   await page.waitForFunction(() => document.activeElement.id === "verse-3-13");
-  await page.getByRole("link", { name: "오늘의 학습", exact: true }).click();
+  await page.getByRole("link", { name: "홈", exact: true }).click();
   await page.getByRole("link", { name: "이어 읽기", exact: true }).click();
   await page.waitForURL("**/#b-7-3-v13");
   await page.waitForFunction(() => document.activeElement.id === "verse-3-13");
@@ -171,7 +172,7 @@ async function checkScriptureSearch(browser) {
   page.on("request", (r) => requests.push(r.url()));
   await page.goto("http://127.0.0.1:8765");
   await page
-    .getByRole("heading", { name: "한 장의 말씀에서, 깊어지는 이해." })
+    .getByRole("heading", { name: "성경주석" })
     .waitFor()
     .catch(async (error) => {
       console.error(
@@ -230,11 +231,12 @@ async function checkScriptureSearch(browser) {
     assert.equal(await claim.getByText(/룻기 키워드 해설 전달본/).count(), 0);
   }
   await page.goto("http://127.0.0.1:8765/#b-7-1-k0");
-  await page.getByRole("button", { name: "읽었어요 · 다음 키워드" }).click();
-  await page.waitForURL("**/#b-7-1-kw-return");
-  await page.getByRole("link", { name: "오늘의 학습", exact: true }).click();
+  await page.locator(".facts").waitFor();
+  assert.equal(await page.getByRole("progressbar").count(), 0);
+  assert.equal(await page.getByRole("button", { name: /다음 키워드|등장 절 수|학습 마치기/ }).count(), 0);
+  await page.getByRole("link", { name: "홈", exact: true }).click();
   await page.getByRole("link", { name: "이어 읽기", exact: true }).click();
-  await page.waitForURL("**/#b-7-1-kw-return");
+  await page.waitForURL("**/#b-7-1-kw-moab");
   await page.goto("http://127.0.0.1:8765/#books");
   await page.getByRole("searchbox").fill("룻");
   assert.equal(await page.locator(".book").count(), 1);
@@ -248,9 +250,6 @@ async function checkScriptureSearch(browser) {
       .waitFor();
   }
   await page.goto("http://127.0.0.1:8765/#b-7-1-k0");
-  await page.getByRole("button", { name: "성경 전체 등장 절 수 보기" }).click();
-  await page.getByText("전체 등장 절 수 확인 완료", { exact: true }).waitFor();
-  assert.ok((await page.locator("#global-result li").count()) === 5);
   // CC regression checks: skip link never changes the current hash.
   await page.goto("http://127.0.0.1:8765/#b-7-1-k0");
   await page.locator(".facts").waitFor();
@@ -259,15 +258,9 @@ async function checkScriptureSearch(browser) {
   assert.equal(new URL(page.url()).hash, "#b-7-1-k0");
   assert.equal(await page.evaluate(() => document.activeElement.id), "main");
   assert.equal(await page.locator(".facts").count(), 1);
-  assert.equal(
-    await page
-      .getByRole("progressbar", { name: "현재 키워드 위치" })
-      .getAttribute("aria-valuenow"),
-    "1",
-  );
   await page.goto("http://127.0.0.1:8765/#start");
   await page
-    .getByRole("heading", { name: "한 장의 말씀에서, 깊어지는 이해." })
+    .getByRole("heading", { name: "성경주석" })
     .waitFor()
     .catch(async (error) => {
       console.error(
@@ -286,28 +279,29 @@ async function checkScriptureSearch(browser) {
   await page
     .getByRole("heading", { name: "창세기 3장", exact: true })
     .waitFor();
-  await page.getByRole("link", { name: "오늘의 학습", exact: true }).click();
-  await page.locator(".path .current a").waitFor();
-  assert.match(
-    await page.locator(".path .current a").textContent(),
-    /룻기 1장/,
-  );
-  await page.goto("http://127.0.0.1:8765/#b-7-1-k0");
-  await page.locator(".facts").waitFor();
-  for (let k = 0; k < 4; k++) {
-    await page.locator(".facts").waitFor();
-    await page.locator("#next").click();
-  }
-  await page.waitForURL("**/#b-7-1-done");
-  await page.getByRole("heading", { name: "룻기 1장 학습 정리" }).waitFor();
-  assert.match(await page.title(), /학습 정리/);
-  await page.getByRole("link", { name: "오늘의 학습", exact: true }).click();
-  await page.getByRole("link", { name: "이어 읽기", exact: true }).click();
-  await page.waitForURL("**/#b-7-2");
+  await page.getByRole("link", { name: "홈", exact: true }).click();
+  const resume = page.getByRole("link", { name: "이어 읽기", exact: true });
+  await resume.waitFor();
+  assert.equal(await resume.getAttribute("href"), "#b-0-3");
+  assert.equal(await page.getByRole("link", { name: "룻기 여정" }).count(), 0);
+
+  await page.goto("http://127.0.0.1:8765/#b-7-1-done");
+  const chapter = page.locator("#chapter-text");
+  await chapter.locator(".verse").first().waitFor();
+  assert.equal(await chapter.locator(".verse").count(), 22);
+  const notes = page.getByRole("heading", { name: "이 장의 주석", exact: true });
+  await page.getByRole("button", { name: "이 장의 주석 보기", exact: true }).click();
+  assert.equal(await notes.evaluate((heading) => document.activeElement === heading), true);
+  assert.equal(await page.locator(".keyword-list a").count(), 4);
+  assert.ok(await chapter.evaluate((details) =>
+    Boolean(details.compareDocumentPosition(document.querySelector("#chapter-commentary")) &
+      Node.DOCUMENT_POSITION_FOLLOWING)));
+  await page.locator('a.keyword[href="#b-7-1-kw-moab"]').click();
+  await page.getByRole("heading", { name: "모압으로 떠난 가족" }).waitFor();
   await page.goto("http://127.0.0.1:8765/#books");
   await page.getByRole("group", { name: "성경 분류" }).waitFor();
   console.log(
-    "Regression PASS: keyboard skip, start bookmark, Ruth current chapter isolation, completion route/title/resume, progress semantics, filter group",
+    "Regression PASS: keyboard skip, home bookmarks, legacy completion URL, scripture-first chapter and accessible commentary jump",
   );
   console.log("Screenshots:", output);
   const omitted = await browser.newPage({ serviceWorkers: "block" });
@@ -329,7 +323,7 @@ async function checkScriptureSearch(browser) {
   await checkScriptureSearch(browser);
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: 3 widths, 16 keywords, copyright, lazy loading, next/resume, search/filter, invalid routes, global counts, zero JS errors",
+    "PASS: 3 widths, 16 keywords, copyright, lazy loading, resume, search/filter, invalid routes, zero JS errors",
   );
   await browser.close();
 })().catch((e) => {
