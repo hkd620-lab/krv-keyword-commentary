@@ -165,6 +165,12 @@ async function checkScriptureSearch(browser) {
   await search.click();
   await page.getByRole("link", { name: "요한복음 20:11–18", exact: true }).click();
   await page.waitForURL("**/#b-42-20-v11-18");
+  await page.getByRole("link", { name: "이 본문으로 설교 노트", exact: true }).click();
+  const sermonPassage = page.getByLabel("설교 본문");
+  await sermonPassage.waitFor();
+  assert.equal(await sermonPassage.inputValue(), "요한복음 20:11–18");
+  await page.goBack();
+  await page.waitForURL("**/#b-42-20-v11-18");
   await page.goBack();
   await page.getByRole("link", { name: "요한복음 20:11–18", exact: true }).waitFor();
   assert.equal(await query.inputValue(), "부활절 위로");
@@ -179,6 +185,235 @@ async function checkScriptureSearch(browser) {
   await limited.getByRole("link", { name: "창세기 1:3", exact: true }).waitFor();
   await limited.close();
   console.log("Scripture search PASS: references, text, topic index, history, mobile width and partial offline results");
+}
+
+async function downloadSermonBackup(page) {
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "백업 파일 받기" }).click(),
+  ]);
+  return download.path();
+}
+
+async function checkSermonNotebook(browser) {
+  const base = "http://127.0.0.1:8765/";
+  const context = await browser.newContext({
+    viewport: { width: 360, height: 800 }, serviceWorkers: "block",
+  });
+  const page = await context.newPage();
+  await page.goto(base + "#b-7-1");
+  await page.locator("#chapter-text[open]").waitFor();
+  await page.getByLabel("절 번호", { exact: true }).fill("3");
+  await page.getByLabel("끝 절 (선택)", { exact: true }).fill("2");
+  await page.getByRole("button", { name: "절 이동", exact: true }).click();
+  assert.ok(await page.locator("#verse-end").evaluate((input) => !input.validity.valid));
+  await page.getByLabel("끝 절 (선택)", { exact: true }).fill("5");
+  await page.getByRole("button", { name: "절 이동", exact: true }).click();
+  await page.waitForURL("**/#b-7-1-v3-5");
+  await page.getByRole("link", { name: "이 본문으로 설교 노트", exact: true }).click();
+  await page.getByRole("heading", { name: "설교 노트", exact: true }).waitFor();
+  assert.equal(await page.getByLabel("설교 본문").inputValue(), "룻기 1:3–5");
+  await page.getByLabel("설교 개요와 적용").fill("제목을 정하기 전에 쓴 개요");
+  await page.reload();
+  await page.getByText(/^임시 원고를 복원했습니다/).waitFor();
+  assert.equal(await page.getByLabel("설교 개요와 적용").inputValue(), "제목을 정하기 전에 쓴 개요");
+  assert.equal(await page.getByLabel("설교 본문").inputValue(), "룻기 1:3–5");
+  await page.getByLabel("설교 제목").fill("룻기 첫 주");
+  await page.getByLabel("설교 날짜").fill("2026-12-13");
+  await page.getByLabel("절기", { exact: true }).selectOption("대림절");
+  await page.getByLabel("중심 메시지").fill("나오미와 룻의 여정을 읽습니다.");
+  await page.getByLabel("설교 개요와 적용").fill("1. 본문 관찰\n2. 교회에 적용");
+  await page.getByLabel("기도문", { exact: true }).fill("사랑으로 인도해 주세요.");
+  await page.getByRole("button", { name: "노트 저장", exact: true }).click();
+  await page.getByText("설교 노트를 저장했습니다.").waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.screenshot({ path: path.join(output, "sermon-notebook-360.png"), fullPage: true });
+  await page.reload();
+  await page.getByLabel("날짜·절기·본문으로 찾기").fill("2026-12-13");
+  await page.getByRole("button", { name: /룻기 첫 주/ }).click();
+  assert.equal(await page.getByLabel("기도문", { exact: true }).inputValue(), "사랑으로 인도해 주세요.");
+  const revisedOutline = "1. 본문 관찰\n2. 교회에 적용\n3. 돌아온 원고로 준비";
+  await page.getByLabel("설교 개요와 적용").fill(revisedOutline);
+  await page.getByText("이 기기에 임시 저장했습니다.", { exact: true }).waitFor();
+  await page.getByRole("link", { name: "본문 열기", exact: true }).click();
+  await page.waitForURL("**/#b-7-1-v3-5");
+  await page.goBack();
+  await page.getByText(/^임시 원고를 복원했습니다/).waitFor();
+  assert.equal(await page.getByLabel("설교 제목").inputValue(), "룻기 첫 주");
+  assert.equal(await page.getByLabel("설교 개요와 적용").inputValue(), revisedOutline);
+  await page.goForward();
+  await page.waitForURL("**/#b-7-1-v3-5");
+  await page.goBack();
+  await page.reload();
+  await page.getByText(/^임시 원고를 복원했습니다/).waitFor();
+  assert.equal(await page.getByLabel("설교 개요와 적용").inputValue(), revisedOutline);
+  const reopened = await context.newPage();
+  await reopened.goto(base + "#sermons");
+  await reopened.getByRole("button", { name: /^임시 원고 · 룻기 첫 주/ }).click();
+  assert.equal(await reopened.getByLabel("설교 개요와 적용").inputValue(), revisedOutline);
+  await reopened.close();
+  await page.getByRole("button", { name: "강단 보기", exact: true }).click();
+  const pulpit = page.locator("#sermon-pulpit");
+  await pulpit.getByRole("heading", { name: "룻기 첫 주", exact: true }).waitFor();
+  const expected = JSON.parse(fs.readFileSync("data/bible/7.json")).chapters[0].slice(2, 5);
+  await pulpit.getByText("성경전서 개역한글판 © 대한성서공회 1961", { exact: true }).waitFor();
+  assert.equal(await pulpit.locator("#sermon-pulpit-passage p").textContent(), expected.join("\n"));
+  await page.emulateMedia({ media: "print" });
+  assert.equal(await page.locator(".bottom").isVisible(), false);
+  assert.equal(await pulpit.locator(".sermon-pulpit-paper").isVisible(), true);
+  await page.emulateMedia({ media: "screen" });
+  await pulpit.getByRole("button", { name: "노트로 돌아가기" }).click();
+  await page.getByRole("button", { name: "노트 저장", exact: true }).click();
+  await page.getByText("설교 노트를 저장했습니다.").waitFor();
+  assert.equal(await page.getByRole("button", { name: /^임시 원고 ·/ }).count(), 0);
+  await page.getByText("백업과 복원", { exact: true }).click();
+  const backup = await downloadSermonBackup(page);
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  await phone.goto(base + "#sermons");
+  await phone.getByText("백업과 복원", { exact: true }).click();
+  await phone.getByLabel("백업 파일 가져오기").setInputFiles(backup);
+  await phone.getByText("백업에서 노트 1개를 추가했습니다.").waitFor();
+  await phone.getByRole("button", { name: /룻기 첫 주/ }).click();
+  assert.equal(await phone.getByLabel("설교 본문").inputValue(), "룻기 1:3–5");
+  assert.equal(await phone.getByLabel("절기", { exact: true }).inputValue(), "대림절");
+  assert.equal(await phone.getByLabel("설교 개요와 적용").inputValue(), revisedOutline);
+  await phone.getByLabel("백업 파일 가져오기").setInputFiles(backup);
+  await phone.getByText("백업에서 노트 0개를 추가했습니다.").waitFor();
+  await phone.getByLabel("설교 개요와 적용").fill("다른 기기에서 고친 개요");
+  await phone.getByRole("button", { name: "노트 저장", exact: true }).click();
+  await phone.getByText("설교 노트를 저장했습니다.").waitFor();
+  const updatedBackup = await downloadSermonBackup(phone);
+  const imported = page.getByLabel("백업 파일 가져오기");
+  await imported.setInputFiles(updatedBackup);
+  await page.getByText(/백업에서 노트 1개를 추가했습니다.*수정본 1개/).waitFor();
+  const combinedBackup = await downloadSermonBackup(page);
+  await phone.getByLabel("백업 파일 가져오기").setInputFiles(combinedBackup);
+  await phone.getByText(/^백업에서 노트 1개를 추가했습니다/).waitFor();
+  assert.equal(await phone.locator("[data-sermon-id]").count(), 2);
+
+  // Delete only the selected saved note and keep its unsaved edits recoverable.
+  const deleteNote = phone.getByRole("button", { name: "노트 삭제", exact: true });
+  phone.once("dialog", (dialog) => dialog.dismiss());
+  await deleteNote.click();
+  assert.equal(await phone.locator("[data-sermon-id]").count(), 2);
+  await phone.getByLabel("기도문", { exact: true }).fill("삭제하기 전에 쓴 기도");
+  phone.once("dialog", (dialog) => dialog.accept());
+  await deleteNote.click();
+  await phone.getByText("저장된 노트를 삭제했습니다.").waitFor();
+  await phone.reload();
+  assert.equal(await phone.locator("[data-sermon-id]").count(), 1);
+  await phone.getByRole("button", { name: /^임시 원고 · 룻기 첫 주/ }).click();
+  assert.equal(await phone.getByLabel("기도문", { exact: true }).inputValue(), "삭제하기 전에 쓴 기도");
+  await phone.close();
+  await context.close();
+
+  const limited = await browser.newPage({ serviceWorkers: "block" });
+  await limited.addInitScript(() => {
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (this === localStorage && key.startsWith("krv-sermon-draft-v1:"))
+        throw new DOMException("Storage quota exceeded", "QuotaExceededError");
+      return setItem.call(this, key, value);
+    };
+  });
+  await limited.goto(base + "#sermons");
+  await limited.getByLabel("기도문", { exact: true }).fill("저장 공간이 부족할 때 쓴 기도");
+  await limited.getByText(/^이 탭에 임시 저장했습니다/).waitFor();
+  await limited.reload();
+  await limited.getByText(/^임시 원고를 복원했습니다/).waitFor();
+  assert.equal(await limited.getByLabel("기도문", { exact: true }).inputValue(), "저장 공간이 부족할 때 쓴 기도");
+  await limited.close();
+  console.log("Sermon notebook PASS: draft restored after back, forward, reload, new tab and storage fallback, plus print and backup");
+}
+
+async function checkSermonNoteLimit(browser) {
+  const page = await browser.newPage({ serviceWorkers: "block" });
+  await page.goto("http://127.0.0.1:8765/#sermons");
+  const notes = Array.from({ length: 500 }, (_, i) => ({
+    id: i.toString(16).padStart(32, "0"),
+    title: "한도 검사용 설교 " + String(i).padStart(3, "0"),
+    date: "", season: "", passage: "", message: "", outline: "", prayer: "",
+  }));
+  const backup = (notes) => JSON.stringify({ format: "krv-sermon-notes", version: 1, notes });
+  await page.evaluate((json) => localStorage.setItem("krv-sermon-notes-v1", json), backup(notes));
+  await page.reload();
+  await page.getByLabel("설교 제목").fill("저장 한도에서 쓴 원고");
+  await page.getByRole("button", { name: "노트 저장", exact: true }).click();
+  await page.getByText(/^노트는 최대 500개까지 저장할 수 있습니다/).waitFor();
+  await page.reload();
+  await page.getByText(/^임시 원고를 복원했습니다/).waitFor();
+  assert.equal(await page.getByLabel("설교 제목").inputValue(), "저장 한도에서 쓴 원고");
+  assert.equal(await page.locator("[data-sermon-id]").count(), 500);
+
+  await page.getByRole("button", { name: "한도 검사용 설교 000", exact: false }).click();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "노트 삭제", exact: true }).click();
+  await page.getByText("저장된 노트를 삭제했습니다.").waitFor();
+  const extraNotes = [
+    { ...notes[1], id: "a".repeat(32) },
+    { ...notes[1], title: "가져올 노트", id: "b".repeat(32) },
+    { ...notes[1], title: "한도를 넘는 노트", id: "c".repeat(32) },
+  ];
+  const file = { name: "partial-backup.json", mimeType: "application/json", buffer: Buffer.from(backup(extraNotes)) };
+  await page.getByText("백업과 복원", { exact: true }).click();
+  await page.getByLabel("백업 파일 가져오기").setInputFiles(file);
+  await page.getByText(/백업에서 노트 1개를 추가했습니다.*500개에 도달해 1개를 가져오지 못했습니다/).waitFor();
+  assert.equal(await page.locator("[data-sermon-id]").count(), 500);
+  assert.equal(await page.getByRole("button", { name: /^가져올 노트/ }).count(), 1);
+  assert.equal(await page.getByRole("button", { name: /^한도를 넘는 노트/ }).count(), 0);
+  await page.getByLabel("백업 파일 가져오기").setInputFiles(file);
+  await page.getByText(/백업에서 노트 0개를 추가했습니다.*500개에 도달해 1개를 가져오지 못했습니다/).waitFor();
+  await page.close();
+  console.log("Sermon note limit PASS: draft preserved on 501st save and partial backup import is repeatable");
+}
+
+async function checkSermonPrint(browser) {
+  const page = await browser.newPage({ serviceWorkers: "block" });
+  const base = "http://127.0.0.1:8765/#sermons";
+  await page.goto(base);
+  const chapters = JSON.parse(fs.readFileSync("data/bible/7.json")).chapters;
+  const passage = page.getByLabel("설교 본문");
+  const pulpit = page.locator("#sermon-pulpit");
+  const print = pulpit.getByRole("button", { name: "인쇄", exact: true });
+  const preview = page.getByRole("button", { name: "강단 보기", exact: true });
+  const back = pulpit.getByRole("button", { name: "노트로 돌아가기" });
+  for (const [reference, verses] of [
+    ["룻 1:1", chapters[0].slice(0, 1)],
+    ["룻기 1:22-2:3", [...chapters[0].slice(21), ...chapters[1].slice(0, 3)]],
+    ["룻기 1:1, 3", [chapters[0][0], chapters[0][2]]],
+  ]) {
+    await passage.fill(reference);
+    await preview.click();
+    await pulpit.getByText("성경전서 개역한글판 © 대한성서공회 1961", { exact: true }).waitFor();
+    assert.equal(await pulpit.locator("#sermon-pulpit-passage p").textContent(), verses.join("\n"));
+    assert.equal(await print.isEnabled(), true);
+    await back.click();
+  }
+  for (const reference of ["룻기 1:21–25", "없는권 1:1", "룻기 1:1, 잘못된 절"]) {
+    await passage.fill(reference);
+    await preview.click();
+    await pulpit.getByText(/^설교 본문을 확인해 주세요/).waitFor();
+    assert.equal(await print.isEnabled(), false);
+    assert.equal(await pulpit.locator("#sermon-pulpit-passage p").count(), 0);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await pulpit.locator(".sermon-pulpit-paper").isVisible(), false);
+    await page.emulateMedia({ media: "screen" });
+    await back.click();
+  }
+  await passage.fill("");
+  await preview.click();
+  assert.equal(await print.isEnabled(), true);
+  await page.close();
+
+  const unavailable = await browser.newPage({ serviceWorkers: "block" });
+  await unavailable.route("**/data/bible/7.json", (route) => route.abort());
+  await unavailable.goto(base);
+  await unavailable.getByLabel("설교 본문").fill("룻 1:1");
+  await unavailable.getByRole("button", { name: "강단 보기", exact: true }).click();
+  await unavailable.getByText(/^성경 본문을 불러오지 못했습니다/).waitFor();
+  assert.equal(await unavailable.getByRole("button", { name: "인쇄", exact: true }).isEnabled(), false);
+  await unavailable.close();
+  console.log("Sermon print PASS: abbreviation, cross-chapter and separate verses, invalid and unavailable passages");
 }
 
 (async () => {
@@ -344,6 +579,9 @@ async function checkScriptureSearch(browser) {
   console.log("Omitted chapter renderer PASS");
   await checkReadingNavigation(browser);
   await checkScriptureSearch(browser);
+  await checkSermonNotebook(browser);
+  await checkSermonNoteLimit(browser);
+  await checkSermonPrint(browser);
   assert.deepEqual(errors, []);
   console.log(
     "PASS: 3 widths, 16 keywords, copyright, lazy loading, resume, search/filter, invalid routes, zero JS errors",

@@ -102,6 +102,17 @@ const assert = require("node:assert/strict");
   await page.reload();
   await page.waitForFunction(() => document.activeElement.id === "verse-25-5");
   assert.equal(await page.locator(".verse-selected").count(), 6);
+  await page.getByRole("link", { name: "이 본문으로 설교 노트", exact: true }).click();
+  await page.getByLabel("설교 제목").fill("오프라인 설교 노트");
+  await page.getByLabel("기도문", { exact: true }).fill("지혜를 더해 주세요.");
+  await page.getByRole("button", { name: "노트 저장", exact: true }).click();
+  await page.getByText("설교 노트를 저장했습니다.").waitFor();
+  await page.reload();
+  await page.getByRole("button", { name: /오프라인 설교 노트/ }).click();
+  await page.getByRole("button", { name: "강단 보기", exact: true }).click();
+  await page.getByRole("heading", { name: "오프라인 설교 노트" }).waitFor();
+  await page.getByText("지혜를 더해 주세요.", { exact: true }).waitFor();
+  await page.locator("#sermon-pulpit-passage small").getByText(/개역한글판/).waitFor();
   assert.deepEqual(errors, []);
   console.log(
     "PWA PASS: installability, offline recovery, 66 books, commentary, related links and verse-range reload, local fonts, zero JS errors",

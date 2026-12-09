@@ -157,6 +157,7 @@ function home() {
       <div class="reading-actions">
         <a class="primary" href="#search">성경 통합 검색</a>
         <a class="secondary" href="#books">성경 66권 찾아보기</a>
+        <a class="secondary" href="#sermons">설교 노트</a>
       </div>
       ${resume}
       <p class="muted">${storageAvailable ? "읽은 위치는 이 기기에 저장됩니다." : "저장할 수 없어 이번 방문 동안만 읽은 위치가 유지됩니다."}</p>
@@ -212,7 +213,7 @@ function verseMarkup(b, chapters, refs, term = "", defaultChapter = null, target
     const selected = target && verse >= target.first && verse <= target.last;
     const first = selected && verse === target.first;
     const context = first
-      ? `<h2 id="verse-reference">${esc(books[b].name)} ${chapter}:${verse}${target.last === verse ? "" : `–${target.last}`}</h2>`
+      ? `<h2 id="verse-reference">${esc(books[b].name)} ${chapter}:${verse}${target.last === verse ? "" : `–${target.last}`}</h2><div class="sermon-actions">${sermonPassageLink(b, chapter, target)}</div>`
       : "";
     const back = first && target.canReturn
       ? '<button type="button" class="secondary verse-return" data-verse-back>읽던 곳으로 돌아가기</button>'
@@ -286,7 +287,14 @@ function claimMarkup(claim, sources) {
   </div></li>`;
 }
 function chapterVerseForm(total) {
-  return `<form class="verse-form" id="verse-form"><label for="verse-number">절 번호</label><input id="verse-number" name="verse" type="number" inputmode="numeric" min="1" max="${total}" step="1" required><button type="submit" class="secondary">절 이동</button></form>`;
+  return `<form class="verse-form" id="verse-form"><label for="verse-number">절 번호</label><input id="verse-number" name="verse" type="number" inputmode="numeric" min="1" max="${total}" step="1" required><label for="verse-end">끝 절 (선택)</label><input id="verse-end" name="end" type="number" inputmode="numeric" min="1" max="${total}" step="1"><button type="submit" class="secondary">절 이동</button></form>`;
+}
+function sermonPassageLink(book, chapter, target) {
+  const range = target
+    ? ":" + target.first + (target.last === target.first ? "" : "–" + target.last)
+    : "";
+  const label = `${books[book].name} ${chapter}${range || "장"}`;
+  return `<a class="secondary" href="#sermons?passage=${encodeURIComponent(label)}">이 본문으로 설교 노트</a>`;
 }
 function chapterScreen(b, c, bible, d, target, expanded) {
   const name = esc(books[b].name);
@@ -310,6 +318,7 @@ function chapterScreen(b, c, bible, d, target, expanded) {
       <details id="chapter-text" data-chapter="${url(b, c)}" ${expanded ? "open" : ""}>
         <summary>본문 읽기 · ${verses}절</summary>
         ${chapterVerseForm(verses)}
+        ${target ? "" : `<div class="sermon-actions">${sermonPassageLink(b, c, null)}</div>`}
         <section class="paper" aria-label="개역한글 본문">
           ${verseMarkup(b, bible.chapters, `${c}:1–${verses}`, "", null, target)}
           ${copyright}
@@ -413,6 +422,14 @@ async function route() {
         loadBook: (book) => load(`data/bible/${book}.json`),
         chapterHref: url, verseHref: verseUrl, navigate: navigateReading,
       });
+    } else if (h === "sermons" || h.startsWith("sermons?")) {
+      const { showSermonNotebook } = await import("./lib/sermon-notebook.js");
+      if (ticket !== epoch) return;
+      const reference = new URLSearchParams(h.slice("sermons".length)).get("passage") ?? "";
+      html = '<section id="sermon-notebook" class="lesson"></section>';
+      setup = () => showSermonNotebook(main.querySelector("#sermon-notebook"), {
+        books, reference, loadBook: (book) => load(`data/bible/${book}.json`),
+      });
     } else if (h === "settings") {
       const titles = await favoriteTitles();
       if (ticket !== epoch) return;
@@ -501,11 +518,21 @@ async function route() {
           const expanded = savedView?.expanded ?? true;
           html = chapterScreen(b, c, bible, d, verseTarget, expanded);
           setup = () => {
-            document.querySelector("#verse-form").onsubmit = (event) => {
+            const verseForm = main.querySelector("#verse-form");
+            const endInput = verseForm.elements.end;
+            endInput.oninput = () => endInput.setCustomValidity("");
+            verseForm.elements.verse.oninput = () => endInput.setCustomValidity("");
+            verseForm.onsubmit = (event) => {
               event.preventDefault();
-              const verse = document.querySelector("#verse-number").valueAsNumber;
-              if (Number.isSafeInteger(verse) && verse >= 1 && verse <= total)
-                navigateReading(verseUrl(b, c, verse));
+              const first = verseForm.elements.verse.valueAsNumber;
+              const last = endInput.value ? endInput.valueAsNumber : first;
+              if (last < first) {
+                endInput.setCustomValidity("끝 절을 시작 절과 같거나 뒤에 지정해 주세요.");
+                endInput.reportValidity();
+                return;
+              }
+              if (Number.isSafeInteger(first) && Number.isSafeInteger(last) && first >= 1 && last <= total)
+                navigateReading(verseUrl(b, c, first, last));
             };
             const commentaryButton = main.querySelector("#show-chapter-commentary");
             if (commentaryButton) commentaryButton.onclick = () => main.querySelector("#chapter-commentary").focus();

@@ -1,4 +1,4 @@
-self.KRV_REVISION="d7070d6085038942";
+self.KRV_REVISION="563139494c8e082f";
 self.KRV_BIBLE_REVISION="5b76e6372773aca9";
 self.KRV_ASSETS=[
   "app.js",
@@ -26,6 +26,9 @@ self.KRV_ASSETS=[
   "lib/scripture-search.js",
   "lib/search-screen.js",
   "lib/search-topics.js",
+  "lib/sermon-drafts.js",
+  "lib/sermon-notebook.js",
+  "lib/sermon-storage.js",
   "lib/storage.js",
   "lib/version.js",
   "manifest.webmanifest",
