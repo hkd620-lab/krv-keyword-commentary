@@ -139,42 +139,6 @@ small {
   color: var(--gold);
   margin-bottom: 12px;
 }
-.home-grid {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 64px;
-}
-.intro {
-  margin-bottom: 32px;
-}
-.today {
-  border: 1px solid #77612f;
-  border-radius: 24px;
-  padding: 30px;
-  background: #201d15;
-  position: relative;
-  overflow: hidden;
-}
-.today h2 {
-  font-size: 32px;
-  margin: 6px 0 12px;
-}
-.today .book-art {
-  float: right;
-  width: 78px;
-  height: 105px;
-  border: 1px solid #c49d4c;
-  border-left: 8px solid #8b6829;
-  border-radius: 3px 12px 12px 3px;
-  display: grid;
-  place-items: center;
-  color: var(--gold);
-  font:
-    26px "KRV Study Serif",
-    serif;
-  transform: rotate(8deg);
-  margin: 10px 10px 15px 24px;
-}
 .primary,
 .secondary {
   min-height: 50px;
@@ -195,25 +159,6 @@ small {
   background: transparent;
   color: var(--ink);
 }
-.wide {
-  width: 100%;
-  margin-top: 20px;
-}
-.progress {
-  height: 7px;
-  background: #424039;
-  border-radius: 20px;
-  overflow: hidden;
-  margin: 20px 0 8px;
-}
-.progress span {
-  display: block;
-  height: 100%;
-  background: var(--gold);
-}
-.section {
-  margin-top: 36px;
-}
 .section-head {
   display: flex;
   justify-content: space-between;
@@ -224,62 +169,6 @@ small {
   font-size: 14px;
   color: var(--gold);
   min-height: 44px;
-}
-.path {
-  list-style: none;
-  padding: 0;
-  position: relative;
-}
-.path li {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  position: relative;
-  padding: 0 0 24px;
-}
-.path li:not(:last-child):after {
-  content: "";
-  position: absolute;
-  left: 25px;
-  top: 53px;
-  height: calc(100% - 52px);
-  width: 2px;
-  background: var(--line);
-}
-.node {
-  width: 52px;
-  height: 52px;
-  flex: none;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--panel);
-  font-size: 20px;
-}
-.current .node {
-  background: var(--gold);
-  color: #18150d;
-  box-shadow: 0 0 0 6px #f5c45114;
-}
-.done .node {
-  border-color: var(--gold);
-  color: var(--gold);
-}
-.path a {
-  flex: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  min-height: 64px;
-}
-.path strong,
-.path small {
-  display: block;
-}
-.path small {
-  color: var(--muted);
 }
 .pill {
   display: inline-block;
@@ -395,13 +284,26 @@ input[type="search"] {
   max-width: 780px;
   margin: auto;
 }
+.reading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.reading-resume {
+  margin-block: 28px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+}
+#chapter-commentary {
+  scroll-margin-block-start: 20px;
+}
 .keyword-list {
   display: grid;
   gap: 12px;
 }
 .keyword {
   display: grid;
-  grid-template-columns: 38px 1fr 20px;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 15px;
   align-items: start;
   background: var(--panel);
@@ -409,17 +311,8 @@ input[type="search"] {
   border-radius: 16px;
   padding: 22px;
 }
-.number {
-  color: var(--gold);
-  font-size: 22px;
-}
 .keyword h3 {
   margin: 0 0 8px;
-}
-.keyword p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
 }
 .facts {
   padding: 0;
@@ -469,6 +362,10 @@ input[type="search"] {
   border-radius: 16px;
   padding: 26px;
   margin: 28px 0;
+}
+.paper .secondary {
+  color: inherit;
+  border-color: currentColor;
 }
 .paper h2 {
   font:
@@ -537,14 +434,6 @@ mark {
   border-top: 1px solid #9997;
   padding-top: 14px;
 }
-.lesson-actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 28px;
-}
-.lesson-actions > * {
-  flex: 1;
-}
 details {
   margin-top: 28px;
 }
@@ -552,39 +441,6 @@ summary {
   cursor: pointer;
   min-height: 48px;
   padding: 12px 0;
-}
-.bars {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-  height: 130px;
-  padding-bottom: 28px;
-  margin-top: 26px;
-}
-.bar {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  display: flex;
-  justify-content: end;
-  flex-direction: column;
-  position: relative;
-  text-align: center;
-  font-size: 12px;
-}
-.bar i {
-  display: block;
-  min-height: 2px;
-  background: #66616d;
-  border-radius: 5px 5px 0 0;
-}
-.bar.active i {
-  background: var(--gold);
-}
-.bar label {
-  position: absolute;
-  top: 100%;
-  width: 100%;
 }
 .notice {
   border-left: 3px solid var(--gold);
@@ -618,16 +474,6 @@ summary {
   main {
     padding: 28px 20px 120px;
   }
-  .home-grid {
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
-  .today {
-    padding: 24px;
-  }
-  .today h2 {
-    font-size: 28px;
-  }
   .bottom a {
     padding: 10px 14px;
     font-size: 14px;
@@ -646,19 +492,8 @@ summary {
   .books {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .lesson-actions {
-    flex-wrap: wrap;
-  }
-  .lesson-actions > * {
-    flex: 1 1 140px;
-  }
   h1 {
     letter-spacing: -1px;
-  }
-  .today .book-art {
-    width: 64px;
-    height: 90px;
-    margin-right: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -671,28 +506,6 @@ summary {
 main:focus {
   outline: none;
 }
-.ranking {
-  list-style: none;
-  padding: 0;
-}
-.ranking li {
-  display: grid;
-  grid-template-columns: 95px 1fr 50px;
-  gap: 12px;
-  align-items: center;
-  margin: 12px 0;
-}
-.ranking i {
-  height: 8px;
-  background: var(--gold);
-  border-radius: 6px;
-  display: block;
-}
-.ranking strong {
-  text-align: right;
-  font-size: 14px;
-}
-
 [hidden] {
   display: none !important;
 }
@@ -706,6 +519,12 @@ main:focus {
 }
 .pwa-tools details {
   margin: 0;
+}
+#offline-tools {
+  padding-bottom: calc(110px + env(safe-area-inset-bottom));
+}
+#download-bible {
+  scroll-margin-bottom: calc(84px + env(safe-area-inset-bottom));
 }
 #install-banner {
   padding: 20px;
@@ -750,5 +569,216 @@ html[data-font-size="large"] {
   }
   .bottom a {
     font-size: 13px;
+  }
+}
+
+.scripture-search-form {
+  display: grid;
+  gap: 8px;
+  max-width: 620px;
+  margin-block-end: 28px;
+}
+.scripture-search-input {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-end: 10px;
+}
+.scripture-search-input input,
+.scripture-search-form select {
+  min-height: 50px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+.scripture-search-input input {
+  flex: 1 1 190px;
+}
+.scripture-search-form select {
+  justify-self: start;
+  max-width: 100%;
+}
+.scripture-search-form select:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 4px;
+}
+.scripture-search-results {
+  list-style: none;
+  padding: 0;
+}
+.scripture-search-results > li {
+  padding: 12px 0;
+  border-block-start: 1px solid var(--line);
+}
+.scripture-search-results h3,
+.scripture-search-results p {
+  margin: 4px 0;
+}
+.scripture-search-results p {
+  max-width: 54ch;
+  font-family: "KRV Study Serif", serif;
+}
+.scripture-result-link {
+  display: inline-block;
+  padding-block: 6px;
+  color: var(--gold);
+  font-weight: bold;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.scripture-topic-links {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+}
+
+#sermon-notebook {
+  max-width: 940px;
+}
+.sermon-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: clamp(22px, 4vw, 48px);
+  align-items: start;
+}
+.sermon-agenda {
+  padding: 0 18px 0 0;
+  border-right: 1px solid var(--line);
+}
+.sermon-agenda h2,
+.sermon-editor label,
+.sermon-backup label {
+  margin-block: 0 8px;
+}
+.sermon-editor label,
+.sermon-agenda label {
+  display: block;
+}
+.sermon-editor input,
+.sermon-editor select,
+.sermon-editor textarea,
+.sermon-agenda input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.sermon-editor label > :is(input, select, textarea) {
+  display: block;
+}
+.sermon-editor textarea {
+  resize: vertical;
+}
+.sermon-editor :is(select, textarea):focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 4px;
+}
+.sermon-meta-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.sermon-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 8px;
+}
+#sermon-print:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.sermon-writing {
+  margin-block: 16px;
+}
+.sermon-backup > * + * {
+  margin-top: 8px;
+}
+#sermon-list {
+  max-block-size: min(38vh, 320px);
+  overflow-y: auto;
+  list-style: none;
+  padding: 0;
+}
+#sermon-list button {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+#sermon-list button[aria-pressed="true"] {
+  border-inline-start: 3px solid var(--gold);
+  background: var(--panel);
+}
+#sermon-list small {
+  display: block;
+  color: var(--muted);
+}
+.sermon-pulpit-paper {
+  max-width: 700px;
+  margin-inline: auto;
+  padding: clamp(16px, 4vw, 40px);
+  color: #252116;
+  background: #f5f4ef;
+  font: 1.375rem/1.85 "KRV Study Serif", serif;
+  overflow-wrap: anywhere;
+}
+.sermon-pulpit-paper p {
+  white-space: pre-wrap;
+}
+.sermon-pulpit-paper h2 {
+  margin-block-start: 1.6em;
+  font-size: 1.3em;
+}
+@media (max-width: 690px) {
+  .sermon-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sermon-agenda {
+    padding: 0 0 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media print {
+  body:has(#sermon-pulpit:not([hidden])) {
+    background: white;
+    color: black;
+  }
+  body:has(#sermon-pulpit:not([hidden])) > :not(main),
+  #sermon-pulpit .sermon-pulpit-actions,
+  #sermon-pulpit-status,
+  #sermon-pulpit:not([data-print-ready]) .sermon-pulpit-paper {
+    display: none;
+  }
+  body:has(#sermon-pulpit:not([hidden])) main,
+  .sermon-pulpit-paper {
+    margin: 0;
+    padding: 0;
+    max-width: none;
+  }
+  .sermon-pulpit-paper {
+    color: black;
+    background: white;
+    font-size: 12pt;
+  }
+  .sermon-pulpit-paper :is(h1, h2) {
+    break-after: avoid;
   }
 }

@@ -1,4 +1,4 @@
-self.KRV_REVISION="a35ca4cd5a429fdc";
+self.KRV_REVISION="f6231b3b40f0287f";
 self.KRV_BIBLE_REVISION="5b76e6372773aca9";
 self.KRV_ASSETS=[
   "app.js",
@@ -9,6 +9,9 @@ self.KRV_ASSETS=[
   "data/commentary/7/4.json",
   "data/commentary/index.json",
   "data/commentary/sources.json",
+  "features/verse-research/data.js",
+  "features/verse-research/index.js",
+  "features/verse-research/verse-research.css",
   "fonts/KrvStudySans-Bold.woff2",
   "fonts/KrvStudySans-Regular.woff2",
   "fonts/KrvStudySerif-Bold.woff2",
@@ -23,6 +26,12 @@ self.KRV_ASSETS=[
   "lib/learning-meta.js",
   "lib/pwa.js",
   "lib/refs.js",
+  "lib/scripture-search.js",
+  "lib/search-screen.js",
+  "lib/search-topics.js",
+  "lib/sermon-drafts.js",
+  "lib/sermon-notebook.js",
+  "lib/sermon-storage.js",
   "lib/storage.js",
   "lib/version.js",
   "manifest.webmanifest",

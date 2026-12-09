@@ -16,7 +16,7 @@ const assert = require("node:assert/strict");
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://127.0.0.1:8765/#home");
   await page
-    .getByRole("heading", { name: "한 장의 말씀에서, 깊어지는 이해." })
+    .getByRole("heading", { name: "성경주석" })
     .waitFor();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const manifest = await page.evaluate(
@@ -57,7 +57,12 @@ const assert = require("node:assert/strict");
   await page.getByRole("heading", { name: "화면을 열 수 없습니다" }).waitFor();
   await context.setOffline(false);
   await page.goto("http://127.0.0.1:8765/#home");
+  await page.setViewportSize({ width: 390, height: 720 });
   await page.locator("#offline-controls summary").click();
+  await page.waitForFunction(() => {
+    const save = document.querySelector("#download-bible").getBoundingClientRect();
+    return save.bottom <= document.querySelector(".bottom").getBoundingClientRect().top;
+  });
   await page.locator("#download-bible").click();
   await page
     .getByText("전체 본문 66권 저장 완료 · 오프라인에서 읽을 수 있습니다.", {
@@ -102,6 +107,21 @@ const assert = require("node:assert/strict");
   await page.reload();
   await page.waitForFunction(() => document.activeElement.id === "verse-25-5");
   assert.equal(await page.locator(".verse-selected").count(), 6);
+  await page.getByRole("link", { name: "본문 연구", exact: true }).click();
+  await page.getByRole("heading", { name: "신명기 25:5–10", exact: true }).waitFor();
+  assert.equal(await page.locator(".verse-research__verse[data-verse]").count(), 6);
+  await page.getByRole("link", { name: "장 본문에서 보기", exact: true }).click();
+  await page.getByRole("link", { name: "이 본문으로 설교 노트", exact: true }).click();
+  await page.getByLabel("설교 제목").fill("오프라인 설교 노트");
+  await page.getByLabel("기도문", { exact: true }).fill("지혜를 더해 주세요.");
+  await page.getByRole("button", { name: "노트 저장", exact: true }).click();
+  await page.getByText("설교 노트를 저장했습니다.").waitFor();
+  await page.reload();
+  await page.getByRole("button", { name: /오프라인 설교 노트/ }).click();
+  await page.getByRole("button", { name: "강단 보기", exact: true }).click();
+  await page.getByRole("heading", { name: "오프라인 설교 노트" }).waitFor();
+  await page.getByText("지혜를 더해 주세요.", { exact: true }).waitFor();
+  await page.locator("#sermon-pulpit-passage small").getByText(/개역한글판/).waitFor();
   assert.deepEqual(errors, []);
   console.log(
     "PWA PASS: installability, offline recovery, 66 books, commentary, related links and verse-range reload, local fonts, zero JS errors",
