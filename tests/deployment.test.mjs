@@ -30,7 +30,9 @@ test("Pages runtime allowlist preserves Bible bytes and excludes private/source 
     assert.ok(files.includes(`features/${feature}/catalog.js`));
   }
   const visualMedia = files.filter((file) => file.startsWith("features/bible-visuals/assets/"));
-  assert.equal(visualMedia.length, 6);
+  assert.equal(visualMedia.length, 8);
+  assert.ok(visualMedia.includes("features/bible-visuals/assets/ruth-threshing-floor.jpg"));
+  assert.ok(visualMedia.includes("features/bible-visuals/assets/mary-magdalene-tomb-tissot.jpg"));
   assert.ok(!files.some((file) => /^features\/[^/]+\/(?:README|validate|example)\./.test(file)));
   for (let b = 0; b < 66; b++)
     assert.deepEqual(
