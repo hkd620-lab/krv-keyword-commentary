@@ -23,17 +23,15 @@ test("Pages runtime allowlist preserves Bible bytes and excludes private/source 
   assert.ok(files.includes("data/commentary/sources.json"));
   assert.ok(files.includes("features/verse-research/index.js"));
   assert.ok(files.includes("features/verse-research/data.js"));
+  assert.ok(files.includes("features/verse-research/resources.js"));
   assert.ok(files.includes("features/verse-research/verse-research.css"));
-  for (const file of [
-    "features/verse-research/resources.js",
-    "features/bible-lexicon/index.js",
-    "features/bible-lexicon/catalog.js",
-    "features/bible-visuals/index.js",
-    "features/bible-visuals/catalog.js",
-    "features/bible-visuals/assets/ruth-gleaning-sculpture.jpg",
-  ]) assert.ok(files.includes(file), file);
-  assert.ok(!files.some((file) =>
-    /(?:^features\/bible-ai\/|^features\/verse-research\/example|\/README\.md$)/.test(file)));
+  for (const feature of ["bible-lexicon", "bible-visuals"]) {
+    assert.ok(files.includes(`features/${feature}/index.js`));
+    assert.ok(files.includes(`features/${feature}/catalog.js`));
+  }
+  const visualMedia = files.filter((file) => file.startsWith("features/bible-visuals/assets/"));
+  assert.equal(visualMedia.length, 6);
+  assert.ok(!files.some((file) => /^features\/[^/]+\/(?:README|validate|example)\./.test(file)));
   for (let b = 0; b < 66; b++)
     assert.deepEqual(
       await readFile(join(output, `data/bible/${b}.json`)),

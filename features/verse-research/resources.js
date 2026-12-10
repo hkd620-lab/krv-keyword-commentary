@@ -1,82 +1,145 @@
 import { findByPassage, getLexiconSource, languages } from "../bible-lexicon/index.js";
-import { findVisuals, getVisualMediaUrl, visualDepictions, visualLicenses } from "../bible-visuals/index.js";
+import {
+  findVisuals, getVisualMediaUrl, visualDepictions, visualLicenses,
+} from "../bible-visuals/index.js";
 
-function append(parent, tag, text) {
-  const node = document.createElement(tag);
-  if (text) node.textContent = text;
-  parent.append(node);
-  return node;
-}
-
-function link(parent, label, href) {
-  if (!href) return append(parent, "span", label);
-  const anchor = append(parent, "a", label);
-  anchor.href = href;
-  return anchor;
-}
-
-function lexiconEvidence(parent, evidence) {
-  const source = getLexiconSource(evidence.sourceId);
-  const item = append(parent, "li");
-  link(item, source.title, source.url);
-  append(item, "p", evidence.locator);
-  link(item, source.license, source.licenseUrl);
-  append(item, "p", source.adaptation);
-  link(item, source.attribution, source.attributionUrl);
-  if (source.termsUrl) link(append(item, "p"), "출처 이용 조건", source.termsUrl);
-}
+const reviewLabels = {
+  pending: "편집 검토 대기",
+  reviewed: "편집 검토 완료",
+  "correction-needed": "수정 검토 중",
+};
 
 export function mountOriginalLanguage(host, { passage }) {
+  const doc = host.ownerDocument;
+  host.append(node(doc, "h2", "원어"));
   const matches = findByPassage(passage);
-  append(host, "h2", "성경 원어");
   if (!matches.length) {
-    append(host, "p", "이 본문에 연결된 원어 자료가 아직 없습니다.");
+    host.append(node(doc, "p", "이 구절에 연결된 원어 자료가 아직 없습니다.", "note"));
     return;
   }
-  append(host, "p", "독립 검토 대기 중인 시범 자료입니다. 한글 유사 발음은 학습용 근사 표기입니다.");
-  const list = append(host, "ul");
+
   for (const { entry, occurrences } of matches) {
-    for (const { ref, form, pronunciation, meaning, evidence } of occurrences) {
-      const item = append(list, "li");
-      const language = entry.language;
-      const word = append(item, "bdi", form);
-      word.lang = language;
-      word.dir = language === "grc" ? "ltr" : "rtl";
-      const origin = entry.originLanguage ? ` · 어원 ${languages[entry.originLanguage]}` : "";
-      append(item, "p", `${ref.first}절 · ${languages[language]}${origin} · ${pronunciation} · ${meaning}`);
-      const details = append(item, "details");
-      append(details, "summary", `${ref.first}절 ${form} 출처와 이용 조건`);
-      const sources = append(details, "ul");
-      lexiconEvidence(sources, evidence);
-      lexiconEvidence(sources, entry.evidence);
+    const word = node(doc, "details", null, "resource");
+    const summary = node(doc, "summary");
+    summary.append(
+      originalWord(doc, entry.lemma, entry.language),
+      " ",
+      node(doc, "span", `${entry.pronunciation} · ${entry.gloss}`),
+    );
+    const language = entry.originLanguage
+      ? `${languages[entry.language]} · ${languages[entry.originLanguage]}에서 온 말`
+      : languages[entry.language];
+    word.append(summary, node(doc, "p", language, "note"), reviewNote(doc, entry.review));
+
+    const forms = node(doc, "ul", null, "forms");
+    for (const { ref, form, pronunciation, meaning } of occurrences) {
+      const verses = ref.first === ref.last ? ref.first : `${ref.first}–${ref.last}`;
+      const line = node(doc, "li", `${ref.chapter}:${verses} `);
+      line.append(
+        originalWord(doc, form, entry.language),
+        ` (${pronunciation})`,
+        node(doc, "p", meaning),
+      );
+      forms.append(line);
     }
+    word.append(forms, lexiconSources(doc, [entry.evidence, ...occurrences.map(({ evidence }) => evidence)]));
+    host.append(word);
   }
 }
 
 export function mountVisualResources(host, { passage }) {
-  const matches = findVisuals({ reference: passage });
-  append(host, "h2", "성경 시각 자료");
-  if (!matches.length) {
-    append(host, "p", "이 본문에 연결된 시각 자료가 아직 없습니다.");
+  const doc = host.ownerDocument;
+  host.append(node(doc, "h2", "시각 자료"));
+  const visuals = findVisuals({ reference: passage });
+  if (!visuals.length) {
+    host.append(node(doc, "p", "이 구절에 연결된 시각 자료가 아직 없습니다.", "note"));
     return;
   }
-  for (const entry of matches) {
-    const section = append(host, "section");
-    append(section, "h3", entry.title);
-    const review = entry.review.status === "pending" ? " · 연결과 설명 검토 중" : "";
-    append(section, "p", `${visualDepictions[entry.depiction]}${review}`);
-    append(section, "p", entry.context);
-    for (const { file, alt, width, height, source, rights, changes } of entry.media) {
-      const figure = append(section, "figure");
-      const image = append(figure, "img");
-      Object.assign(image, { src: getVisualMediaUrl(file), alt, width, height, loading: "lazy" });
-      const caption = append(figure, "figcaption");
-      link(caption, source.title, source.url);
-      append(caption, "p", [source.creator, source.credit].filter(Boolean).join(" · "));
+
+  for (const { title, depiction, context, review, media } of visuals) {
+    const work = node(doc, "section", null, "resource");
+    const figures = node(doc, "div", null, "figures");
+    for (const { file, width, height, alt, source, rights, changes } of media) {
+      const figure = node(doc, "figure");
+      const image = node(doc, "img");
+      image.src = getVisualMediaUrl(file);
+      image.alt = alt;
+      image.width = width;
+      image.height = height;
+      image.loading = "lazy";
+      const caption = node(doc, "figcaption");
       const license = visualLicenses[rights.license];
-      link(caption, license.name, license.url);
-      link(append(caption, "p"), "이용 조건 근거", rights.evidenceUrl);
-      append(caption, "p", changes);
+      caption.append(
+        externalLink(doc, source.title, source.url),
+        node(doc, "p", `${source.creator} · ${source.credit}`),
+        externalLink(doc, license.name, license.url),
+        " · ",
+        externalLink(doc, "이용 근거", rights.evidenceUrl),
+        node(doc, "p", changes),
+      );
+      figure.append(image, caption);
+      figures.append(figure);
     }
+    work.append(
+      node(doc, "h3", title),
+      node(doc, "p", visualDepictions[depiction], "note"),
+      node(doc, "p", context),
+      reviewNote(doc, review),
+      figures,
+    );
+    host.append(work);
   }
+}
+
+function lexiconSources(doc, evidence) {
+  const locations = new Map();
+  for (const { sourceId, locator } of evidence) {
+    if (!locations.has(sourceId)) locations.set(sourceId, new Set());
+    locations.get(sourceId).add(locator);
+  }
+  const list = node(doc, "ul", null, "resource-sources");
+  list.setAttribute("aria-label", "원어 출처");
+  for (const [sourceId, locators] of locations) {
+    const source = getLexiconSource(sourceId);
+    const label = source.kind === "lexicon" ? "사전" : "원문";
+    const item = node(doc, "li", `${label} `);
+    item.append(
+      externalLink(doc, source.title, source.url),
+      ` · ${[...locators].join(", ")}`,
+      node(doc, "p", source.attribution),
+      externalLink(doc, source.license, source.licenseUrl),
+      " · ",
+      externalLink(doc, "출처의 이용 조건", source.termsUrl),
+      node(doc, "p", source.adaptation),
+    );
+    if (source.attributionUrl) item.append(externalLink(doc, "프로젝트 페이지", source.attributionUrl));
+    list.append(item);
+  }
+  return list;
+}
+
+function reviewNote(doc, { status, note }) {
+  const label = reviewLabels[status];
+  return node(doc, "p", note ? `${label} · ${note}` : label, "note");
+}
+
+function originalWord(doc, text, language) {
+  const word = node(doc, "bdi", text, "original");
+  word.lang = language;
+  return word;
+}
+
+function externalLink(doc, text, href) {
+  const link = node(doc, "a", text, "link");
+  link.href = href;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
+}
+
+function node(doc, tag, text, className) {
+  const element = doc.createElement(tag);
+  if (text != null) element.textContent = text;
+  if (className) element.className = `verse-research__${className}`;
+  return element;
 }

@@ -43,6 +43,7 @@ const path = require("node:path");
           ".css": "text/css",
           ".woff2": "font/woff2",
           ".png": "image/png",
+          ".jpg": "image/jpeg",
         }[ext] || "text/plain",
       );
       res.setHeader("Cache-Control", "public, max-age=600");
@@ -153,13 +154,43 @@ const path = require("node:path");
       }),
       66,
     );
+    // Open these passages for the first time after disconnecting.
+    await page.goto(base + "#b-7-2-v3-7");
+    await page.getByRole("link", { name: "본문 연구", exact: true }).click();
+    await page.getByRole("heading", { name: "룻기 2:3–7" }).waitFor();
+    const original = page.locator('[data-research-slot="originalLanguage"]');
+    await original.locator("summary").filter({ hasText: "라카트" }).click();
+    await original.getByText("바텔라케트", { exact: false }).waitFor();
+    await original.getByRole("link", { name: /Strong’s Hebrew Dictionary/ }).waitFor();
+    await original.getByRole("link", { name: /Westminster Leningrad Codex/ }).waitFor();
+    assert.equal(await original.getByText(/룻이 저녁까지/).count(), 0);
+    const visuals = page.locator('[data-research-slot="resources"]');
+    const images = visuals.getByRole("img");
+    assert.equal(await images.count(), 4);
+    assert.equal(await visuals.getByRole("link", { name: "CC BY-SA 3.0 Unported" }).count(), 2);
+    for (const image of await images.all()) {
+      await image.scrollIntoViewIfNeeded();
+      assert.ok(await image.evaluate((picture) => picture.decode().then(() => picture.naturalWidth > 0)));
+    }
+
+    await page.goto(base + "#research-42-20-18-18");
+    await page.getByRole("heading", { name: "요한복음 20:18" }).waitFor();
+    await original.locator("summary").filter({ hasText: "호라오" }).click();
+    await original.getByRole("link", { name: /SBL Edition/ }).waitFor();
+    await visuals.getByText("이 구절에 연결된 시각 자료가 아직 없습니다.").waitFor();
+
+    await page.goto(base + "#research-7-1-3-3");
+    await page.getByRole("heading", { name: "룻기 1:3" }).waitFor();
+    await original.getByText("이 구절에 연결된 원어 자료가 아직 없습니다.").waitFor();
+    await visuals.getByText("이 구절에 연결된 시각 자료가 아직 없습니다.").waitFor();
+    assert.equal(await visuals.getByRole("img").count(), 0);
     assert.ok(
       requests
         .filter((u) => u.startsWith("http://127.0.0.1:8877"))
         .every((u) => u.includes(prefix)),
     );
     console.log(
-      "Pages PASS: subpath, shell update, offline sources, migrated reading state and 66 cached books retained",
+      "Pages PASS: subpath, shell update, offline commentary, original language, images and sources, empty resources, migrated reading state and 66 cached books",
     );
   } finally {
     await browser.close();

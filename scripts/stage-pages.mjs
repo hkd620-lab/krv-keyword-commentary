@@ -1,6 +1,7 @@
 import { mkdir, readFile, readdir, copyFile } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { researchAssets } from "./research-assets.mjs";
 const root = new URL("../", import.meta.url);
 export async function stagePages(output) {
   // Only an explicit runtime allowlist is published; no source handoff, tests or reports.
@@ -14,20 +15,7 @@ export async function stagePages(output) {
     "data/books.json",
     "data/commentary/index.json",
     "data/commentary/sources.json",
-    "features/verse-research/data.js",
-    "features/verse-research/index.js",
-    "features/verse-research/resources.js",
-    "features/bible-lexicon/index.js",
-    "features/bible-lexicon/catalog.js",
-    "features/bible-visuals/index.js",
-    "features/bible-visuals/catalog.js",
-    "features/bible-visuals/assets/barley-field.jpg",
-    "features/bible-visuals/assets/bethlehem-skyline.jpg",
-    "features/bible-visuals/assets/mary-magdalene-woodcut.jpg",
-    "features/bible-visuals/assets/ruth-boaz-panel-1.jpg",
-    "features/bible-visuals/assets/ruth-boaz-panel-2.jpg",
-    "features/bible-visuals/assets/ruth-gleaning-sculpture.jpg",
-    "features/verse-research/verse-research.css",
+    ...researchAssets,
   ];
   for (const dir of ["lib", "fonts", "icons"])
     for (const file of await readdir(new URL(`${dir}/`, root)))

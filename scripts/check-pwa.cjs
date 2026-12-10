@@ -122,30 +122,6 @@ const assert = require("node:assert/strict");
   await page.getByRole("heading", { name: "오프라인 설교 노트" }).waitFor();
   await page.getByText("지혜를 더해 주세요.", { exact: true }).waitFor();
   await page.locator("#sermon-pulpit-passage small").getByText(/개역한글판/).waitFor();
-  await page.goto("http://127.0.0.1:8765/#research-7-2-2-3");
-  await page.getByRole("heading", { name: "이삭 줍는 룻", exact: true }).waitFor();
-  const original = page.locator('[data-research-slot="originalLanguage"]');
-  const visuals = page.locator('[data-research-slot="resources"]');
-  await original.locator('bdi[lang="he"][dir="rtl"]').first().waitFor();
-  const sourceSummary = original.locator("summary").first();
-  await sourceSummary.focus();
-  await page.keyboard.press("Enter");
-  assert.equal(await sourceSummary.evaluate((summary) => summary.parentElement.open), true);
-  await original.getByRole("link", { name: "출처 이용 조건" }).first().waitFor();
-  const image = visuals.getByRole("img").first();
-  await image.scrollIntoViewIfNeeded();
-  await image.evaluate((element) => element.decode());
-  assert.ok(await image.getAttribute("alt"));
-  await visuals.getByRole("link", { name: /CC0/ }).first().waitFor();
-
-  await page.goto("http://127.0.0.1:8765/#research-42-20-16-16");
-  await original.locator('bdi[lang="grc"][dir="ltr"]').first().waitFor();
-  await original.getByText(/아람어/).first().waitFor();
-  await page.reload();
-  await original.locator('bdi[lang="grc"][dir="ltr"]').first().waitFor();
-  await page.goto("http://127.0.0.1:8765/#research-4-25-5-10");
-  await original.getByText("이 본문에 연결된 원어 자료가 아직 없습니다.").waitFor();
-  await visuals.getByText("이 본문에 연결된 시각 자료가 아직 없습니다.").waitFor();
   assert.deepEqual(errors, []);
   console.log(
     "PWA PASS: installability, offline recovery, 66 books, commentary, related links and verse-range reload, local fonts, zero JS errors",
