@@ -1,4 +1,4 @@
-self.KRV_REVISION="17a125db6fcec205";
+self.KRV_REVISION="49e6979b1d861e10";
 self.KRV_BIBLE_REVISION="5b76e6372773aca9";
 self.KRV_ASSETS=[
   "app.js",
@@ -14,10 +14,12 @@ self.KRV_ASSETS=[
   "features/bible-lexicon/index.js",
   "features/bible-visuals/assets/barley-field.jpg",
   "features/bible-visuals/assets/bethlehem-skyline.jpg",
+  "features/bible-visuals/assets/mary-magdalene-tomb-tissot.jpg",
   "features/bible-visuals/assets/mary-magdalene-woodcut.jpg",
   "features/bible-visuals/assets/ruth-boaz-panel-1.jpg",
   "features/bible-visuals/assets/ruth-boaz-panel-2.jpg",
   "features/bible-visuals/assets/ruth-gleaning-sculpture.jpg",
+  "features/bible-visuals/assets/ruth-threshing-floor.jpg",
   "features/bible-visuals/catalog.js",
   "features/bible-visuals/index.js",
   "features/verse-research/data.js",

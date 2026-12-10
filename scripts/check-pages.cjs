@@ -202,6 +202,70 @@ const path = require("node:path");
     await original.locator("summary").filter({ hasText: "나알" }).click();
     assert.equal(await original.getByText("나알로", { exact: false }).count(), 2);
 
+    for (const sample of [
+      {
+        route: "research-7-3-7-7",
+        passage: "룻기 3:7",
+        title: "타작마당에서 보아스의 덮개를 드는 룻",
+        credit: /Jim Padgett.*Sweet Publishing/,
+        rights: "CC BY-SA 3.0 Unported",
+        rightsUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+        size: [832, 600],
+      },
+      {
+        route: "research-42-20-12-13",
+        passage: "요한복음 20:12–13",
+        title: "무덤에서 두 천사를 만난 막달라 마리아",
+        credit: /James Tissot.*Brooklyn Museum.*00\.159\.333/,
+        rights: "Public Domain Mark 1.0 Universal",
+        rightsUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
+        size: [620, 768],
+      },
+    ]) {
+      await page.goto(base + "#" + sample.route);
+      await page.getByRole("heading", { name: sample.passage, exact: true }).waitFor();
+      await visuals.getByRole("heading", { name: sample.title, exact: true }).waitFor();
+      await visuals.getByText(sample.credit).waitFor();
+      await visuals.getByText(/편집 검토 대기/).waitFor();
+      assert.equal(await visuals.getByRole("link", { name: sample.rights }).getAttribute("href"), sample.rightsUrl);
+      assert.match(await visuals.getByRole("link", { name: "이용 근거" }).getAttribute("href"), /^https:\/\/commons\.wikimedia\.org\//);
+      const picture = visuals.getByRole("img");
+      await picture.scrollIntoViewIfNeeded();
+      assert.deepEqual(await picture.evaluate(async (image) => {
+        await image.decode();
+        return [image.naturalWidth, image.naturalHeight];
+      }), sample.size);
+    }
+    for (const [route, passage] of [
+      ["research-7-3-6-6", "룻기 3:6"],
+      ["research-7-3-8-8", "룻기 3:8"],
+      ["research-42-20-11-11", "요한복음 20:11"],
+    ]) {
+      await page.goto(base + "#" + route);
+      await page.getByRole("heading", { name: passage, exact: true }).waitFor();
+      await visuals.getByText("이 구절에 연결된 시각 자료가 아직 없습니다.").waitFor();
+    }
+    await page.goto(base + "#research-42-20-14-14");
+    await page.getByRole("heading", { name: "요한복음 20:14", exact: true }).waitFor();
+    await visuals.getByRole("heading", { name: "막달라 마리아에게 나타난 예수", exact: true }).waitFor();
+    assert.equal(await visuals.getByRole("img").count(), 1);
+
+    await page.goto(base + "#research-7-3-7-9");
+    await page.getByRole("heading", { name: "룻기 3:7–9", exact: true }).waitFor();
+    await original.locator("summary").filter({ hasText: "카나프" }).click();
+    await original.getByText("크나페카", { exact: false }).waitFor();
+    await visuals.getByRole("heading", { name: "타작마당에서 보아스의 덮개를 드는 룻" }).waitFor();
+    assert.equal(await visuals.getByRole("img").count(), 1);
+
+    await page.goto(base + "#research-42-20-11-18");
+    await page.getByRole("heading", { name: "요한복음 20:11–18", exact: true }).waitFor();
+    await commentary.getByRole("heading", { name: "무덤 밖에서 우는 마리아" }).waitFor();
+    assert.equal(await commentary.locator(".verse-research__keyword").count(), 3);
+    await original.locator("summary").filter({ hasText: "랍오니" }).waitFor();
+    await visuals.getByRole("heading", { name: "무덤에서 두 천사를 만난 막달라 마리아" }).waitFor();
+    await visuals.getByRole("heading", { name: "막달라 마리아에게 나타난 예수" }).waitFor();
+    assert.equal(await visuals.getByRole("img").count(), 2);
+
     await page.goto(base + "#research-7-1-3-3");
     await page.getByRole("heading", { name: "룻기 1:3" }).waitFor();
     await original.getByText("이 구절에 연결된 원어 자료가 아직 없습니다.").waitFor();
