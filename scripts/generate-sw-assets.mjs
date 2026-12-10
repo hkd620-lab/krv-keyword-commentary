@@ -11,6 +11,17 @@ const assets = [
   "data/commentary/sources.json",
   "features/verse-research/data.js",
   "features/verse-research/index.js",
+  "features/verse-research/resources.js",
+  "features/bible-lexicon/index.js",
+  "features/bible-lexicon/catalog.js",
+  "features/bible-visuals/index.js",
+  "features/bible-visuals/catalog.js",
+  "features/bible-visuals/assets/barley-field.jpg",
+  "features/bible-visuals/assets/bethlehem-skyline.jpg",
+  "features/bible-visuals/assets/mary-magdalene-woodcut.jpg",
+  "features/bible-visuals/assets/ruth-boaz-panel-1.jpg",
+  "features/bible-visuals/assets/ruth-boaz-panel-2.jpg",
+  "features/bible-visuals/assets/ruth-gleaning-sculpture.jpg",
   "features/verse-research/verse-research.css",
 ];
 for (const directory of ["lib", "fonts", "icons"])

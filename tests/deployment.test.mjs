@@ -24,8 +24,16 @@ test("Pages runtime allowlist preserves Bible bytes and excludes private/source 
   assert.ok(files.includes("features/verse-research/index.js"));
   assert.ok(files.includes("features/verse-research/data.js"));
   assert.ok(files.includes("features/verse-research/verse-research.css"));
+  for (const file of [
+    "features/verse-research/resources.js",
+    "features/bible-lexicon/index.js",
+    "features/bible-lexicon/catalog.js",
+    "features/bible-visuals/index.js",
+    "features/bible-visuals/catalog.js",
+    "features/bible-visuals/assets/ruth-gleaning-sculpture.jpg",
+  ]) assert.ok(files.includes(file), file);
   assert.ok(!files.some((file) =>
-    /^features\/(?:bible-|verse-research\/example)/.test(file)));
+    /(?:^features\/bible-ai\/|^features\/verse-research\/example|\/README\.md$)/.test(file)));
   for (let b = 0; b < 66; b++)
     assert.deepEqual(
       await readFile(join(output, `data/bible/${b}.json`)),

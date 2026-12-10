@@ -164,3 +164,33 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.verse-research [data-research-slot] {
+  margin-block-start: 2rem;
+  border-block-start: 1px solid var(--vr-line);
+}
+
+.verse-research [data-research-slot] li + li {
+  margin-block-start: 0.875rem;
+}
+
+.verse-research [data-research-slot] p {
+  margin-block: 0.375rem;
+}
+
+.verse-research [data-research-slot] a {
+  color: var(--vr-gold);
+}
+
+.verse-research [data-research-slot] figure {
+  margin: 1rem 0;
+}
+
+.verse-research [data-research-slot] img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 32rem;
+  object-fit: contain;
+  object-position: left;
+}
