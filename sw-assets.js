@@ -1,8 +1,9 @@
-self.KRV_REVISION="857c3553f0ad49d9";
+self.KRV_REVISION="17a125db6fcec205";
 self.KRV_BIBLE_REVISION="5b76e6372773aca9";
 self.KRV_ASSETS=[
   "app.js",
   "data/books.json",
+  "data/commentary/42/20.json",
   "data/commentary/7/1.json",
   "data/commentary/7/2.json",
   "data/commentary/7/3.json",
@@ -43,6 +44,7 @@ self.KRV_ASSETS=[
   "lib/sermon-drafts.js",
   "lib/sermon-notebook.js",
   "lib/sermon-storage.js",
+  "lib/source-links.js",
   "lib/storage.js",
   "lib/version.js",
   "manifest.webmanifest",

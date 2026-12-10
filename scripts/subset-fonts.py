@@ -6,6 +6,7 @@ root=Path(__file__).resolve().parent.parent
 ui=''.join((root/f).read_text() for f in ['app.js','index.html','data/books.json'] )
 ui+=''.join(p.read_text() for p in (root/'lib').glob('*.js'))
 ui+=''.join((root/'features/verse-research'/name).read_text() for name in ['index.js','data.js'])
+ui+=(root/'features/bible-lexicon/catalog.js').read_text()
 ui+=''.join(p.read_text() for p in (root/'data/commentary').rglob('*.json'))
 bible=(root/'개역한글_1961.json').read_text()
 for original,target,family,text in [('IBMPlexSansKR','KrvStudySans','KRV Study Sans',ui),('GowunBatang','KrvStudySerif','KRV Study Serif',bible)]:

@@ -23,7 +23,7 @@ test("pilot entries have valid passages, licensed sources and pending review", (
   assert.equal(books[42].name, "요한복음");
   assert.deepEqual(Object.keys(languages), ["he", "arc", "grc"]);
   validateLexicon(catalog, verseCounts);
-  assert.equal(catalog.entries.length, 16);
+  assert.equal(catalog.entries.length, 18);
   for (const { language, review, occurrences } of catalog.entries) {
     assert.equal(review.status, "pending");
     assert.ok(occurrences.every(({ ref }) => language === "he"
@@ -35,6 +35,29 @@ test("pilot entries have valid passages, licensed sources and pending review", (
   }
   for (let verse = 11; verse <= 18; verse++) {
     assert.ok(findByPassage({ book: 42, chapter: 20, first: verse, last: verse }).length);
+  }
+});
+
+test("new Ruth entries expose exactly the attested forms and passages", () => {
+  const expected = [
+    ["he-h3671", "H3671", [[2, 12, "כְּנָפָיו"], [3, 9, "כְנָפֶךָ"]]],
+    ["he-h5275", "H5275", [[4, 7, "נַעֲלוֹ"], [4, 8, "נַעֲלוֹ"]]],
+  ];
+  for (const [id, locator, forms] of expected) {
+    const entry = getLexiconEntry(id);
+    assert.deepEqual(entry.evidence, { sourceId: "oshb-strong", locator });
+    assert.deepEqual(entry.occurrences.map(({ ref, form }) => [ref.chapter, ref.first, form]), forms);
+    for (const [chapter, verse, form] of forms) {
+      const passage = { book: 7, chapter, first: verse, last: verse };
+      const hits = findByPassage(passage).filter(({ entry }) => entry.id === id);
+      assert.deepEqual(hits.flatMap(({ occurrences }) => occurrences.map(({ form }) => form)), [form]);
+      assert.deepEqual(hits[0].occurrences[0].evidence, { sourceId: "oshb-ruth", locator: `Ruth ${chapter}:${verse}` });
+      assert.ok(findByOriginal(form).includes(entry));
+    }
+  }
+  for (const [chapter, verse] of [[2, 11], [2, 13], [3, 8], [3, 10], [4, 6], [4, 9]]) {
+    const hits = findByPassage({ book: 7, chapter, first: verse, last: verse });
+    assert.ok(!hits.some(({ entry }) => expected.some(([id]) => id === entry.id)));
   }
 });
 

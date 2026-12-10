@@ -21,6 +21,7 @@ test("Pages runtime allowlist preserves Bible bytes and excludes private/source 
   assert.ok(files.includes("fonts/KrvStudySans-Regular.woff2"));
   assert.ok(!files.includes("fonts/IBMPlexSansKR-Regular.woff2"));
   assert.ok(files.includes("data/commentary/sources.json"));
+  assert.ok(files.includes("data/commentary/42/20.json"));
   assert.ok(files.includes("features/verse-research/index.js"));
   assert.ok(files.includes("features/verse-research/data.js"));
   assert.ok(files.includes("features/verse-research/resources.js"));

@@ -3,6 +3,7 @@ import { READING_VERSION, readState, writeState } from "./lib/storage.js";
 import { keywordHref, legacyKeywordId, parseKeywordId } from "./lib/keyword-ids.js";
 import { initPwa } from "./lib/pwa.js";
 import { parseRefs } from "./lib/refs.js";
+import { httpsSourceUrl } from "./lib/source-links.js";
 const main = document.querySelector("main");
 const esc = (s) =>
   String(s).replace(
@@ -275,9 +276,17 @@ function claimMarkup(claim, sources) {
     return `<a class="claim-reference" href="${verseUrl(book, chapter, first, last)}">${esc(label)}</a>`;
   }).join(" · ");
   const citations = claim.sources.map((id) => {
-    const { title, citation, kind } = sources[id];
+    const { title, citation, kind, url, termsUrl } = sources[id];
     const label = kind === "handoff" ? "문장 출처" : "참고 자료";
-    return `<p>${label} · ${esc(title)} · ${esc(citation)}</p>`;
+    const sourceHref = httpsSourceUrl(url);
+    const termsHref = httpsSourceUrl(termsUrl);
+    const source = sourceHref
+      ? `<a href="${esc(sourceHref)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a>`
+      : esc(title);
+    const terms = termsHref
+      ? ` · <a href="${esc(termsHref)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(title)} 이용 조건">이용 조건</a>`
+      : "";
+    return `<p>${label} · ${source} · ${esc(citation)}${terms}</p>`;
   }).join("");
   const reviewer = review.reviewer
     ? `<p>검토 기록 · ${esc(review.reviewer)} · ${esc(review.date)}</p>`

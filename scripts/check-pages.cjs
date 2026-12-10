@@ -179,6 +179,29 @@ const path = require("node:path");
     await original.getByRole("link", { name: /SBL Edition/ }).waitFor();
     await visuals.getByText("이 구절에 연결된 시각 자료가 아직 없습니다.").waitFor();
 
+    const commentary = page.locator(".verse-research__commentary");
+    await commentary.getByRole("heading", { name: "제자들에게 전한 소식", exact: true }).waitFor();
+    assert.equal(await commentary.locator(".verse-research__keyword").count(), 1);
+    const johnSource = commentary.locator('[data-claim-id="42-20-report-to-disciples-f1"] details');
+    await johnSource.locator("summary").click();
+    const sblTerms = johnSource.getByRole("link", { name: /SBL Edition.+이용 조건/ });
+    assert.match(await sblTerms.getAttribute("href"), /Faithlife\/SBLGNT\/.+\/README\.md#license$/);
+    await page.goto(base + "#b-42-20-kw-rabboni");
+    await page.getByRole("heading", { name: "이름을 부르시는 예수", exact: true }).waitFor();
+    await page.getByText("AI 초안", { exact: false }).waitFor();
+    const keywordSource = page.locator('[data-claim-id="42-20-rabboni-f1"] .claim-sources');
+    await keywordSource.locator("summary").click();
+    await keywordSource.getByRole("link", { name: "성경전서 개역한글판 이용 조건", exact: true }).waitFor();
+
+    await page.goto(base + "#research-7-3-9-9");
+    await page.getByRole("heading", { name: "룻기 3:9", exact: true }).waitFor();
+    await original.locator("summary").filter({ hasText: "카나프" }).click();
+    await original.getByText("크나페카", { exact: false }).waitFor();
+    await page.goto(base + "#research-7-4-7-8");
+    await page.getByRole("heading", { name: "룻기 4:7–8", exact: true }).waitFor();
+    await original.locator("summary").filter({ hasText: "나알" }).click();
+    assert.equal(await original.getByText("나알로", { exact: false }).count(), 2);
+
     await page.goto(base + "#research-7-1-3-3");
     await page.getByRole("heading", { name: "룻기 1:3" }).waitFor();
     await original.getByText("이 구절에 연결된 원어 자료가 아직 없습니다.").waitFor();

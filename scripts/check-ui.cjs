@@ -205,7 +205,13 @@ async function checkScriptureSearch(browser) {
   const researchHeading = page.getByRole("heading", { name: "요한복음 20:11–18", exact: true });
   await researchHeading.and(page.locator(":focus")).waitFor();
   assert.equal(await page.locator(".verse-research__verse[data-verse]").count(), 8);
-  await page.getByText("이 구절에 연결된 키워드 주석이 아직 없습니다.").waitFor();
+  assert.deepEqual(await page.locator(".verse-research__keyword h3").allTextContents(), [
+    "무덤 밖에서 우는 마리아", "이름을 부르시는 예수", "제자들에게 전한 소식",
+  ]);
+  const johnEvidence = page.locator('[data-claim-id="42-20-rabboni-f1"] .verse-research__evidence');
+  await johnEvidence.locator("summary").click();
+  await johnEvidence.getByRole("link", { name: /SBL Edition · 요한복음 20:11–18$/, exact: false }).waitFor();
+  await johnEvidence.getByRole("link", { name: "성경전서 개역한글판 이용 조건", exact: true }).waitFor();
   await page.goBack();
   await page.waitForURL("**/#b-42-20-v11-18");
   await page.goBack();
@@ -537,7 +543,7 @@ async function checkSermonPrint(browser) {
   assert.equal(await page.locator(".book").count(), 1);
   await page.getByRole("searchbox").fill("");
   await page.getByRole("button", { name: "해설 있는 권", exact: true }).click();
-  assert.equal(await page.locator(".book").count(), 1);
+  assert.deepEqual(await page.locator(".book strong").allTextContents(), ["룻기", "요한복음"]);
   for (const hash of ["b-999", "b-7-0", "b-7-5", "b-7-1-k9", "bad"]) {
     await page.goto("http://127.0.0.1:8765/#" + hash);
     await page
