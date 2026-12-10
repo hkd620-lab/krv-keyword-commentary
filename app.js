@@ -445,13 +445,18 @@ async function route() {
       const parts = /^research-(\d+)-(\d+)-(\d+)-(\d+)$/.exec(h);
       if (!parts) throw Error("연구할 장절을 확인해 주세요.");
       const [book, chapter, first, last] = parts.slice(1).map(Number);
-      const { mountVerseResearch } = await import("./features/verse-research/index.js");
+      const [{ mountVerseResearch }, { mountOriginalLanguage, mountVisualResources }] =
+        await Promise.all([
+          import("./features/verse-research/index.js"),
+          import("./features/verse-research/resources.js"),
+        ]);
       if (ticket !== epoch) return;
       html = '<section id="verse-research-root"></section>';
       setup = () => {
         const root = main.querySelector("#verse-research-root");
         const research = mountVerseResearch(root, {
           passage: { book, chapter, first, last }, loadJson: load,
+          slots: { originalLanguage: mountOriginalLanguage, resources: mountVisualResources },
         });
         disposeView = () => research.destroy();
         return research.ready;

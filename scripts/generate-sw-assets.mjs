@@ -1,5 +1,6 @@
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { researchAssets } from "./research-assets.mjs";
 const root = new URL("../", import.meta.url);
 const assets = [
   "index.html",
@@ -9,9 +10,7 @@ const assets = [
   "data/books.json",
   "data/commentary/index.json",
   "data/commentary/sources.json",
-  "features/verse-research/data.js",
-  "features/verse-research/index.js",
-  "features/verse-research/verse-research.css",
+  ...researchAssets,
 ];
 for (const directory of ["lib", "fonts", "icons"])
   for (const f of await readdir(new URL(`${directory}/`, root)))
