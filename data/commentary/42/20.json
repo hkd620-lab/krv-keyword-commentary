@@ -2,7 +2,7 @@
   "version": 2,
   "book": 42,
   "chapter": 20,
-  "origin": "ai-draft",
+  "origin": "ai-reviewed",
   "keywords": [
     {
       "id": "42-20-empty-tomb",
@@ -16,15 +16,15 @@
           "text": "마리아는 무덤 밖에서 울다가 몸을 굽혀 안을 들여다본다. 예수의 몸이 놓였던 곳에 흰옷을 입은 두 천사가 머리 쪽과 발 쪽에 앉아 있다.",
           "refs": [{ "book": 42, "chapter": 20, "first": 11, "last": 12 }],
           "sources": ["krv-1961", "sblgnt-john"],
-          "review": { "status": "pending" }
+          "review": { "status": "reviewed", "reviewer": "Claude Code (CC)", "date": "2026-12-11" }
         },
         {
           "id": "42-20-empty-tomb-f2",
           "type": "observation",
-          "text": "천사들이 왜 우느냐고 묻자, 마리아는 사람들이 주를 옮겨 어디에 두었는지 모른다고 대답한다.",
+          "text": "천사들이 왜 우느냐고 묻자, 마리아는 사람들이 내 주를 옮겨 어디에 두었는지 모른다고 대답한다.",
           "refs": [{ "book": 42, "chapter": 20, "first": 13, "last": 13 }],
           "sources": ["krv-1961", "sblgnt-john"],
-          "review": { "status": "pending" }
+          "review": { "status": "reviewed", "reviewer": "Claude Code (CC)", "date": "2026-12-11" }
         }
       ]
     },
@@ -40,7 +40,7 @@
           "text": "마리아는 예수를 보고도 동산지기로 여긴다. 예수께서 마리아의 이름을 부르시자 마리아는 ‘랍오니’라고 대답한다. 본문은 이 호칭을 ‘선생님’으로 풀이한다.",
           "refs": [{ "book": 42, "chapter": 20, "first": 14, "last": 16 }],
           "sources": ["krv-1961", "sblgnt-john"],
-          "review": { "status": "pending" }
+          "review": { "status": "reviewed", "reviewer": "Claude Code (CC)", "date": "2026-12-11" }
         },
         {
           "id": "42-20-rabboni-f2",
@@ -48,7 +48,7 @@
           "text": "예수는 마리아에게 자신을 만지지 말라고 하시고, 형제들에게 가서 아버지께로 올라가신다는 말씀을 전하라고 하신다.",
           "refs": [{ "book": 42, "chapter": 20, "first": 17, "last": 17 }],
           "sources": ["krv-1961", "sblgnt-john"],
-          "review": { "status": "pending" }
+          "review": { "status": "reviewed", "reviewer": "Claude Code (CC)", "date": "2026-12-11" }
         }
       ]
     },
@@ -64,7 +64,7 @@
           "text": "막달라 마리아는 제자들에게 가서 자신이 주를 보았다고 전한다.",
           "refs": [{ "book": 42, "chapter": 20, "first": 18, "last": 18 }],
           "sources": ["krv-1961", "sblgnt-john"],
-          "review": { "status": "pending" }
+          "review": { "status": "reviewed", "reviewer": "Claude Code (CC)", "date": "2026-12-11" }
         },
         {
           "id": "42-20-report-to-disciples-f2",
@@ -72,7 +72,7 @@
           "text": "마리아가 제자들에게 전한 소식에는 예수께서 자기에게 하신 말씀도 들어 있다.",
           "refs": [{ "book": 42, "chapter": 20, "first": 18, "last": 18 }],
           "sources": ["krv-1961", "sblgnt-john"],
-          "review": { "status": "pending" }
+          "review": { "status": "reviewed", "reviewer": "Claude Code (CC)", "date": "2026-12-11" }
         }
       ]
     }

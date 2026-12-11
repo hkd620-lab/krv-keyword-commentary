@@ -76,7 +76,7 @@ function john(verse, form, pronunciation, meaning) {
   });
 }
 
-function term(language, sourceId, locator, lemma, pronunciation, gloss, occurrences) {
+function term(language, sourceId, locator, lemma, pronunciation, gloss, occurrences, review = { status: "pending" }) {
   return {
     id: `${language}-${locator.toLowerCase()}`,
     language,
@@ -84,13 +84,14 @@ function term(language, sourceId, locator, lemma, pronunciation, gloss, occurren
     pronunciation,
     gloss,
     evidence: { sourceId, locator },
-    review: { status: "pending" },
+    review,
     occurrences,
   };
 }
 
 const hebrew = term.bind(null, "he", "oshb-strong");
 const greek = term.bind(null, "grc", "step-tbesg");
+const ruthLexiconReview = { status: "reviewed", reviewer: "Claude Code (CC)", date: "2026-12-11" };
 
 const entries = [
   hebrew("H7725", "שׁוּב", "슈브", "돌아가다, 돌아오다", [
@@ -127,11 +128,11 @@ const entries = [
   hebrew("H3671", "כָּנָף", "카나프", "날개, 옷자락", [
     ruth(2, 12, "כְּנָפָיו", "크나파브", "보아스는 룻이 여호와의 날개 아래 보호를 받으러 왔다고 말합니다."),
     ruth(3, 9, "כְנָפֶךָ", "크나페카", "룻은 보아스에게 자기 위에 그의 옷자락을 펴 달라고 청합니다."),
-  ]),
+  ], { ...ruthLexiconReview, note: "룻기 2:12와 3:9의 어형과 문맥을 OSHB 본문과 Strong 사전에 대조했습니다." }),
   hebrew("H5275", "נַעַל", "나알", "신, 신발", [
-    ruth(4, 7, "נַעֲלוֹ", "나알로", "기업을 무르거나 교환하는 일을 확정할 때 자기 신을 벗어 상대에게 주던 관습을 설명합니다."),
+    ruth(4, 7, "נַעֲלוֹ", "나알로", "모든 것을 무르거나 교환하는 일을 확정할 때 자기 신을 벗어 상대에게 주던 관습을 설명합니다."),
     ruth(4, 8, "נַעֲלוֹ", "나알로", "더 가까운 친족이 보아스에게 사라고 말하고 자기 신을 벗습니다."),
-  ]),
+  ], { ...ruthLexiconReview, note: "룻기 4:7과 4:8의 어형과 문맥을 OSHB 본문과 Strong 사전에 대조했습니다." }),
   greek("G3419", "μνημεῖον", "므네메이온", "무덤", [
     john(11, "μνημείῳ", "므네메이오", "마리아가 밖에 서 있던 예수의 무덤을 가리킵니다."),
     john(11, "μνημεῖον", "므네메이온", "마리아가 몸을 숙여 그 무덤 안을 들여다봅니다."),

@@ -195,12 +195,12 @@ export const visualAssets = freezeRecords([
     refs: [ref(7, 3, 7)],
     tags: ["룻", "보아스", "타작마당"],
     context: "룻이 누워 있는 보아스에게 다가가 덮개를 드는 순간을 짐 패짓이 그렸습니다.",
-    review: { status: "pending", note: "인물의 자세와 배경은 작가의 표현입니다. 덮개를 드는 장면에 해당하는 7절에 연결했습니다." },
+    review: { status: "reviewed", reviewer: "Claude Code (CC)", date: "2026-12-11", note: "인물의 자세와 배경은 작가의 표현입니다. 덮개를 드는 장면에 해당하는 7절에 연결했습니다." },
     media: [{
       file: "ruth-threshing-floor.jpg",
       width: 832,
       height: 600,
-      alt: "룻이 무릎을 꿇고 옆으로 누워 있는 보아스의 녹색 덮개 끝을 든다.",
+      alt: "룻이 무릎을 꿇고 옆으로 누워 있는 보아스의 녹색 덮개 끝에 손을 댄다.",
       source: {
         title: "Book of Ruth Chapter 3-3 (Bible Illustrations by Sweet Media).jpg",
         creator: "Jim Padgett",
@@ -220,7 +220,7 @@ export const visualAssets = freezeRecords([
     refs: [ref(42, 20, 12, 13)],
     tags: ["막달라 마리아", "천사", "무덤", "부활"],
     context: "제임스 티소가 1886–1894년에 그린 작품으로, 막달라 마리아가 무덤에서 두 천사와 마주한 장면입니다.",
-    review: { status: "pending", note: "두 천사와 마리아의 만남을 12–13절에 연결했습니다. 천사들의 자세와 무덤 안 인물 배치는 작가의 표현입니다." },
+    review: { status: "reviewed", reviewer: "Claude Code (CC)", date: "2026-12-11", note: "두 천사와 마리아의 만남을 12–13절에 연결했습니다. 천사들의 자세와 무덤 안 인물 배치는 작가의 표현입니다." },
     media: [{
       file: "mary-magdalene-tomb-tissot.jpg",
       width: 620,

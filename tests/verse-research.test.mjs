@@ -74,8 +74,14 @@ test("요한복음 20:11–18은 본문 8절과 출처가 등록된 주석 3개�
   assert.equal(readingHref(model.passage), "#b-42-20-v11-18");
   assert.deepEqual(model.keywords.map(({ id }) => id),
     ["42-20-empty-tomb", "42-20-rabboni", "42-20-report-to-disciples"]);
-  assert.deepEqual(model.keywords.flatMap(({ claims }) => claims).map(({ sources, review }) =>
-    [sources, review.status]), Array.from({ length: 6 }, () => [["krv-1961", "sblgnt-john"], "pending"]));
+  const claims = model.keywords.flatMap(({ claims }) => claims);
+  assert.equal(claims.length, 6);
+  for (const claim of claims) {
+    assert.deepEqual(claim.sources, ["krv-1961", "sblgnt-john"]);
+    assert.deepEqual(claim.review, { status: "reviewed", reviewer: "Claude Code (CC)", date: "2026-12-11" });
+  }
+  assert.match(claims.find(({ id }) => id === "42-20-empty-tomb-f2").text, /사람들이 내 주를/);
+  assert.equal((await localJson("data/commentary/42/20.json")).origin, "ai-reviewed");
   assert.match(model.sources["krv-1961"].termsUrl, /^https:\/\/www\.bskorea\.or\.kr\//);
   assert.match(model.sources["sblgnt-john"].citation, /CC BY 4\.0/);
   assert.match(model.sources["sblgnt-john"].termsUrl, /^https:\/\/github\.com\/Faithlife\/SBLGNT\//);

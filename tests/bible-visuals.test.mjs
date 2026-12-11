@@ -49,12 +49,20 @@ test("threshing floor and tomb images appear only in the depicted passages", () 
   const [ruth] = at(7, 3, 7);
   assert.equal(ruth.id, "ruth-threshing-floor");
   assert.equal(ruth.media[0].rights.license, "CC-BY-SA-3.0");
+  assert.match(ruth.media[0].alt, /덮개 끝에 손을 댄다\.$/);
   for (const verse of [11, 18]) assert.deepEqual(at(42, 20, verse), []);
   for (const verse of [12, 13]) assert.deepEqual(ids(at(42, 20, verse)), ["mary-magdalene-tomb-tissot"]);
   for (const verse of [14, 15, 16, 17]) assert.deepEqual(ids(at(42, 20, verse)), ["mary-magdalene-woodcut"]);
   const [tissot] = at(42, 20, 12);
   assert.equal(tissot.media[0].rights.license, "PDM-1.0");
-  for (const entry of [ruth, tissot]) assert.equal(entry.review.status, "pending");
+  for (const entry of [ruth, tissot]) {
+    assert.equal(entry.review.reviewer, "Claude Code (CC)");
+    assert.equal(entry.review.date, "2026-12-11");
+  }
+  const reviewedIds = new Set([ruth.id, tissot.id]);
+  for (const { id, review } of findVisuals()) {
+    assert.equal(review.status, reviewedIds.has(id) ? "reviewed" : "pending");
+  }
 });
 
 test("visual tag and category filters combine with the selected passage", () => {

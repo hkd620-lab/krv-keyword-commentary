@@ -188,19 +188,26 @@ const path = require("node:path");
     assert.match(await sblTerms.getAttribute("href"), /Faithlife\/SBLGNT\/.+\/README\.md#license$/);
     await page.goto(base + "#b-42-20-kw-rabboni");
     await page.getByRole("heading", { name: "이름을 부르시는 예수", exact: true }).waitFor();
-    await page.getByText("AI 초안", { exact: false }).waitFor();
+    assert.equal(await page.getByText(/AI 초안/).count(), 0);
+    assert.equal(await page.getByText("본문 관찰 · 검토 완료", { exact: true }).count(), 2);
     const keywordSource = page.locator('[data-claim-id="42-20-rabboni-f1"] .claim-sources');
     await keywordSource.locator("summary").click();
     await keywordSource.getByRole("link", { name: "성경전서 개역한글판 이용 조건", exact: true }).waitFor();
+    await keywordSource.getByText("검토 기록 · Claude Code (CC) · 2026-12-11", { exact: true }).waitFor();
 
     await page.goto(base + "#research-7-3-9-9");
     await page.getByRole("heading", { name: "룻기 3:9", exact: true }).waitFor();
     await original.locator("summary").filter({ hasText: "카나프" }).click();
     await original.getByText("크나페카", { exact: false }).waitFor();
+    await original.getByText(/^편집 검토 완료/).waitFor();
+    await original.locator("summary").filter({ hasText: "가알" }).click();
+    await original.getByText("편집 검토 대기", { exact: true }).waitFor();
     await page.goto(base + "#research-7-4-7-8");
     await page.getByRole("heading", { name: "룻기 4:7–8", exact: true }).waitFor();
     await original.locator("summary").filter({ hasText: "나알" }).click();
     assert.equal(await original.getByText("나알로", { exact: false }).count(), 2);
+    await original.getByText(/^편집 검토 완료/).waitFor();
+    await original.getByText(/^모든 것을 무르거나 교환하는 일을/).waitFor();
 
     for (const sample of [
       {
@@ -208,6 +215,7 @@ const path = require("node:path");
         passage: "룻기 3:7",
         title: "타작마당에서 보아스의 덮개를 드는 룻",
         credit: /Jim Padgett.*Sweet Publishing.*Gospel Light.*1984/,
+        alt: /덮개 끝에 손을 댄다\.$/,
         rights: "CC BY-SA 3.0 Unported",
         rightsUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
         size: [832, 600],
@@ -217,6 +225,7 @@ const path = require("node:path");
         passage: "요한복음 20:12–13",
         title: "무덤에서 두 천사를 만난 막달라 마리아",
         credit: /James Tissot.*Brooklyn Museum.*00\.159\.333/,
+        alt: /희고 긴 옷을 입은 두 천사/,
         rights: "Public Domain Mark 1.0 Universal",
         rightsUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
         size: [620, 768],
@@ -226,10 +235,10 @@ const path = require("node:path");
       await page.getByRole("heading", { name: sample.passage, exact: true }).waitFor();
       await visuals.getByRole("heading", { name: sample.title, exact: true }).waitFor();
       await visuals.getByText(sample.credit).waitFor();
-      await visuals.getByText(/편집 검토 대기/).waitFor();
+      await visuals.getByText(/^편집 검토 완료/).waitFor();
       assert.equal(await visuals.getByRole("link", { name: sample.rights }).getAttribute("href"), sample.rightsUrl);
       assert.match(await visuals.getByRole("link", { name: "이용 근거" }).getAttribute("href"), /^https:\/\/commons\.wikimedia\.org\//);
-      const picture = visuals.getByRole("img");
+      const picture = visuals.getByRole("img", { name: sample.alt });
       await picture.scrollIntoViewIfNeeded();
       assert.deepEqual(await picture.evaluate(async (image) => {
         await image.decode();
@@ -248,6 +257,7 @@ const path = require("node:path");
     await page.goto(base + "#research-42-20-14-14");
     await page.getByRole("heading", { name: "요한복음 20:14", exact: true }).waitFor();
     await visuals.getByRole("heading", { name: "막달라 마리아에게 나타난 예수", exact: true }).waitFor();
+    await visuals.getByText(/^편집 검토 대기/).waitFor();
     assert.equal(await visuals.getByRole("img").count(), 1);
 
     await page.goto(base + "#research-7-3-7-9");
@@ -261,6 +271,8 @@ const path = require("node:path");
     await page.getByRole("heading", { name: "요한복음 20:11–18", exact: true }).waitFor();
     await commentary.getByRole("heading", { name: "무덤 밖에서 우는 마리아" }).waitFor();
     assert.equal(await commentary.locator(".verse-research__keyword").count(), 3);
+    assert.equal(await commentary.getByText("본문 관찰 · 검토 완료", { exact: true }).count(), 6);
+    await commentary.getByText(/사람들이 내 주를 옮겨/).waitFor();
     await original.locator("summary").filter({ hasText: "랍오니" }).waitFor();
     await visuals.getByRole("heading", { name: "무덤에서 두 천사를 만난 막달라 마리아" }).waitFor();
     await visuals.getByRole("heading", { name: "막달라 마리아에게 나타난 예수" }).waitFor();

@@ -18,14 +18,15 @@ const [books, ruth, john] = await Promise.all([
 ]);
 const verseCounts = { 7: ruth.chapters.map((chapter) => chapter.length), 42: john.chapters.map((chapter) => chapter.length) };
 
-test("pilot entries have valid passages, licensed sources and pending review", () => {
+test("pilot entries have valid passages, licensed sources and the recorded review status", () => {
   assert.equal(books[7].name, "룻기");
   assert.equal(books[42].name, "요한복음");
   assert.deepEqual(Object.keys(languages), ["he", "arc", "grc"]);
   validateLexicon(catalog, verseCounts);
   assert.equal(catalog.entries.length, 18);
-  for (const { language, review, occurrences } of catalog.entries) {
-    assert.equal(review.status, "pending");
+  const reviewedIds = new Set(["he-h3671", "he-h5275"]);
+  for (const { id, language, review, occurrences } of catalog.entries) {
+    assert.equal(review.status, reviewedIds.has(id) ? "reviewed" : "pending");
     assert.ok(occurrences.every(({ ref }) => language === "he"
       ? ref.book === 7
       : language === "grc" && ref.book === 42 && ref.chapter === 20 && ref.first >= 11 && ref.last <= 18));
@@ -45,6 +46,8 @@ test("new Ruth entries expose exactly the attested forms and passages", () => {
   ];
   for (const [id, locator, forms] of expected) {
     const entry = getLexiconEntry(id);
+    assert.equal(entry.review.reviewer, "Claude Code (CC)");
+    assert.equal(entry.review.date, "2026-12-11");
     assert.deepEqual(entry.evidence, { sourceId: "oshb-strong", locator });
     assert.deepEqual(entry.occurrences.map(({ ref, form }) => [ref.chapter, ref.first, form]), forms);
     for (const [chapter, verse, form] of forms) {
@@ -55,6 +58,7 @@ test("new Ruth entries expose exactly the attested forms and passages", () => {
       assert.ok(findByOriginal(form).includes(entry));
     }
   }
+  assert.match(getLexiconEntry("he-h5275").occurrences[0].meaning, /^모든 것을 무르거나 /);
   for (const [chapter, verse] of [[2, 11], [2, 13], [3, 8], [3, 10], [4, 6], [4, 9]]) {
     const hits = findByPassage({ book: 7, chapter, first: verse, last: verse });
     assert.ok(!hits.some(({ entry }) => expected.some(([id]) => id === entry.id)));
