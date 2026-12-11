@@ -283,6 +283,22 @@ const path = require("node:path");
     await original.getByText("이 구절에 연결된 원어 자료가 아직 없습니다.").waitFor();
     await visuals.getByText("이 구절에 연결된 시각 자료가 아직 없습니다.").waitFor();
     assert.equal(await visuals.getByRole("img").count(), 0);
+    await visuals.getByRole("link", { name: "시각 자료 갤러리" }).click();
+    await page.getByRole("heading", { name: "시각 자료 갤러리" }).waitFor();
+    await page.reload();
+    const gallery = page.locator(".visual-gallery");
+    await gallery.getByRole("heading", { name: "시각 자료 갤러리" }).waitFor();
+    const filter = gallery.getByLabel("자료 유형");
+    assert.equal(await filter.locator('option[value="temple"]').count(), 0);
+    await filter.selectOption("plant");
+    await gallery.getByRole("status").getByText("자료 1건").waitFor();
+    const galleryImage = gallery.getByRole("img");
+    await galleryImage.scrollIntoViewIfNeeded();
+    await galleryImage.evaluate((image) => image.decode());
+    assert.ok(await galleryImage.getAttribute("alt"));
+    await gallery.getByRole("link", { name: "이용 근거" }).waitFor();
+    await gallery.getByRole("link", { name: "룻기 2:17", exact: true }).click();
+    await page.getByRole("heading", { name: "룻기 2:17", exact: true }).waitFor();
     assert.ok(
       requests
         .filter((u) => u.startsWith("http://127.0.0.1:8877"))
