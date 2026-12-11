@@ -9,6 +9,7 @@ export const researchAssets = [
   "features/bible-lexicon/index.js",
   "features/bible-lexicon/catalog.js",
   "features/bible-visuals/index.js",
+  "features/bible-visuals/gallery.js",
   "features/bible-visuals/catalog.js",
   ...new Set(findVisuals().flatMap(({ media }) =>
     media.map(({ file }) => `features/bible-visuals/assets/${file}`),

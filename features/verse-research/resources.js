@@ -49,46 +49,50 @@ export function mountOriginalLanguage(host, { passage }) {
 
 export function mountVisualResources(host, { passage }) {
   const doc = host.ownerDocument;
-  host.append(node(doc, "h2", "시각 자료"));
+  const gallery = node(doc, "a", "시각 자료 갤러리", "link");
+  gallery.href = "#visuals";
+  host.append(node(doc, "h2", "시각 자료"), gallery);
   const visuals = findVisuals({ reference: passage });
   if (!visuals.length) {
     host.append(node(doc, "p", "이 구절에 연결된 시각 자료가 아직 없습니다.", "note"));
     return;
   }
 
-  for (const { title, depiction, context, review, media } of visuals) {
-    const work = node(doc, "section", null, "resource");
-    const figures = node(doc, "div", null, "figures");
-    for (const { file, width, height, alt, source, rights, changes } of media) {
-      const figure = node(doc, "figure");
-      const image = node(doc, "img");
-      image.src = getVisualMediaUrl(file);
-      image.alt = alt;
-      image.width = width;
-      image.height = height;
-      image.loading = "lazy";
-      const caption = node(doc, "figcaption");
-      const license = visualLicenses[rights.license];
-      caption.append(
-        externalLink(doc, source.title, source.url),
-        node(doc, "p", `${source.creator} · ${source.credit}`),
-        externalLink(doc, license.name, license.url),
-        " · ",
-        externalLink(doc, "이용 근거", rights.evidenceUrl),
-        node(doc, "p", changes),
-      );
-      figure.append(image, caption);
-      figures.append(figure);
-    }
-    work.append(
-      node(doc, "h3", title),
-      node(doc, "p", visualDepictions[depiction], "note"),
-      node(doc, "p", context),
-      reviewNote(doc, review),
-      figures,
+  for (const visual of visuals) host.append(renderVisual(doc, visual));
+}
+
+export function renderVisual(doc, { title, depiction, context, review, media }, headingTag = "h3") {
+  const work = node(doc, "section", null, "resource");
+  const figures = node(doc, "div", null, "figures");
+  for (const { file, width, height, alt, source, rights, changes } of media) {
+    const figure = node(doc, "figure");
+    const image = node(doc, "img");
+    image.src = getVisualMediaUrl(file);
+    image.alt = alt;
+    image.width = width;
+    image.height = height;
+    image.loading = "lazy";
+    const caption = node(doc, "figcaption");
+    const license = visualLicenses[rights.license];
+    caption.append(
+      externalLink(doc, source.title, source.url),
+      node(doc, "p", `${source.creator} · ${source.credit}`),
+      externalLink(doc, license.name, license.url),
+      " · ",
+      externalLink(doc, "이용 근거", rights.evidenceUrl),
+      node(doc, "p", changes),
     );
-    host.append(work);
+    figure.append(image, caption);
+    figures.append(figure);
   }
+  work.append(
+    node(doc, headingTag, title),
+    node(doc, "p", visualDepictions[depiction], "note"),
+    node(doc, "p", context),
+    reviewNote(doc, review),
+    figures,
+  );
+  return work;
 }
 
 function lexiconSources(doc, evidence) {

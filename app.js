@@ -161,6 +161,7 @@ function home() {
         <a class="primary" href="#search">성경 통합 검색</a>
         <a class="secondary" href="#books">성경 66권 찾아보기</a>
         <a class="secondary" href="#sermons">설교 노트</a>
+        <a class="secondary" href="#visuals">시각 자료 갤러리</a>
         <button class="secondary" id="open-offline" type="button">오프라인 저장</button>
       </div>
       ${resume}
@@ -450,6 +451,11 @@ async function route() {
         loadBook: (book) => load(`data/bible/${book}.json`),
         chapterHref: url, verseHref: verseUrl, navigate: navigateReading,
       });
+    } else if (h === "visuals") {
+      const { mountVisualGallery } = await import("./features/bible-visuals/gallery.js");
+      if (ticket !== epoch) return;
+      html = '<section class="verse-research visual-gallery"></section>';
+      setup = () => mountVisualGallery(main.querySelector(".visual-gallery"), books);
     } else if (h.startsWith("research-")) {
       const parts = /^research-(\d+)-(\d+)-(\d+)-(\d+)$/.exec(h);
       if (!parts) throw Error("연구할 장절을 확인해 주세요.");

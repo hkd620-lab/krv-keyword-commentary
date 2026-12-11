@@ -1,4 +1,4 @@
-self.KRV_REVISION="bab04acf70dcb1e5";
+self.KRV_REVISION="4c2fe635b9f2a924";
 self.KRV_BIBLE_REVISION="5b76e6372773aca9";
 self.KRV_ASSETS=[
   "app.js",
@@ -21,6 +21,7 @@ self.KRV_ASSETS=[
   "features/bible-visuals/assets/ruth-gleaning-sculpture.jpg",
   "features/bible-visuals/assets/ruth-threshing-floor.jpg",
   "features/bible-visuals/catalog.js",
+  "features/bible-visuals/gallery.js",
   "features/bible-visuals/index.js",
   "features/verse-research/data.js",
   "features/verse-research/index.js",
