@@ -204,7 +204,7 @@ export const visualAssets = freezeRecords([
       source: {
         title: "Book of Ruth Chapter 3-3 (Bible Illustrations by Sweet Media).jpg",
         creator: "Jim Padgett",
-        credit: "Distant Shores Media / Sweet Publishing, © 1984",
+        credit: "Distant Shores Media / Sweet Publishing · Gospel Light, © 1984",
         url: ruthThreshingFloorSource,
       },
       rights: { license: "CC-BY-SA-3.0", verifiedOn: "2026-12-11", evidenceUrl: `${ruthThreshingFloorSource}#Licensing` },

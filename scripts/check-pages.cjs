@@ -207,7 +207,7 @@ const path = require("node:path");
         route: "research-7-3-7-7",
         passage: "룻기 3:7",
         title: "타작마당에서 보아스의 덮개를 드는 룻",
-        credit: /Jim Padgett.*Sweet Publishing/,
+        credit: /Jim Padgett.*Sweet Publishing.*Gospel Light.*1984/,
         rights: "CC BY-SA 3.0 Unported",
         rightsUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
         size: [832, 600],
