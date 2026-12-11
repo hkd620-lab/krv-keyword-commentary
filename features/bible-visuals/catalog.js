@@ -34,9 +34,15 @@ export const visualLicenses = Object.freeze({
     name: "CC BY-SA 3.0 Unported",
     url: "https://creativecommons.org/licenses/by-sa/3.0/",
   }),
+  "PDM-1.0": Object.freeze({
+    name: "Public Domain Mark 1.0 Universal",
+    url: "https://creativecommons.org/publicdomain/mark/1.0/",
+  }),
 });
 
 const metOpenAccess = "https://www.metmuseum.org/hubs/open-access";
+const ruthThreshingFloorSource = "https://commons.wikimedia.org/wiki/File:Book_of_Ruth_Chapter_3-3_(Bible_Illustrations_by_Sweet_Media).jpg";
+const tissotTombSource = "https://commons.wikimedia.org/wiki/File:Brooklyn_Museum_-_Mary_Magdalene_Questions_the_Angels_in_the_Tomb_(Madeleine_dans_le_tombeau_interroge_les_anges)_-_James_Tissot.jpg";
 const ref = (book, chapter, first, last = first) => ({ book, chapter, first, last });
 
 function freezeRecords(value) {
@@ -179,6 +185,56 @@ export const visualAssets = freezeRecords([
         changes: "원본 JPEG 그대로",
       },
     ],
+  },
+  {
+    id: "ruth-threshing-floor",
+    title: "타작마당에서 보아스의 덮개를 드는 룻",
+    category: "event",
+    depiction: "illustration",
+    ai: "none",
+    refs: [ref(7, 3, 7)],
+    tags: ["룻", "보아스", "타작마당"],
+    context: "룻이 누워 있는 보아스에게 다가가 덮개를 드는 순간을 짐 패짓이 그렸습니다.",
+    review: { status: "reviewed", reviewer: "Claude Code (CC)", date: "2026-12-11", note: "인물의 자세와 배경은 작가의 표현입니다. 덮개를 드는 장면에 해당하는 7절에 연결했습니다." },
+    media: [{
+      file: "ruth-threshing-floor.jpg",
+      width: 832,
+      height: 600,
+      alt: "룻이 무릎을 꿇고 옆으로 누워 있는 보아스의 녹색 덮개 끝에 손을 댄다.",
+      source: {
+        title: "Book of Ruth Chapter 3-3 (Bible Illustrations by Sweet Media).jpg",
+        creator: "Jim Padgett",
+        credit: "Distant Shores Media / Sweet Publishing · Gospel Light, © 1984",
+        url: ruthThreshingFloorSource,
+      },
+      rights: { license: "CC-BY-SA-3.0", verifiedOn: "2026-12-11", evidenceUrl: `${ruthThreshingFloorSource}#Licensing` },
+      changes: "원본 JPEG 그대로",
+    }],
+  },
+  {
+    id: "mary-magdalene-tomb-tissot",
+    title: "무덤에서 두 천사를 만난 막달라 마리아",
+    category: "event",
+    depiction: "artwork",
+    ai: "none",
+    refs: [ref(42, 20, 12, 13)],
+    tags: ["막달라 마리아", "천사", "무덤", "부활"],
+    context: "제임스 티소가 1886–1894년에 그린 작품으로, 막달라 마리아가 무덤에서 두 천사와 마주한 장면입니다.",
+    review: { status: "reviewed", reviewer: "Claude Code (CC)", date: "2026-12-11", note: "두 천사와 마리아의 만남을 12–13절에 연결했습니다. 천사들의 자세와 무덤 안 인물 배치는 작가의 표현입니다." },
+    media: [{
+      file: "mary-magdalene-tomb-tissot.jpg",
+      width: 620,
+      height: 768,
+      alt: "돌로 된 무덤 입구에 몸을 낮춘 마리아가 손을 내밀고, 왼쪽에 희고 긴 옷을 입은 두 천사가 나란히 보인다.",
+      source: {
+        title: "Mary Magdalene Questions the Angels in the Tomb",
+        creator: "James Tissot",
+        credit: "Brooklyn Museum, Purchased by public subscription (00.159.333) · Photo: Brooklyn Museum, 2007",
+        url: "https://upload.wikimedia.org/wikipedia/commons/7/7e/Brooklyn_Museum_-_Mary_Magdalene_Questions_the_Angels_in_the_Tomb_%28Madeleine_dans_le_tombeau_interroge_les_anges%29_-_James_Tissot.jpg",
+      },
+      rights: { license: "PDM-1.0", verifiedOn: "2026-12-11", evidenceUrl: tissotTombSource },
+      changes: "박물관이 제공한 Commons JPEG 그대로",
+    }],
   },
   {
     id: "mary-magdalene-woodcut",

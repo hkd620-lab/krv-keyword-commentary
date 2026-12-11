@@ -58,7 +58,7 @@ test("절 범위는 겹치는 키워드를 한 번씩 표시하며 범위 양끝
   assert.deepEqual(model.verses.map(({ verse }) => verse), [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
 });
 
-test("요한복음 20:11–18은 본문 8절, 기존 읽기 링크, 주석 빈 상태를 제공한다", async () => {
+test("요한복음 20:11–18은 본문 8절과 출처가 등록된 주석 3개를 함께 제공한다", async () => {
   const loads = [];
   const passage = { book: 42, chapter: 20, first: 11, last: 18 };
   const model = await loadVerseResearch(passage, {
@@ -72,9 +72,34 @@ test("요한복음 20:11–18은 본문 8절, 기존 읽기 링크, 주석 빈 �
   assert.deepEqual(model.verses.map(({ verse, text }) => [verse, text]),
     bible.chapters[19].slice(10, 18).map((text, i) => [i + 11, text]));
   assert.equal(readingHref(model.passage), "#b-42-20-v11-18");
-  assert.deepEqual(model.keywords, []);
+  assert.deepEqual(model.keywords.map(({ id }) => id),
+    ["42-20-empty-tomb", "42-20-rabboni", "42-20-report-to-disciples"]);
+  const claims = model.keywords.flatMap(({ claims }) => claims);
+  assert.equal(claims.length, 6);
+  for (const claim of claims) {
+    assert.deepEqual(claim.sources, ["krv-1961", "sblgnt-john"]);
+    assert.deepEqual(claim.review, { status: "reviewed", reviewer: "Claude Code (CC)", date: "2026-12-11" });
+  }
+  assert.match(claims.find(({ id }) => id === "42-20-empty-tomb-f2").text, /사람들이 내 주를/);
+  assert.equal((await localJson("data/commentary/42/20.json")).origin, "ai-reviewed");
+  assert.match(model.sources["krv-1961"].termsUrl, /^https:\/\/www\.bskorea\.or\.kr\//);
+  assert.match(model.sources["sblgnt-john"].citation, /CC BY 4\.0/);
+  assert.match(model.sources["sblgnt-john"].termsUrl, /^https:\/\/github\.com\/Faithlife\/SBLGNT\//);
   assert.equal(model.commentaryError, false);
-  assert.deepEqual(loads, ["data/books.json", "data/bible/42.json", "data/commentary/index.json"]);
+  assert.deepEqual(loads, [
+    "data/books.json", "data/bible/42.json", "data/commentary/index.json",
+    "data/commentary/42/20.json", "data/commentary/sources.json",
+  ]);
+});
+
+test("요한복음 20장 각 절에는 해당 장면의 주석만 연결한다", async () => {
+  for (let verse = 1; verse <= 31; verse++) {
+    const model = await loadVerseResearch({ book: 42, chapter: 20, first: verse }, { loadJson: localJson });
+    const expected = verse < 11 || verse > 18 ? []
+      : [verse <= 13 ? "42-20-empty-tomb" : verse <= 17 ? "42-20-rabboni" : "42-20-report-to-disciples"];
+    assert.deepEqual(model.keywords.map(({ id }) => id), expected, `요한복음 20:${verse}`);
+    assert.equal(model.commentaryError, false);
+  }
 });
 
 test("정경 양끝과 절이 100개를 넘는 장도 로드한다", async () => {

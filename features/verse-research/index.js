@@ -1,4 +1,5 @@
 import { formatPassage, loadVerseResearch, readingHref } from "./data.js";
+import { httpsSourceUrl } from "../../lib/source-links.js";
 
 const claimTypes = {
   observation: "본문 관찰",
@@ -57,6 +58,14 @@ export function mountVerseResearch(root, {
     return link;
   }
 
+  function sourceLink(text, url) {
+    const link = element("a", "link", text);
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    return link;
+  }
+
   function claimItem(claim, { books, sources }) {
     const { review } = claim;
     const item = element("li", "claim");
@@ -72,9 +81,18 @@ export function mountVerseResearch(root, {
     if (claim.sources.length) {
       const citations = element("ul", "citations");
       for (const id of claim.sources) {
-        const { kind, title, citation } = sources[id];
+        const { kind, title, citation, url, termsUrl } = sources[id];
         const label = kind === "handoff" ? "문장 출처" : "참고 자료";
-        citations.append(element("li", "", `${label} · ${title} · ${citation}`));
+        const line = element("li", "", `${label} · `);
+        const sourceHref = httpsSourceUrl(url);
+        const termsHref = httpsSourceUrl(termsUrl);
+        line.append(sourceHref ? sourceLink(title, sourceHref) : title, ` · ${citation}`);
+        if (termsHref) {
+          const terms = sourceLink("이용 조건", termsHref);
+          terms.setAttribute("aria-label", `${title} 이용 조건`);
+          line.append(" · ", terms);
+        }
+        citations.append(line);
       }
       details.append(citations);
     } else {

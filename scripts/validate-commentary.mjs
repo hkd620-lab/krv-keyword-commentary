@@ -1,5 +1,6 @@
 import { parseRefs } from "../lib/refs.js";
 import { legacyKeywords, parseKeywordId } from "../lib/keyword-ids.js";
+import { httpsSourceUrl } from "../lib/source-links.js";
 import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
@@ -18,9 +19,11 @@ function validateSources(sources) {
   assert.ok(sources && typeof sources === "object" && !Array.isArray(sources));
   for (const [id, source] of Object.entries(sources)) {
     assert.match(id, /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
-    fields(source, ["kind", "title", "citation"]);
+    fields(source, ["kind", "title", "citation"], ["url", "termsUrl"]);
     assert.ok(["handoff", "scripture", "bibliography"].includes(source.kind));
     assert.ok(nonempty(source.title) && nonempty(source.citation));
+    for (const field of ["url", "termsUrl"])
+      if (Object.hasOwn(source, field)) assert.ok(httpsSourceUrl(source[field]), `Invalid ${field}: ${id}`);
   }
 }
 

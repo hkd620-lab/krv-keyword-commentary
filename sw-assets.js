@@ -1,8 +1,9 @@
-self.KRV_REVISION="857c3553f0ad49d9";
+self.KRV_REVISION="bab04acf70dcb1e5";
 self.KRV_BIBLE_REVISION="5b76e6372773aca9";
 self.KRV_ASSETS=[
   "app.js",
   "data/books.json",
+  "data/commentary/42/20.json",
   "data/commentary/7/1.json",
   "data/commentary/7/2.json",
   "data/commentary/7/3.json",
@@ -13,10 +14,12 @@ self.KRV_ASSETS=[
   "features/bible-lexicon/index.js",
   "features/bible-visuals/assets/barley-field.jpg",
   "features/bible-visuals/assets/bethlehem-skyline.jpg",
+  "features/bible-visuals/assets/mary-magdalene-tomb-tissot.jpg",
   "features/bible-visuals/assets/mary-magdalene-woodcut.jpg",
   "features/bible-visuals/assets/ruth-boaz-panel-1.jpg",
   "features/bible-visuals/assets/ruth-boaz-panel-2.jpg",
   "features/bible-visuals/assets/ruth-gleaning-sculpture.jpg",
+  "features/bible-visuals/assets/ruth-threshing-floor.jpg",
   "features/bible-visuals/catalog.js",
   "features/bible-visuals/index.js",
   "features/verse-research/data.js",
@@ -43,6 +46,7 @@ self.KRV_ASSETS=[
   "lib/sermon-drafts.js",
   "lib/sermon-notebook.js",
   "lib/sermon-storage.js",
+  "lib/source-links.js",
   "lib/storage.js",
   "lib/version.js",
   "manifest.webmanifest",

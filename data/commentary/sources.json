@@ -7,6 +7,14 @@
   "krv-1961": {
     "kind": "scripture",
     "title": "성경전서 개역한글판",
-    "citation": "대한성서공회, 1961"
+    "citation": "대한성서공회, 1961",
+    "termsUrl": "https://www.bskorea.or.kr/bbs/board.php?bo_table=copyright_faq&wr_id=5"
+  },
+  "sblgnt-john": {
+    "kind": "scripture",
+    "title": "The Greek New Testament: SBL Edition · 요한복음 20:11–18",
+    "citation": "Michael W. Holmes 편집, © 2010 Society of Biblical Literature and Logos Bible Software. CC BY 4.0.",
+    "url": "https://github.com/Faithlife/SBLGNT/blob/1c804c41b98a92f4d3be04260d2e03e4cf7654fc/data/sblgnt/text/John.txt#L834-L841",
+    "termsUrl": "https://github.com/Faithlife/SBLGNT/blob/1c804c41b98a92f4d3be04260d2e03e4cf7654fc/README.md#license"
   }
 }

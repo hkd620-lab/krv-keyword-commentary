@@ -31,7 +31,7 @@ test("visual searches match chapter and overlapping verse ranges once per entry"
   ]);
   assert.deepEqual(findVisuals({ reference: { book: 7, chapter: 2, first: 8, last: 9 } }), []);
   assert.deepEqual(ids(findVisuals({ reference: { book: 42, chapter: 20, first: 11, last: 18 } })), [
-    "mary-magdalene-woodcut",
+    "mary-magdalene-tomb-tissot", "mary-magdalene-woodcut",
   ]);
   assert.deepEqual(findVisuals({ reference: { book: 42, chapter: 20, first: 18, last: 18 } }), []);
   for (const reference of [
@@ -41,6 +41,28 @@ test("visual searches match chapter and overlapping verse ranges once per entry"
     { book: 7, chapter: 2, first: 1 },
     { book: 7, chapter: 2, first: 4, last: 3 },
   ]) assert.deepEqual(findVisuals({ reference }), []);
+});
+
+test("threshing floor and tomb images appear only in the depicted passages", () => {
+  const at = (book, chapter, first) => findVisuals({ reference: { book, chapter, first, last: first } });
+  for (const verse of [6, 8, 9, 10]) assert.deepEqual(at(7, 3, verse), []);
+  const [ruth] = at(7, 3, 7);
+  assert.equal(ruth.id, "ruth-threshing-floor");
+  assert.equal(ruth.media[0].rights.license, "CC-BY-SA-3.0");
+  assert.match(ruth.media[0].alt, /덮개 끝에 손을 댄다\.$/);
+  for (const verse of [11, 18]) assert.deepEqual(at(42, 20, verse), []);
+  for (const verse of [12, 13]) assert.deepEqual(ids(at(42, 20, verse)), ["mary-magdalene-tomb-tissot"]);
+  for (const verse of [14, 15, 16, 17]) assert.deepEqual(ids(at(42, 20, verse)), ["mary-magdalene-woodcut"]);
+  const [tissot] = at(42, 20, 12);
+  assert.equal(tissot.media[0].rights.license, "PDM-1.0");
+  for (const entry of [ruth, tissot]) {
+    assert.equal(entry.review.reviewer, "Claude Code (CC)");
+    assert.equal(entry.review.date, "2026-12-11");
+  }
+  const reviewedIds = new Set([ruth.id, tissot.id]);
+  for (const { id, review } of findVisuals()) {
+    assert.equal(review.status, reviewedIds.has(id) ? "reviewed" : "pending");
+  }
 });
 
 test("visual tag and category filters combine with the selected passage", () => {
@@ -71,12 +93,14 @@ test("unapproved candidates have source notes and expose no display media", () =
   assert.ok(Object.isFrozen(findVisuals()[0].media[0].rights));
 });
 
-test("every licensed image resolves locally and the two comic panels retain original bytes", async () => {
+test("every catalogued image resolves locally and originals match source checksums", async () => {
   const directory = new URL("../features/bible-visuals/assets/", import.meta.url);
   const allMedia = findVisuals().flatMap(({ media }) => media);
-  const panelHashes = new Map([
+  const originalHashes = new Map([
     ["ruth-boaz-panel-1.jpg", "d0d29d8594a7a5820be7b73fe333d9ad3aab52a7"],
     ["ruth-boaz-panel-2.jpg", "2e94f9ef528b42c2209b814c095fb79cd1fe57a5"],
+    ["ruth-threshing-floor.jpg", "c0e1c72772b2ae72e6c8f485b56b700020490f3f"],
+    ["mary-magdalene-tomb-tissot.jpg", "a5e63ad733db149b64ef58ca111cbb50c0150f03"],
   ]);
   assert.deepEqual((await readdir(directory)).sort(), allMedia.map(({ file }) => file).sort());
   for (const { file, rights, source, alt } of allMedia) {
@@ -87,8 +111,8 @@ test("every licensed image resolves locally and the two comic panels retain orig
     const bytes = await readFile(new URL(getVisualMediaUrl(file)));
     assert.deepEqual(bytes.subarray(0, 2), Buffer.from([0xff, 0xd8]));
     assert.deepEqual(bytes.subarray(-2), Buffer.from([0xff, 0xd9]));
-    if (panelHashes.has(file))
-      assert.equal(createHash("sha1").update(bytes).digest("hex"), panelHashes.get(file));
+    if (originalHashes.has(file))
+      assert.equal(createHash("sha1").update(bytes).digest("hex"), originalHashes.get(file));
   }
   for (const file of ["missing.jpg", "../ruth-boaz-panel-1.jpg", "https://example.org/image.jpg"])
     assert.equal(getVisualMediaUrl(file), null);

@@ -352,7 +352,8 @@ input[type="search"] {
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
-.claim-reference {
+.claim-reference,
+.claim-sources a {
   color: var(--gold);
   text-decoration: underline;
 }

@@ -4,6 +4,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {validateAll,validateCommentary} from '../scripts/validate-commentary.mjs';
 import {legacyKeywordId} from '../lib/keyword-ids.js';
+import {httpsSourceUrl} from '../lib/source-links.js';
 const root=new URL('../',import.meta.url);
 const read=async p=>JSON.parse(await readFile(new URL(p,root),'utf8'));
 test('66 books, 1189 chapters, 31103 verses; every original string preserved',async()=>{
@@ -109,6 +110,14 @@ test('book catalog metadata matches original without embedding verse text', asyn
  assert.deepEqual(await read('data/books.json'), original.map(b=>({name:b.name,chapters:b.chapters.length,verses:b.chapters.reduce((s,ch)=>s+ch.length,0)})));
 });
 
+test('commentary source links accept only absolute HTTPS URLs without credentials', () => {
+ assert.equal(httpsSourceUrl('https://example.org/terms#use'), 'https://example.org/terms#use');
+ for (const input of [null, 42, '', '/terms', '//example.org/terms', 'http://example.org',
+   'javascript:void(0)', 'https://example.org@example.com/']) {
+   assert.equal(httpsSourceUrl(input), null);
+ }
+});
+
 test('the two corrections use biblical references and still await review', async()=>{
  const claims=[];
  for(let c=1;c<=4;c++)
@@ -135,6 +144,7 @@ test('PWA shell lists existing local assets and installable icons',async()=>{
  runInNewContext(await readFile(new URL('sw-assets.js',root),'utf8'),scope);
  assert.ok(scope.self.KRV_REVISION);assert.ok(scope.self.KRV_BIBLE_REVISION);
  assert.ok(scope.self.KRV_ASSETS.includes('data/commentary/sources.json'));
+ assert.ok(scope.self.KRV_ASSETS.includes('data/commentary/42/20.json'));
  for(const path of scope.self.KRV_ASSETS)assert.ok((await readFile(new URL(path,root))).length);
  assert.equal(scope.self.KRV_ASSETS.some(p=>p.startsWith('data/bible/')),false);
  const manifest=await read('manifest.webmanifest');assert.equal(manifest.display,'standalone');assert.equal(manifest.scope,'./');
