@@ -1,4 +1,4 @@
-self.KRV_REVISION="bab04acf70dcb1e5";
+self.KRV_REVISION="024a77dd3f0577b3";
 self.KRV_BIBLE_REVISION="5b76e6372773aca9";
 self.KRV_ASSETS=[
   "app.js",
