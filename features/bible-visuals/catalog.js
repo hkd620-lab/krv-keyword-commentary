@@ -114,7 +114,7 @@ export const visualAssets = freezeRecords([
     category: "place-photo",
     depiction: "modern-photo",
     ai: "none",
-    refs: [ref(7, 1, 1, 2), ref(7, 1, 19, 22), ref(7, 2, 4), ref(7, 4, 11)],
+    refs: [ref(7, 1, 1, 2), ref(7, 1, 19, 22), ref(7, 2, 4), ref(7, 4, 11), ref(39, 2, 1)],
     tags: ["베들레헴", "유다", "지명"],
     context: "2004년에 촬영한 현대 베들레헴 시가지입니다.",
     review: { status: "pending", note: "본문 지명과 연결했습니다. 고대 성읍과 보아스의 밭의 위치를 설명하려면 별도 고고학 근거가 필요합니다." },

@@ -4,6 +4,7 @@ import { keywordHref, legacyKeywordId, parseKeywordId } from "./lib/keyword-ids.
 import { initPwa } from "./lib/pwa.js";
 import { parseRefs } from "./lib/refs.js";
 import { httpsSourceUrl } from "./lib/source-links.js";
+import { mountVisualResources } from "./features/verse-research/resources.js";
 const main = document.querySelector("main");
 const esc = (s) =>
   String(s).replace(
@@ -75,6 +76,7 @@ const url = (b, c) => `#b-${b}${c ? `-${c}` : ""}`;
 const verseUrl = (b, c, v, end = v) =>
   `${url(b, c)}-v${v}${end === v ? "" : `-${end}`}`;
 const verseId = (c, v) => `verse-${c}-${v}`;
+const bethlehemPhoto = { book: 39, chapter: 2, verse: 1, word: "베들레헴" };
 const commentaryVerseLinks = ".related-verse, .claim-reference, .verse-research__reference";
 const commentarySources = ".claim-sources, .verse-research__evidence";
 const entryViews = new Map();
@@ -228,10 +230,15 @@ function verseMarkup(b, chapters, refs, term = "", defaultChapter = null, target
       : "";
     const label = `${chapter}:${verse}`;
     const linkedNumber = `<a href="${verseUrl(b, chapter, verse)}" aria-label="${chapter}장 ${verse}절로 이동">${label}</a>`;
+    let words = esc(text);
+    if (term) {
+      words = words.split(esc(term)).join(`<mark>${esc(term)}</mark>`);
+    } else if (b === bethlehemPhoto.book && chapter === bethlehemPhoto.chapter && verse === bethlehemPhoto.verse) {
+      words = words.replace(bethlehemPhoto.word, `<button class="verse-photo-word" type="button"
+        aria-haspopup="dialog" aria-controls="bethlehem-photo" data-bethlehem-photo>${bethlehemPhoto.word}</button>`);
+    }
     out.push(
-      `${context}${back}<p class="verse${selected ? " verse-selected" : ""}"${term ? "" : ` id="${verseId(chapter, verse)}"`}${first ? ' tabindex="-1" aria-describedby="verse-reference" data-verse-target' : ""}><sup>${linkedNumber}</sup>${
-        term ? esc(text).split(esc(term)).join(`<mark>${esc(term)}</mark>`) : esc(text)
-      }</p>`,
+      `${context}${back}<p class="verse${selected ? " verse-selected" : ""}"${term ? "" : ` id="${verseId(chapter, verse)}"`}${first ? ' tabindex="-1" aria-describedby="verse-reference" data-verse-target' : ""}><sup>${linkedNumber}</sup>${words}</p>`,
     );
   }
   return out.join("");
@@ -340,6 +347,14 @@ function chapterScreen(b, c, bible, d, target, expanded) {
           ${copyright}
         </section>
       </details>
+      ${b === bethlehemPhoto.book && c === bethlehemPhoto.chapter ? `
+        <dialog id="bethlehem-photo" class="verse-photo-dialog" aria-labelledby="bethlehem-photo-title">
+          <div class="verse-photo-heading">
+            <div><p>마태복음 2:1</p><h2 id="bethlehem-photo-title">베들레헴</h2></div>
+            <form method="dialog"><button class="secondary" autofocus>닫기</button></form>
+          </div>
+          <div id="bethlehem-photo-content" class="verse-photo-content"></div>
+        </dialog>` : ""}
       ${commentary}
     </div>`;
 }
@@ -586,6 +601,20 @@ async function route() {
             if (commentaryButton) commentaryButton.onclick = () => main.querySelector("#chapter-commentary").focus();
             const back = main.querySelector("[data-verse-back]");
             if (back) back.onclick = () => history.back();
+            const photoWord = main.querySelector("[data-bethlehem-photo]");
+            if (photoWord) {
+              const dialog = main.querySelector("#bethlehem-photo");
+              const content = main.querySelector("#bethlehem-photo-content");
+              photoWord.onclick = () => {
+                if (!content.firstElementChild) {
+                  const { book, chapter, verse } = bethlehemPhoto;
+                  mountVisualResources(content, {
+                    passage: { book, chapter, first: verse, last: verse }, compact: true,
+                  });
+                }
+                if (!dialog.open) dialog.showModal();
+              };
+            }
           };
         }
         if (ticket === epoch)
