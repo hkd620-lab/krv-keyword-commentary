@@ -47,9 +47,9 @@ export function mountOriginalLanguage(host, { passage }) {
   }
 }
 
-export function mountVisualResources(host, { passage }) {
+export function mountVisualResources(host, { passage, compact = false }) {
   const doc = host.ownerDocument;
-  host.append(node(doc, "h2", "시각 자료"));
+  if (!compact) host.append(node(doc, "h2", "시각 자료"));
   const visuals = findVisuals({ reference: passage });
   if (!visuals.length) {
     host.append(node(doc, "p", "이 구절에 연결된 시각 자료가 아직 없습니다.", "note"));
@@ -77,16 +77,21 @@ export function mountVisualResources(host, { passage }) {
         externalLink(doc, "이용 근거", rights.evidenceUrl),
         node(doc, "p", changes),
       );
+      if (compact) {
+        const details = node(doc, "details");
+        details.append(node(doc, "summary", "사진 출처와 이용 조건"), ...caption.childNodes);
+        caption.append(details);
+      }
       figure.append(image, caption);
       figures.append(figure);
     }
-    work.append(
-      node(doc, "h3", title),
+    work.append(node(doc, "h3", title));
+    if (!compact) work.append(
       node(doc, "p", visualDepictions[depiction], "note"),
       node(doc, "p", context),
       reviewNote(doc, review),
-      figures,
     );
+    work.append(figures);
     host.append(work);
   }
 }
