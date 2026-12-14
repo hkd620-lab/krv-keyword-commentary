@@ -1,0 +1,51 @@
+name: Verify public Bethlehem photo
+on:
+  push:
+    branches: [codex/verify-public-bethlehem-20261214]
+permissions:
+  contents: read
+jobs:
+  public-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save --package-lock=false playwright@1.65.2
+      - run: npx playwright install chromium
+      - name: Tap the published word and compare the photo
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { createHash } from 'node:crypto';
+          import { chromium, devices } from 'playwright';
+
+          const root = 'https://hkd620-lab.github.io/krv-keyword-commentary/';
+          const photoUrl = new URL('features/bible-visuals/assets/bethlehem-skyline.jpg', root).href;
+          const expected = '906b33652353886598767dca26832b1fb7536e3e56c58a45585d7931e9e218c3';
+          const browser = await chromium.launch();
+          try {
+            const context = await browser.newContext({
+              ...devices['Pixel 7'], serviceWorkers: 'block',
+            });
+            const page = await context.newPage();
+            const document = await page.goto(root + '#b-39-2-v1', { waitUntil: 'networkidle' });
+            assert.equal(document.status(), 200);
+            const word = page.locator('#verse-2-1').getByRole('button', { name: '베들레헴', exact: true });
+            const [response] = await Promise.all([
+              page.waitForResponse(photoUrl),
+              word.tap(),
+            ]);
+            assert.equal(response.status(), 200);
+            assert.equal(createHash('sha256').update(await response.body()).digest('hex'), expected);
+            const dialog = page.getByRole('dialog', { name: '베들레헴', exact: true });
+            await dialog.getByRole('heading', { name: '현대 베들레헴 전경' }).waitFor({ state: 'visible' });
+            await dialog.getByRole('img').waitFor({ state: 'visible' });
+            assert.equal(await dialog.getByRole('img').evaluate(img => img.naturalWidth), 960);
+            console.log('PASS: public HTTPS on a GitHub-hosted runner, mobile browser tap, identical photo bytes.');
+          } finally {
+            await browser.close();
+          }
+          JS
