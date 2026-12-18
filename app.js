@@ -465,10 +465,10 @@ async function route() {
       readingOpened = false,
       verseTarget = null,
       setup = () => {};
-    const shareRoute = /^shared-(image|answer)-(.+)$/.exec(h);
+    const shareRoute = /^shared-(image|answer|gemini)-(.+)$/.exec(h);
     if (shareRoute) {
       const [, kind, id] = shareRoute;
-      const answer = kind === "answer";
+      const answer = kind !== "image";
       const received = await acceptStudyShare(kind, id);
       if (ticket !== epoch) return;
       if (received) {
