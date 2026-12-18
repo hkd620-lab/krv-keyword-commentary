@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { stagePages } from "../scripts/stage-pages.mjs";
 test("Pages runtime allowlist preserves Bible bytes and excludes private/source material", async () => {
   const parent = await mkdtemp(join(tmpdir(), "krv-pages-test-")),
@@ -42,4 +43,27 @@ test("Pages runtime allowlist preserves Bible bytes and excludes private/source 
     );
   await assert.rejects(stagePages(output));
   await assert.rejects(stat(join(output, "handoff")));
+});
+
+test("Pages supplies the public Firebase web config and updates the app cache version", async () => {
+  const parent = await mkdtemp(join(tmpdir(), "krv-sync-pages-test-"));
+  const output = join(parent, "site");
+  await assert.rejects(stagePages(output, { firebaseConfig: '{"apiKey":"fixture"}' }), /Firebase 웹 설정/);
+  const web = {
+    apiKey: "fixture-key",
+    appId: "1:12345:web:fixture",
+    authDomain: "demo-krv.firebaseapp.com",
+    projectId: "demo-krv",
+  };
+  await stagePages(output, { firebaseConfig: JSON.stringify({ ...web, extraField: "excluded" }) });
+  const config = await import(pathToFileURL(join(output, "lib/personal-study-config.js")));
+  assert.deepEqual(config.personalStudyCloud, web);
+  assert.equal(config.personalStudyEmulators, null);
+  const [original, staged] = await Promise.all([
+    readFile(new URL("../sw-assets.js", import.meta.url), "utf8"),
+    readFile(join(output, "sw-assets.js"), "utf8"),
+  ]);
+  const revisionLine = /^self\.KRV_REVISION="[^"]+";/m;
+  assert.notEqual(staged.match(revisionLine)[0], original.match(revisionLine)[0]);
+  assert.equal(staged.replace(revisionLine, ""), original.replace(revisionLine, ""));
 });

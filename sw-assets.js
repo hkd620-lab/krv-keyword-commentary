@@ -1,4 +1,4 @@
-self.KRV_REVISION="90ad1536edc2eb46";
+self.KRV_REVISION="7b084a685d15cafd";
 self.KRV_BIBLE_REVISION="5b76e6372773aca9";
 self.KRV_ASSETS=[
   "app.js",
@@ -38,6 +38,11 @@ self.KRV_ASSETS=[
   "lib/count.js",
   "lib/keyword-ids.js",
   "lib/learning-meta.js",
+  "lib/personal-study-cloud.js",
+  "lib/personal-study-config.js",
+  "lib/personal-study-image.js",
+  "lib/personal-study-storage.js",
+  "lib/personal-study.js",
   "lib/pwa.js",
   "lib/refs.js",
   "lib/scripture-search.js",

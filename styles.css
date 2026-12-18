@@ -408,6 +408,7 @@ input[type="search"] {
 .verse-photo-heading {
   position: sticky;
   top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -425,6 +426,61 @@ input[type="search"] {
 .verse-photo-content img { display: block; width: 100%; height: auto; border-radius: .4rem; }
 .verse-photo-content figcaption { margin-top: .6rem; }
 .verse-photo-content figcaption a { color: var(--gold); text-decoration: underline; }
+.verse-study-button {
+  min-height: 2.75rem;
+  margin: 0 .2rem 0 .55rem;
+  padding: 0 .55rem;
+  border: 1px solid #779283;
+  border-radius: .45rem;
+  background: transparent;
+  color: #224938;
+  font: .8rem "KRV Study Sans", sans-serif;
+}
+.personal-study { margin: .25rem 0; }
+#bethlehem-photo-content:not(:empty) + .personal-study { margin-top: 1.25rem; }
+.personal-study-hint { margin: .5rem 0; color: #c1d8cb; font-size: .9rem; }
+.personal-study-hint:empty { display: none; }
+.study-ai-helper { margin: .75rem 0; }
+.study-ai-helper summary { cursor: pointer; }
+.study-editor, .study-ai-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .55rem;
+  margin: .6rem 0;
+}
+.study-editor button, .study-ai-actions button {
+  width: 100%;
+  padding: .55rem .35rem;
+  margin: 0;
+  min-height: 2.75rem;
+  border-color: #86a694;
+}
+.study-ai-actions a { padding: .5rem 0; color: var(--gold); text-decoration: underline; }
+.study-account-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.study-account-actions button { margin: 0; border-color: #86a694; min-height: 2.75rem; }
+.personal-study [hidden] { display: none; }
+.personal-study textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: .35rem 0 .6rem;
+  padding: .65rem;
+  border: 1px solid #628874;
+  border-radius: .45rem;
+  resize: vertical;
+  color: #19251f;
+  background: #fcf8ed;
+  font: inherit;
+}
+.study-saved-card {
+  margin: .7rem 0;
+  padding: .65rem;
+  border: 1px solid #628874;
+  border-radius: .5rem;
+}
+.study-saved-card img { max-height: 24rem; object-fit: contain; }
+.study-saved-card p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.study-saved-card button { margin: .55rem 0 0; }
 .verse sup a,
 .related-verse {
   text-decoration: underline;
