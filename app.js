@@ -5,6 +5,7 @@ import { initPwa } from "./lib/pwa.js";
 import { parseRefs } from "./lib/refs.js";
 import { httpsSourceUrl } from "./lib/source-links.js";
 import { mountVisualResources } from "./features/verse-research/resources.js";
+import { mountPersonalStudy, personalStudyMarkup } from "./lib/personal-study.js";
 const main = document.querySelector("main");
 const esc = (s) =>
   String(s).replace(
@@ -209,7 +210,19 @@ function bookScreen(b) {
   const bk = books[b];
   return `<a class="back" href="#books">‹ 성경 찾기</a><p class="eyebrow">${b < 39 ? "구약" : "신약"} 성경</p><h1>${esc(bk.name)}</h1><p class="muted">${bk.chapters}장 · ${bk.verses.toLocaleString()}절${index[b] ? " · 키워드 해설 제공" : ""}</p><h2>장 선택</h2><div class="chapters">${Array.from({ length: bk.chapters }, (_, i) => `<a class="chapter-tile" href="${url(b, i + 1)}" aria-label="${i + 1}장${index[b]?.includes(i + 1) ? ", 해설 있음" : ""}">${i + 1}${index[b]?.includes(i + 1) ? '<span class="dot" aria-hidden="true">●</span>' : ""}</a>`).join("")}</div>`;
 }
-function verseMarkup(b, chapters, refs, term = "", defaultChapter = null, target = null) {
+function studyWords(text, hasPublicPhoto) {
+  const wordButton = (word) => `<button class="verse-photo-word" type="button" aria-haspopup="dialog"
+    aria-controls="bethlehem-photo" data-study-word>${esc(word)}</button>`;
+  return text.split(/([\p{L}\p{M}\p{N}]+)/u).map((part, index) => {
+    if (index % 2 === 0) return esc(part);
+    if (hasPublicPhoto && part.startsWith(bethlehemPhoto.word)) {
+      return wordButton(bethlehemPhoto.word) + esc(part.slice(bethlehemPhoto.word.length));
+    }
+    return wordButton(part);
+  }).join("");
+}
+
+function verseMarkup(b, chapters, refs, term = "", defaultChapter = null, target = null, study = false) {
   const out = [];
   for (const { chapter, verse, text } of parseRefs(
     refs,
@@ -233,12 +246,14 @@ function verseMarkup(b, chapters, refs, term = "", defaultChapter = null, target
     let words = esc(text);
     if (term) {
       words = words.split(esc(term)).join(`<mark>${esc(term)}</mark>`);
-    } else if (b === bethlehemPhoto.book && chapter === bethlehemPhoto.chapter && verse === bethlehemPhoto.verse) {
-      words = words.replace(bethlehemPhoto.word, `<button class="verse-photo-word" type="button"
-        aria-haspopup="dialog" aria-controls="bethlehem-photo" data-bethlehem-photo>${bethlehemPhoto.word}</button>`);
+    } else if (study) {
+      words = studyWords(text, b === bethlehemPhoto.book && chapter === bethlehemPhoto.chapter && verse === bethlehemPhoto.verse);
     }
+    const studyButton = study
+      ? `<button type="button" class="verse-study-button" aria-label="${verse}절 내 자료" aria-haspopup="dialog"
+          aria-controls="bethlehem-photo" data-study-verse>내 자료</button>` : "";
     out.push(
-      `${context}${back}<p class="verse${selected ? " verse-selected" : ""}"${term ? "" : ` id="${verseId(chapter, verse)}"`}${first ? ' tabindex="-1" aria-describedby="verse-reference" data-verse-target' : ""}><sup>${linkedNumber}</sup>${words}</p>`,
+      `${context}${back}<p class="verse${selected ? " verse-selected" : ""}"${term ? "" : ` id="${verseId(chapter, verse)}"`}${study ? ` data-study-position="${verse}"` : ""}${first ? ' tabindex="-1" aria-describedby="verse-reference" data-verse-target' : ""}><sup>${linkedNumber}</sup>${words}${studyButton}</p>`,
     );
   }
   return out.join("");
@@ -343,18 +358,20 @@ function chapterScreen(b, c, bible, d, target, expanded) {
         ${chapterVerseForm(verses)}
         ${target ? "" : `<div class="sermon-actions">${sermonPassageLink(b, c, null)}</div>`}
         <section class="paper" aria-label="개역한글 본문">
-          ${verseMarkup(b, bible.chapters, `${c}:1–${verses}`, "", null, target)}
+          ${verseMarkup(b, bible.chapters, `${c}:1–${verses}`, "", null, target, true)}
           ${copyright}
         </section>
       </details>
-      ${b === bethlehemPhoto.book && c === bethlehemPhoto.chapter ? `
-        <dialog id="bethlehem-photo" class="verse-photo-dialog" aria-labelledby="bethlehem-photo-title">
-          <div class="verse-photo-heading">
-            <div><p>마태복음 2:1</p><h2 id="bethlehem-photo-title">베들레헴</h2></div>
-            <form method="dialog"><button class="secondary" autofocus>닫기</button></form>
-          </div>
-          <div id="bethlehem-photo-content" class="verse-photo-content"></div>
-        </dialog>` : ""}
+      <dialog id="bethlehem-photo" class="verse-photo-dialog" aria-labelledby="bethlehem-photo-title">
+        <div class="verse-photo-heading">
+          <div><p id="study-reference"></p><h2 id="bethlehem-photo-title"></h2></div>
+          <form method="dialog"><button class="secondary" autofocus>닫기</button></form>
+        </div>
+        <div class="verse-photo-content">
+          <div id="bethlehem-photo-content"></div>
+          ${personalStudyMarkup}
+        </div>
+      </dialog>
       ${commentary}
     </div>`;
 }
@@ -601,20 +618,30 @@ async function route() {
             if (commentaryButton) commentaryButton.onclick = () => main.querySelector("#chapter-commentary").focus();
             const back = main.querySelector("[data-verse-back]");
             if (back) back.onclick = () => history.back();
-            const photoWord = main.querySelector("[data-bethlehem-photo]");
-            if (photoWord) {
-              const dialog = main.querySelector("#bethlehem-photo");
-              const content = main.querySelector("#bethlehem-photo-content");
-              photoWord.onclick = () => {
-                if (!content.firstElementChild) {
-                  const { book, chapter, verse } = bethlehemPhoto;
-                  mountVisualResources(content, {
-                    passage: { book, chapter, first: verse, last: verse }, compact: true,
-                  });
-                }
-                if (!dialog.open) dialog.showModal();
-              };
-            }
+            const dialog = main.querySelector("#bethlehem-photo");
+            const content = dialog.querySelector("#bethlehem-photo-content");
+            const personalStudy = mountPersonalStudy(dialog);
+            disposeView = personalStudy.dispose;
+            main.querySelector("#chapter-text").addEventListener("click", (event) => {
+              const button = event.target.closest("[data-study-word], [data-study-verse]");
+              if (!button || dialog.open) return;
+              const isWord = button.hasAttribute("data-study-word");
+              if (isWord && event.detail > 0 && document.getSelection()?.isCollapsed === false) return;
+              const verse = Number(button.closest("[data-study-position]").dataset.studyPosition);
+              const word = isWord ? button.textContent : "";
+              const reference = `${books[b].name} ${c}:${verse}`;
+              dialog.querySelector("#study-reference").textContent = isWord ? reference : "개역한글";
+              dialog.querySelector("#bethlehem-photo-title").textContent = word || reference;
+              content.replaceChildren();
+              if (b === bethlehemPhoto.book && c === bethlehemPhoto.chapter &&
+                  verse === bethlehemPhoto.verse && word === bethlehemPhoto.word) {
+                mountVisualResources(content, {
+                  passage: { book: b, chapter: c, first: verse, last: verse }, compact: true,
+                });
+              }
+              personalStudy.open({ book: b, chapter: c, verse, word, reference, text: bible.chapters[c - 1][verse - 1] });
+              dialog.showModal();
+            });
           };
         }
         if (ticket === epoch)
