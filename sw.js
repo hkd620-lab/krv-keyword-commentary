@@ -3,32 +3,55 @@ importScripts("./sw-assets.js");
 const SHELL = `krv-shell-${self.KRV_REVISION}`,
   DATA = `krv-data-${self.KRV_BIBLE_REVISION}`;
 const absolute = (p) => new URL(p, self.registration.scope).href;
-const IMAGE_INBOX = "krv-shared-images-v1";
+const SHARE_INBOX = "krv-shared-images-v1";
 
-async function receiveImage(request) {
+async function receiveStudyShare(request) {
+  let kind = "image";
   try {
-    const images = (await request.formData()).getAll("image");
-    const [image] = images;
-    if (images.length !== 1 || !(image instanceof Blob) || !image.size ||
-        image.size > 20 * 1024 * 1024 ||
-        !["image/jpeg", "image/png", "image/webp"].includes(image.type)) {
+    const data = await request.formData();
+    const images = data.getAll("image");
+    const answers = data.getAll("answer");
+    let value, contentType;
+    if (images.length) {
+      const [image] = images;
+      if (images.length !== 1 || !(image instanceof Blob) || !image.size ||
+          image.size > 20 * 1024 * 1024 ||
+          !["image/jpeg", "image/png", "image/webp"].includes(image.type)) {
+        return Response.redirect(absolute("#shared-image-error"), 303);
+      }
+      value = image;
+      contentType = image.type;
+    } else if (answers.length) {
+      kind = "answer";
+      const [answer] = answers;
+      const text = typeof answer === "string" ? answer.trim().replace(/\r\n?/g, "\n") : "";
+      // Chrome can share selected text as a quoted excerpt followed by its highlight URL.
+      const excerpt = /^"([\s\S]+)"\n[ \t]*https?:\/\/\S+#:~:text=\S+$/i.exec(text);
+      const body = excerpt ? excerpt[1].trim() : text;
+      if (answers.length !== 1 || !body || body.length > 16000 || /^https?:\/\/\S+$/i.test(body)) {
+        return Response.redirect(absolute("#shared-answer-error"), 303);
+      }
+      value = body;
+      contentType = "text/plain; charset=UTF-8";
+    } else {
       return Response.redirect(absolute("#shared-image-error"), 303);
     }
-    const inbox = await caches.open(IMAGE_INBOX);
-    const prefix = absolute(".shared-image/");
+    const inbox = await caches.open(SHARE_INBOX);
+    const prefix = absolute(".shared-");
     const now = Date.now();
     for (const key of await inbox.keys()) {
-      if (key.url.startsWith(prefix) && Number(key.url.slice(prefix.length).split("-", 1)[0]) <= now) {
+      const [, filename] = key.url.slice(prefix.length).split("/");
+      if (key.url.startsWith(prefix) && Number(filename?.split("-", 1)[0]) <= now) {
         await inbox.delete(key);
       }
     }
     const id = `${now + 24 * 60 * 60 * 1000}-${crypto.randomUUID()}`;
-    await inbox.put(prefix + id, new Response(image, {
-      headers: { "Content-Type": image.type, "Cache-Control": "no-store" },
+    await inbox.put(absolute(`.shared-${kind}/${id}`), new Response(value, {
+      headers: { "Content-Type": contentType, "Cache-Control": "no-store" },
     }));
-    return Response.redirect(absolute(`#shared-image-${id}`), 303);
+    return Response.redirect(absolute(`#shared-${kind}-${id}`), 303);
   } catch {
-    return Response.redirect(absolute("#shared-image-error"), 303);
+    return Response.redirect(absolute(`#shared-${kind}-error`), 303);
   }
 }
 self.addEventListener("install", (event) =>
@@ -65,7 +88,7 @@ self.addEventListener("activate", (event) =>
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method === "POST" && url.href === absolute("share-image")) {
-    event.respondWith(receiveImage(event.request));
+    event.respondWith(receiveStudyShare(event.request));
     return;
   }
   if (
