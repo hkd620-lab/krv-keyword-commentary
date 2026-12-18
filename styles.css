@@ -456,6 +456,8 @@ input[type="search"] {
   border-color: #86a694;
 }
 .study-ai-actions a { padding: .5rem 0; color: var(--gold); text-decoration: underline; }
+.study-account-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.study-account-actions button { margin: 0; border-color: #86a694; min-height: 2.75rem; }
 .personal-study [hidden] { display: none; }
 .personal-study textarea {
   box-sizing: border-box;
