@@ -8,6 +8,14 @@
   "display": "standalone",
   "background_color": "#0b0b0d",
   "theme_color": "#0b0b0d",
+  "share_target": {
+    "action": "./share-image",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [{ "name": "image", "accept": ["image/jpeg", "image/png", "image/webp"] }]
+    }
+  },
   "icons": [
     {
       "src": "icons/icon-192.png",

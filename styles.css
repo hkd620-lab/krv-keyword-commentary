@@ -458,6 +458,15 @@ input[type="search"] {
 .study-ai-actions a { padding: .5rem 0; color: var(--gold); text-decoration: underline; }
 .study-account-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .study-account-actions button { margin: 0; border-color: #86a694; min-height: 2.75rem; }
+.study-shared-image {
+  margin: .8rem 0;
+  padding: .65rem;
+  border: 1px solid #86a694;
+  border-radius: .5rem;
+}
+.study-shared-image img { max-height: 12rem; object-fit: contain; }
+.study-shared-image button { margin: .6rem .3rem 0 0; min-height: 2.75rem; }
+.study-incoming { padding: .55rem .75rem; border: 1px solid #86a694; border-radius: .5rem; }
 .personal-study [hidden] { display: none; }
 .personal-study textarea {
   box-sizing: border-box;

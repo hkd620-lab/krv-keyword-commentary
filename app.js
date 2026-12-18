@@ -7,6 +7,7 @@ import { httpsSourceUrl } from "./lib/source-links.js";
 import { mountVisualResources } from "./features/verse-research/resources.js";
 import { mountPersonalStudy, personalStudyMarkup } from "./lib/personal-study.js";
 import { personalStudyCloud } from "./lib/personal-study-config.js";
+import { acceptSharedImage, hasSharedImage, rememberShareDestination, shareDestination } from "./lib/study-share.js";
 const main = document.querySelector("main");
 const esc = (s) =>
   String(s).replace(
@@ -358,6 +359,7 @@ function chapterScreen(b, c, bible, d, target, expanded) {
         <summary>본문 읽기 · ${verses}절</summary>
         ${chapterVerseForm(verses)}
         <p class="muted">단어를 누르거나 절 끝의 ‘내 자료’에서 그림과 답변을 저장할 수 있습니다.</p>
+        <p class="study-incoming" id="study-incoming"${hasSharedImage() ? "" : " hidden"}>공유한 그림을 받을 절이나 단어를 눌러 주세요.</p>
         ${target ? "" : `<div class="sermon-actions">${sermonPassageLink(b, c, null)}</div>`}
         <section class="paper" aria-label="개역한글 본문">
           ${verseMarkup(b, bible.chapters, `${c}:1–${verses}`, "", null, target, true)}
@@ -463,7 +465,34 @@ async function route() {
       readingOpened = false,
       verseTarget = null,
       setup = () => {};
-    if (h === "home") {
+    if (h.startsWith("shared-image-")) {
+      const received = await acceptSharedImage(h.slice("shared-image-".length));
+      if (ticket !== epoch) return;
+      if (received) {
+        const target = shareDestination();
+        if (target && books[target.book]?.chapters >= target.chapter) {
+          const bible = await load(`data/bible/${target.book}.json`);
+          if (ticket !== epoch) return;
+          if (bible.chapters[target.chapter - 1]?.[target.verse - 1] !== undefined) {
+            const next = makeEntry(verseUrl(target.book, target.chapter, target.verse));
+            next.sharedPosition = target;
+            history.replaceState({ ...history.state, readingEntry: next }, "", next.hash);
+            return route();
+          }
+        }
+        html = `<section class="lesson">
+          <h1>공유한 그림</h1>
+          <p>그림을 저장할 단어나 절 끝의 ‘내 자료’를 눌러 주세요.</p>
+          <a class="primary" href="#books">저장 위치 찾기</a>
+        </section>`;
+      } else {
+        html = `<section class="lesson">
+          <h1>그림을 받을 수 없습니다</h1>
+          <p>20MB 이하의 JPG, PNG, WebP 그림 한 장을 다시 공유해 주세요.</p>
+          <a class="secondary" href="#home">홈으로 돌아가기</a>
+        </section>`;
+      }
+    } else if (h === "home") {
       html = home();
       setup = () => {
         main.querySelector("#open-offline").onclick = () => {
@@ -624,11 +653,9 @@ async function route() {
             const content = dialog.querySelector("#bethlehem-photo-content");
             const personalStudy = mountPersonalStudy(dialog);
             disposeView = personalStudy.dispose;
-            main.querySelector("#chapter-text").addEventListener("click", (event) => {
-              const button = event.target.closest("[data-study-word], [data-study-verse]");
-              if (!button || dialog.open) return;
+            const chapterText = main.querySelector("#chapter-text");
+            const openStudy = (button) => {
               const isWord = button.hasAttribute("data-study-word");
-              if (isWord && event.detail > 0 && document.getSelection()?.isCollapsed === false) return;
               const verse = Number(button.closest("[data-study-position]").dataset.studyPosition);
               const word = isWord ? button.textContent : "";
               const reference = `${books[b].name} ${c}:${verse}`;
@@ -641,9 +668,29 @@ async function route() {
                   passage: { book: b, chapter: c, first: verse, last: verse }, compact: true,
                 });
               }
-              personalStudy.open({ book: b, chapter: c, verse, word, reference, text: bible.chapters[c - 1][verse - 1] });
+              const position = { book: b, chapter: c, verse, word };
+              rememberShareDestination(position);
+              personalStudy.open({ ...position, reference, text: bible.chapters[c - 1][verse - 1] });
               dialog.showModal();
+            };
+            chapterText.addEventListener("click", (event) => {
+              const button = event.target.closest("[data-study-word], [data-study-verse]");
+              if (!button || dialog.open) return;
+              if (button.hasAttribute("data-study-word") && event.detail > 0 &&
+                  document.getSelection()?.isCollapsed === false) return;
+              openStudy(button);
             });
+            dialog.addEventListener("close", () => {
+              main.querySelector("#study-incoming")?.toggleAttribute("hidden", !hasSharedImage());
+            });
+            if (hasSharedImage() && entry.sharedPosition) {
+              const { verse, word } = entry.sharedPosition;
+              const line = chapterText.querySelector(`[data-study-position="${verse}"]`);
+              const button = word
+                ? [...(line?.querySelectorAll("[data-study-word]") ?? [])].find((node) => node.textContent === word)
+                : line?.querySelector("[data-study-verse]");
+              if (button) openStudy(button);
+            }
           };
         }
         if (ticket === epoch)
@@ -681,7 +728,7 @@ async function route() {
       else a.removeAttribute("aria-current");
     });
     if (savedView || verseTarget) await document.fonts.ready;
-    if (ticket !== epoch || entry.hash !== location.hash) return;
+    if (ticket !== epoch || entry.hash !== location.hash || main.querySelector("dialog[open]")) return;
     if (savedView) {
       const sourceLink = returnFocus?.entryKey === entry.key
         ? main.querySelectorAll(commentaryVerseLinks)[returnFocus.linkIndex]
