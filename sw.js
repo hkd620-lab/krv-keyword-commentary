@@ -25,10 +25,13 @@ async function receiveStudyShare(request) {
       kind = "answer";
       const [answer] = answers;
       const text = typeof answer === "string" ? answer.trim().replace(/\r\n?/g, "\n") : "";
-      if (answers.length !== 1 || !text || text.length > 16000 || /^https?:\/\/\S+$/i.test(text)) {
+      // Chrome can share selected text as a quoted excerpt followed by its highlight URL.
+      const excerpt = /^"([\s\S]+)"\n[ \t]*https?:\/\/\S+#:~:text=\S+$/i.exec(text);
+      const body = excerpt ? excerpt[1].trim() : text;
+      if (answers.length !== 1 || !body || body.length > 16000 || /^https?:\/\/\S+$/i.test(body)) {
         return Response.redirect(absolute("#shared-answer-error"), 303);
       }
-      value = text;
+      value = body;
       contentType = "text/plain; charset=UTF-8";
     } else {
       return Response.redirect(absolute("#shared-image-error"), 303);

@@ -66,10 +66,17 @@ test("shared images and answers are queued locally under the installed app scope
   assert.match(text.headers.get("content-type"), /^text\/plain/);
   assert.equal(await text.text(), answer);
 
+  const chromeBody = new FormData();
+  const source = "참고: https://example.test/reference";
+  chromeBody.append(answerField, `"${answer}\n${source}"\n https://example.test/#:~:text=${encodeURIComponent(answer)}`);
+  const chromeShare = await submit(chromeBody);
+  const chromeId = new URL(chromeShare.headers.get("location")).hash.slice("#shared-answer-".length);
+  assert.equal(await inbox.get(scope + ".shared-answer/" + chromeId).text(), `${answer}\n${source}`);
+
   for (const rejected of [" ", "https://chatgpt.com/share/example", "별".repeat(16001)]) {
     const body = new FormData();
     body.append(answerField, rejected);
     assert.equal((await submit(body)).headers.get("location"), scope + "#shared-answer-error");
   }
-  assert.equal(inbox.size, 2);
+  assert.equal(inbox.size, 3);
 });
