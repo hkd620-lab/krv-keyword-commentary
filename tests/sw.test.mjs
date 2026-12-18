@@ -7,7 +7,7 @@ test('new worker precache bypasses fresh HTTP cache for every versioned asset',a
  assert.equal(requests.length,3);for(const r of requests){assert.equal(r.cache,'reload');assert.ok(r.url.startsWith(self.registration.scope));}
 });
 
-test("image shares are queued locally under the installed app scope", async () => {
+test("shared images and answers are queued locally under the installed app scope", async () => {
   const manifest = JSON.parse(await readFile(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
   const scope = "https://example.test/krv/";
   const action = new URL(manifest.share_target.action, scope);
@@ -27,16 +27,19 @@ test("image shares are queued locally under the installed app scope", async () =
     }) },
   });
 
-  async function submit(file) {
-    const body = new FormData();
-    body.append(manifest.share_target.params.files[0].name, file, "example");
+  async function submit(body) {
     const request = new Request(action, { method: manifest.share_target.method, body });
     let result;
     listeners.fetch({ request, respondWith: (response) => { result = response; } });
     return await result;
   }
 
-  const valid = await submit(new Blob([new Uint8Array([1, 2, 3])], {type: "image/png"}));
+  const imageField = manifest.share_target.params.files[0].name;
+  const answerField = manifest.share_target.params.text;
+  const imageBody = new FormData();
+  imageBody.append(imageField, new Blob([new Uint8Array([1, 2, 3])], {type: "image/png"}), "example");
+  imageBody.append(answerField, "https://gemini.google.com/share/example");
+  const valid = await submit(imageBody);
   assert.equal(valid.status, 303);
   const target = new URL(valid.headers.get("location"));
   assert.equal(target.pathname, "/krv/");
@@ -45,7 +48,28 @@ test("image shares are queued locally under the installed app scope", async () =
   assert.equal(queued.headers.get("content-type"), "image/png");
   assert.deepEqual(new Uint8Array(await queued.arrayBuffer()), new Uint8Array([1, 2, 3]));
 
-  const invalid = await submit(new Blob(["<script>"], {type: "text/html"}));
+  const invalidBody = new FormData();
+  invalidBody.append(imageField, new Blob(["<script>"], {type: "text/html"}), "example");
+  const invalid = await submit(invalidBody);
   assert.equal(invalid.headers.get("location"), scope + "#shared-image-error");
-  assert.equal(inbox.size, 1);
+
+  const answer = "마태복음 2장 2절의 별\n\n동방박사들이 왕을 찾아온 계기입니다.";
+  const answerBody = new FormData();
+  answerBody.append(answerField, `  ${answer}  `);
+  const shared = await submit(answerBody);
+  assert.equal(shared.status, 303);
+  const answerRoute = new URL(shared.headers.get("location"));
+  assert.equal(answerRoute.pathname, "/krv/");
+  const answerId = /^#shared-answer-(\d{13}-[a-f0-9-]{36})$/.exec(answerRoute.hash);
+  assert.ok(answerId);
+  const text = inbox.get(scope + ".shared-answer/" + answerId[1]);
+  assert.match(text.headers.get("content-type"), /^text\/plain/);
+  assert.equal(await text.text(), answer);
+
+  for (const rejected of [" ", "https://chatgpt.com/share/example", "별".repeat(16001)]) {
+    const body = new FormData();
+    body.append(answerField, rejected);
+    assert.equal((await submit(body)).headers.get("location"), scope + "#shared-answer-error");
+  }
+  assert.equal(inbox.size, 2);
 });

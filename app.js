@@ -7,7 +7,7 @@ import { httpsSourceUrl } from "./lib/source-links.js";
 import { mountVisualResources } from "./features/verse-research/resources.js";
 import { mountPersonalStudy, personalStudyMarkup } from "./lib/personal-study.js";
 import { personalStudyCloud } from "./lib/personal-study-config.js";
-import { acceptSharedImage, hasSharedImage, rememberShareDestination, shareDestination } from "./lib/study-share.js";
+import { acceptStudyShare, hasStudyShare, rememberShareDestination, shareDestination } from "./lib/study-share.js";
 const main = document.querySelector("main");
 const esc = (s) =>
   String(s).replace(
@@ -359,7 +359,7 @@ function chapterScreen(b, c, bible, d, target, expanded) {
         <summary>본문 읽기 · ${verses}절</summary>
         ${chapterVerseForm(verses)}
         <p class="muted">단어를 누르거나 절 끝의 ‘내 자료’에서 그림과 답변을 저장할 수 있습니다.</p>
-        <p class="study-incoming" id="study-incoming"${hasSharedImage() ? "" : " hidden"}>공유한 그림을 받을 절이나 단어를 눌러 주세요.</p>
+        <p class="study-incoming" id="study-incoming"${hasStudyShare() ? "" : " hidden"}>공유한 자료를 저장할 절이나 단어를 눌러 주세요.</p>
         ${target ? "" : `<div class="sermon-actions">${sermonPassageLink(b, c, null)}</div>`}
         <section class="paper" aria-label="개역한글 본문">
           ${verseMarkup(b, bible.chapters, `${c}:1–${verses}`, "", null, target, true)}
@@ -465,8 +465,11 @@ async function route() {
       readingOpened = false,
       verseTarget = null,
       setup = () => {};
-    if (h.startsWith("shared-image-")) {
-      const received = await acceptSharedImage(h.slice("shared-image-".length));
+    const shareRoute = /^shared-(image|answer)-(.+)$/.exec(h);
+    if (shareRoute) {
+      const [, kind, id] = shareRoute;
+      const answer = kind === "answer";
+      const received = await acceptStudyShare(kind, id);
       if (ticket !== epoch) return;
       if (received) {
         const target = shareDestination();
@@ -481,14 +484,16 @@ async function route() {
           }
         }
         html = `<section class="lesson">
-          <h1>공유한 그림</h1>
-          <p>그림을 저장할 단어나 절 끝의 ‘내 자료’를 눌러 주세요.</p>
+          <h1>공유한 ${answer ? "답변" : "그림"}</h1>
+          <p>저장할 단어나 절 끝의 ‘내 자료’를 눌러 주세요.</p>
           <a class="primary" href="#books">저장 위치 찾기</a>
         </section>`;
       } else {
         html = `<section class="lesson">
-          <h1>그림을 받을 수 없습니다</h1>
-          <p>20MB 이하의 JPG, PNG, WebP 그림 한 장을 다시 공유해 주세요.</p>
+          <h1>${answer ? "답변을" : "그림을"} 받을 수 없습니다</h1>
+          <p>${answer
+            ? "AI 앱에서 답변 글을 선택해 공유해 주세요. 최대 16,000자까지 저장할 수 있습니다."
+            : "20MB 이하의 JPG, PNG, WebP 그림 한 장을 다시 공유해 주세요."}</p>
           <a class="secondary" href="#home">홈으로 돌아가기</a>
         </section>`;
       }
@@ -681,9 +686,9 @@ async function route() {
               openStudy(button);
             });
             dialog.addEventListener("close", () => {
-              main.querySelector("#study-incoming")?.toggleAttribute("hidden", !hasSharedImage());
+              main.querySelector("#study-incoming")?.toggleAttribute("hidden", !hasStudyShare());
             });
-            if (hasSharedImage() && entry.sharedPosition) {
+            if (hasStudyShare() && entry.sharedPosition) {
               const { verse, word } = entry.sharedPosition;
               const line = chapterText.querySelector(`[data-study-position="${verse}"]`);
               const button = word
