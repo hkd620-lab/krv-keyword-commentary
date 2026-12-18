@@ -6,6 +6,7 @@ import { parseRefs } from "./lib/refs.js";
 import { httpsSourceUrl } from "./lib/source-links.js";
 import { mountVisualResources } from "./features/verse-research/resources.js";
 import { mountPersonalStudy, personalStudyMarkup } from "./lib/personal-study.js";
+import { personalStudyCloud } from "./lib/personal-study-config.js";
 const main = document.querySelector("main");
 const esc = (s) =>
   String(s).replace(
@@ -356,6 +357,7 @@ function chapterScreen(b, c, bible, d, target, expanded) {
       <details id="chapter-text" data-chapter="${url(b, c)}" ${expanded ? "open" : ""}>
         <summary>본문 읽기 · ${verses}절</summary>
         ${chapterVerseForm(verses)}
+        <p class="muted">단어를 누르거나 절 끝의 ‘내 자료’에서 그림과 답변을 저장할 수 있습니다.</p>
         ${target ? "" : `<div class="sermon-actions">${sermonPassageLink(b, c, null)}</div>`}
         <section class="paper" aria-label="개역한글 본문">
           ${verseMarkup(b, bible.chapters, `${c}:1–${verses}`, "", null, target, true)}
@@ -431,7 +433,7 @@ function settingsScreen(titles) {
           })
           .join("")}</ul>`
       : '<p class="muted">키워드 해설에서 즐겨찾기를 눌러 모아 보세요.</p>'
-  }<h2>이 앱에 관하여</h2><p>본문 66권 · 키워드 해설 현재 룻기 4장 제공</p><p>버전 ${esc(APP_VERSION)} · 읽기 전용 학습 앱</p><p>성경전서 개역한글판 © 대한성서공회 1961</p><p>전자본문 출처: <a href="https://github.com/thiagobodruk/bible/blob/master/json/ko_krv.json" target="_blank" rel="noopener noreferrer">thiagobodruk/bible ko_krv.json</a>. 1961년 인쇄본과 전 구절을 대조한 자료가 아닙니다. 본문 문자열은 원본을 보존합니다.</p><p>본문과 해설을 구분해 읽어 주세요. 해석에 견해 차이가 있을 수 있습니다. 룻기 전달 해설 중 검토 중인 표현은 해당 키워드에 안내합니다.</p><p>학습 기록은 이 브라우저에만 저장됩니다. 계정 동기화와 서버 전송은 하지 않습니다. 브라우저 데이터를 지우면 학습 기록도 사라집니다.</p><p>설치와 오프라인 저장 상태는 아래 ‘설치·오프라인 저장’에서 확인하세요.</p></section>`;
+  }<h2>이 앱에 관하여</h2><p>본문 66권 · 키워드 해설 현재 룻기 4장 제공</p><p>버전 ${esc(APP_VERSION)}</p><p>성경전서 개역한글판 © 대한성서공회 1961</p><p>전자본문 출처: <a href="https://github.com/thiagobodruk/bible/blob/master/json/ko_krv.json" target="_blank" rel="noopener noreferrer">thiagobodruk/bible ko_krv.json</a>. 1961년 인쇄본과 전 구절을 대조한 자료가 아닙니다. 본문 문자열은 원본을 보존합니다.</p><p>본문과 해설을 구분해 읽어 주세요. 해석에 견해 차이가 있을 수 있습니다. 룻기 전달 해설 중 검토 중인 표현은 해당 키워드에 안내합니다.</p><p>이어 읽기, 즐겨찾기, 설교 노트는 이 브라우저에 저장됩니다. 브라우저 데이터를 지우면 이 기록도 사라집니다.</p>${personalStudyCloud ? "<p>‘내 AI 자료’는 이 브라우저에 저장하거나 Google 계정에 연결해 기기 간 동기화할 수 있습니다.</p>" : ""}<p>설치와 오프라인 저장 상태는 아래 ‘설치·오프라인 저장’에서 확인하세요.</p></section>`;
 }
 document.querySelector(".skip").addEventListener("click", (event) => {
   event.preventDefault();

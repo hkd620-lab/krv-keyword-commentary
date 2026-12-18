@@ -20,7 +20,12 @@ jobs:
       - run: npm run check
       - run: node scripts/generate-sw-assets.mjs
       - run: git diff --exit-code -- sw-assets.js
-      - run: node scripts/stage-pages.mjs
+      - name: Stage Pages with personal-study authentication
+        env:
+          KRV_PERSONAL_STUDY_CONFIG: ${{ secrets.KRV_PERSONAL_STUDY_CONFIG }}
+        run: |
+          test -n "$KRV_PERSONAL_STUDY_CONFIG"
+          node scripts/stage-pages.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
