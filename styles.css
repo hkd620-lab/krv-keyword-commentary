@@ -627,7 +627,39 @@ main:focus {
   margin: 0;
 }
 #offline-tools {
+  padding-bottom: 0;
+}
+.site-footer {
   padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.site-footer .developer {
+  color: var(--muted);
+  margin: 16px 0 0;
+}
+.support-body {
+  max-width: 640px;
+  padding: 4px 0 8px;
+}
+.support-account {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin: 16px 0;
+  font-size: 16px;
+}
+.support-account dt {
+  color: var(--muted);
+}
+.support-account dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.copy-status {
+  color: var(--gold);
+  margin-left: 4px;
 }
 #download-bible {
   scroll-margin-bottom: calc(84px + env(safe-area-inset-bottom));
