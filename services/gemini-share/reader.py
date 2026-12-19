@@ -1,4 +1,4 @@
-"""Serve a Gemini import preview on USB loopback.
+"""Read public Gemini answers. Run this file to serve a USB loopback preview.
 
 Run with Playwright and Chromium installed. In the staged preview only, set
 geminiShareEndpoint in lib/gemini-share-config.js to "./api/gemini-share".
@@ -37,6 +37,16 @@ BROWSER_SLOT = BoundedSemaphore()
 def share_page(url):
     pattern = SHARE_PATHS.get(url.netloc.lower())
     return url.scheme == "https" and bool(pattern and pattern.fullmatch(url.path))
+
+
+def valid_share_url(value):
+    if not isinstance(value, str) or len(value) > 160:
+        return False
+    try:
+        url = urlsplit(value)
+    except ValueError:
+        return False
+    return share_page(url) and not url.query and not url.fragment
 
 
 class PublicRedirect(HTTPRedirectHandler):
@@ -87,23 +97,26 @@ class PublicPreview(HTMLParser):
         return None
 
 
-def preloaded_answer(public_url):
+def read_public_page(public_url):
     try:
         opener = build_opener(PublicRedirect())
         request = Request(public_url, headers={"Accept-Language": "ko-KR,ko;q=0.9"})
         with opener.open(request, timeout=6) as response:
+            resolved_url = response.geturl()
             body = response.read(2_000_001)
         if len(body) <= 2_000_000:
             preview = PublicPreview()
             preview.feed(body.decode("utf-8"))
-            return preview.single_answer()
-    except (URLError, UnicodeError, ValueError, TimeoutError):
-        return None
-    return None
+            return resolved_url, preview.single_answer()
+    except (URLError, UnicodeError, ValueError, TimeoutError) as error:
+        raise ValueError("Gemini 공개 페이지를 가져오지 못했습니다.") from error
+    return resolved_url, None
 
 
-def read_answers(public_url, chromium_path):
-    preloaded = preloaded_answer(public_url)
+def read_answers(public_url, chromium_path=None):
+    if not valid_share_url(public_url):
+        raise ValueError("Gemini 링크 형식 오류")
+    resolved_url, preloaded = read_public_page(public_url)
     if preloaded:
         return [preloaded]
     with sync_playwright() as playwright:
@@ -116,7 +129,7 @@ def read_answers(public_url, chromium_path):
                 url = urlsplit(request.url)
                 allowed = url.scheme == "https" and url.netloc in GOOGLE_ASSETS
                 if request.is_navigation_request():
-                    allowed = share_page(url)
+                    allowed = url.netloc == "gemini.google.com" and share_page(url)
                 if allowed and request.resource_type not in {"image", "media"}:
                     route.continue_()
                 else:
@@ -124,7 +137,7 @@ def read_answers(public_url, chromium_path):
 
             context.route("**/*", allow_public_page)
             page = context.new_page()
-            response = page.goto(public_url, wait_until="domcontentloaded", timeout=8500)
+            response = page.goto(resolved_url, wait_until="domcontentloaded", timeout=8500)
             if not response or not response.ok or not share_page(urlsplit(page.url)):
                 raise ValueError("Gemini 공개 링크 요청 실패")
             preview = PublicPreview()
@@ -181,10 +194,7 @@ class Handler(SimpleHTTPRequestHandler):
             if not 0 < length <= 256 or self.headers.get_content_type() != "application/json":
                 raise ValueError("Gemini 요청 형식 오류")
             public_url = json.loads(self.rfile.read(length))["url"]
-            if not isinstance(public_url, str):
-                raise ValueError("Gemini 링크 형식 오류")
-            url = urlsplit(public_url)
-            if not share_page(url) or url.query or url.fragment:
+            if not valid_share_url(public_url):
                 raise ValueError("Gemini 링크 형식 오류")
         except (ValueError, TypeError, KeyError):
             self.send_json(400, {"error": "share"})

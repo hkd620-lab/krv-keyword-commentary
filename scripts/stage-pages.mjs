@@ -18,8 +18,20 @@ function cloudModule(json) {
   return `export const personalStudyCloud = ${JSON.stringify(publicConfig)};\nexport const personalStudyEmulators = null;\n`;
 }
 
-export async function stagePages(output, { firebaseConfig } = {}) {
+function geminiModule(endpoint) {
+  if (!endpoint) return null;
+  const url = new URL(endpoint);
+  if (url.protocol !== "https:" || !url.hostname.endsWith(".run.app") ||
+      url.pathname !== "/api/gemini-share" || url.username || url.password || url.port || url.search || url.hash) {
+    throw new Error("Gemini 공유 읽기 서버의 HTTPS 주소를 확인해 주세요.");
+  }
+  return `export const geminiShareEndpoint = ${JSON.stringify(url.href)};\n`;
+}
+
+export async function stagePages(output, { firebaseConfig, geminiEndpoint } = {}) {
   const syncModule = firebaseConfig === undefined ? null : cloudModule(firebaseConfig);
+  const readerModule = geminiModule(geminiEndpoint);
+  if (readerModule && !syncModule) throw new Error("Gemini 읽기 서버에는 Firebase Google 연결이 필요합니다.");
   // Only an explicit runtime allowlist is published; no source handoff, tests or reports.
   const files = [
     "index.html",
@@ -53,18 +65,23 @@ export async function stagePages(output, { firebaseConfig } = {}) {
     await mkdir(dirname(dest), { recursive: true });
     await copyFile(new URL(file, root), dest);
   }
-  if (syncModule) {
+  if (syncModule || readerModule) {
     const assets = resolve(output, "sw-assets.js");
     const source = await readFile(assets, "utf8");
     // Keep local-only and account-enabled builds in different app-shell caches.
-    const revision = createHash("sha256").update(source).update(syncModule).digest("hex").slice(0, 16);
-    await writeFile(resolve(output, "lib/personal-study-config.js"), syncModule);
+    const revision = createHash("sha256").update(source).update(syncModule ?? "").update(readerModule ?? "")
+      .digest("hex").slice(0, 16);
+    if (syncModule) await writeFile(resolve(output, "lib/personal-study-config.js"), syncModule);
+    if (readerModule) await writeFile(resolve(output, "lib/gemini-share-config.js"), readerModule);
     await writeFile(assets, source.replace(/^self\.KRV_REVISION="[^"]+";/m, `self.KRV_REVISION="${revision}";`));
   }
   return files;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const output = resolve(process.env.PAGES_OUTPUT || "_site");
-  const files = await stagePages(output, { firebaseConfig: process.env.KRV_PERSONAL_STUDY_CONFIG });
+  const files = await stagePages(output, {
+    firebaseConfig: process.env.KRV_PERSONAL_STUDY_CONFIG,
+    geminiEndpoint: process.env.KRV_GEMINI_SHARE_ENDPOINT,
+  });
   console.log(`Pages runtime: ${files.length} files -> ${output}`);
 }

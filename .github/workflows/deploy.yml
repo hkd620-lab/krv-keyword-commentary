@@ -23,6 +23,7 @@ jobs:
       - name: Stage Pages with personal-study authentication
         env:
           KRV_PERSONAL_STUDY_CONFIG: ${{ secrets.KRV_PERSONAL_STUDY_CONFIG }}
+          KRV_GEMINI_SHARE_ENDPOINT: ${{ vars.KRV_GEMINI_SHARE_ENDPOINT }}
         run: |
           test -n "$KRV_PERSONAL_STUDY_CONFIG"
           node scripts/stage-pages.mjs

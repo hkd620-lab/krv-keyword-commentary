@@ -55,10 +55,18 @@ test("Pages supplies the public Firebase web config and updates the app cache ve
     authDomain: "demo-krv.firebaseapp.com",
     projectId: "demo-krv",
   };
-  await stagePages(output, { firebaseConfig: JSON.stringify({ ...web, extraField: "excluded" }) });
+  const endpoint = "https://krv-gemini-share-reader.example.run.app/api/gemini-share";
+  await assert.rejects(stagePages(output, { geminiEndpoint: endpoint }), /Firebase Google/);
+  await assert.rejects(stagePages(output, { geminiEndpoint: "https://example.com/api/gemini-share" }), /HTTPS 주소/);
+  await stagePages(output, {
+    firebaseConfig: JSON.stringify({ ...web, extraField: "excluded" }),
+    geminiEndpoint: endpoint,
+  });
   const config = await import(pathToFileURL(join(output, "lib/personal-study-config.js")));
   assert.deepEqual(config.personalStudyCloud, web);
   assert.equal(config.personalStudyEmulators, null);
+  const reader = await import(pathToFileURL(join(output, "lib/gemini-share-config.js")));
+  assert.equal(reader.geminiShareEndpoint, endpoint);
   const [original, staged] = await Promise.all([
     readFile(new URL("../sw-assets.js", import.meta.url), "utf8"),
     readFile(join(output, "sw-assets.js"), "utf8"),
