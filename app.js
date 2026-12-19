@@ -2,6 +2,7 @@ import { APP_VERSION } from "./lib/version.js";
 import { READING_VERSION, readState, writeState } from "./lib/storage.js";
 import { keywordHref, legacyKeywordId, parseKeywordId } from "./lib/keyword-ids.js";
 import { initPwa } from "./lib/pwa.js";
+import { initDeveloperSupport } from "./lib/developer-support.js";
 import { parseRefs } from "./lib/refs.js";
 import { httpsSourceUrl } from "./lib/source-links.js";
 import { mountVisualResources } from "./features/verse-research/resources.js";
@@ -756,3 +757,4 @@ addEventListener("hashchange", route);
 route();
 
 initPwa();
+initDeveloperSupport();
