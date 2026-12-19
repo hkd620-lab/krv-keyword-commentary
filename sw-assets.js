@@ -1,4 +1,4 @@
-self.KRV_REVISION="18ab4ddf73b8aee7";
+self.KRV_REVISION="75fcf6889db46b5b";
 self.KRV_BIBLE_REVISION="5b76e6372773aca9";
 self.KRV_ASSETS=[
   "app.js",
@@ -36,6 +36,7 @@ self.KRV_ASSETS=[
   "icons/icon-512.png",
   "index.html",
   "lib/count.js",
+  "lib/gemini-share-config.js",
   "lib/keyword-ids.js",
   "lib/learning-meta.js",
   "lib/personal-study-cloud.js",

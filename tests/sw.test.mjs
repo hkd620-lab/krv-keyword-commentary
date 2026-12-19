@@ -78,5 +78,12 @@ test("shared images and answers are queued locally under the installed app scope
     body.append(answerField, rejected);
     assert.equal((await submit(body)).headers.get("location"), scope + "#shared-answer-error");
   }
-  assert.equal(inbox.size, 3);
+  const gemini = new FormData();
+  gemini.append(answerField, "https://share.gemini.google/abc123de456f");
+  const geminiShare = await submit(gemini);
+  const geminiRoute = new URL(geminiShare.headers.get("location"));
+  const geminiId = /^#shared-gemini-(\d{13}-[a-f0-9-]{36})$/.exec(geminiRoute.hash);
+  assert.ok(geminiId);
+  assert.equal(await inbox.get(scope + ".shared-gemini/" + geminiId[1]).text(), "https://share.gemini.google/abc123de456f");
+  assert.equal(inbox.size, 4);
 });

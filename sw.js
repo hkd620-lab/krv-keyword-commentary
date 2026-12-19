@@ -5,6 +5,10 @@ const SHELL = `krv-shell-${self.KRV_REVISION}`,
 const absolute = (p) => new URL(p, self.registration.scope).href;
 const SHARE_INBOX = "krv-shared-images-v1";
 
+function isGeminiShareUrl(text) {
+  return /^https:\/\/(?:share\.gemini\.google\/|gemini\.google\.com\/share\/|g\.co\/gemini\/share\/)[a-z0-9_-]{6,80}\/?$/i.test(text);
+}
+
 async function receiveStudyShare(request) {
   let kind = "image";
   try {
@@ -28,9 +32,11 @@ async function receiveStudyShare(request) {
       // Chrome can share selected text as a quoted excerpt followed by its highlight URL.
       const excerpt = /^"([\s\S]+)"\n[ \t]*https?:\/\/\S+#:~:text=\S+$/i.exec(text);
       const body = excerpt ? excerpt[1].trim() : text;
-      if (answers.length !== 1 || !body || body.length > 16000 || /^https?:\/\/\S+$/i.test(body)) {
+      const gemini = isGeminiShareUrl(body);
+      if (answers.length !== 1 || !body || body.length > 16000 || (!gemini && /^https?:\/\/\S+$/i.test(body))) {
         return Response.redirect(absolute("#shared-answer-error"), 303);
       }
+      if (gemini) kind = "gemini";
       value = body;
       contentType = "text/plain; charset=UTF-8";
     } else {
