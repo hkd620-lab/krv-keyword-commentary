@@ -48,7 +48,8 @@ def within_rate_limit(uid):
         return True
 
 
-@app.get("/healthz")
+# Cloud Run reserves /healthz at its public ingress.
+@app.get("/api/health")
 def health():
     return jsonify(status="ok")
 
