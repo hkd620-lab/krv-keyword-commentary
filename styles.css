@@ -386,6 +386,111 @@ input[type="search"] {
   color: #716957;
   margin-right: 9px;
 }
+.verse-photo-word {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  user-select: text;
+}
+.verse-photo-word:focus-visible { outline-color: #235540; outline-offset: 2px; }
+.verse-photo-dialog {
+  width: min(calc(100% - 1.5rem), 33rem);
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  border: 1px solid #628874;
+  border-radius: 1rem;
+  background: #153527;
+  color: var(--ink);
+}
+.verse-photo-dialog::backdrop { background: rgb(0 0 0 / 64%); }
+.verse-photo-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .65rem 1rem;
+  border-bottom: 1px solid #628874;
+  background: #153527;
+}
+.verse-photo-heading p, .verse-photo-heading h2 { margin: 0; }
+.verse-photo-heading p { font-size: .85rem; color: #c1d8cb; }
+.verse-photo-heading button { margin: 0; }
+.verse-photo-content { padding: .75rem 1rem 1rem; }
+.verse-photo-content h3 { margin: 0 0 .5rem; }
+.verse-photo-content figure { margin: 0; }
+.verse-photo-content img { display: block; width: 100%; height: auto; border-radius: .4rem; }
+.verse-photo-content figcaption { margin-top: .6rem; }
+.verse-photo-content figcaption a { color: var(--gold); text-decoration: underline; }
+.verse-study-button {
+  min-height: 2.75rem;
+  margin: 0 .2rem 0 .55rem;
+  padding: 0 .55rem;
+  border: 1px solid #779283;
+  border-radius: .45rem;
+  background: transparent;
+  color: #224938;
+  font: .8rem "KRV Study Sans", sans-serif;
+}
+.personal-study { margin: .25rem 0; }
+#bethlehem-photo-content:not(:empty) + .personal-study { margin-top: 1.25rem; }
+.personal-study-hint { margin: .5rem 0; color: #c1d8cb; font-size: .9rem; }
+.personal-study-hint:empty { display: none; }
+.study-ai-helper { margin: .75rem 0; }
+.study-ai-helper summary { cursor: pointer; }
+.study-editor, .study-ai-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .55rem;
+  margin: .6rem 0;
+}
+.study-editor button, .study-ai-actions button {
+  width: 100%;
+  padding: .55rem .35rem;
+  margin: 0;
+  min-height: 2.75rem;
+  border-color: #86a694;
+}
+.study-ai-actions a { padding: .5rem 0; color: var(--gold); text-decoration: underline; }
+.study-account-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.study-account-actions button { margin: 0; border-color: #86a694; min-height: 2.75rem; }
+.study-shared {
+  margin: .8rem 0;
+  padding: .65rem;
+  border: 1px solid #86a694;
+  border-radius: .5rem;
+}
+.study-shared img { max-height: 12rem; object-fit: contain; }
+.study-shared button { margin: .6rem .3rem 0 0; min-height: 2.75rem; }
+.study-shared p { max-height: 12rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.study-incoming { padding: .55rem .75rem; border: 1px solid #86a694; border-radius: .5rem; }
+.personal-study [hidden] { display: none; }
+.personal-study textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: .35rem 0 .6rem;
+  padding: .65rem;
+  border: 1px solid #628874;
+  border-radius: .45rem;
+  resize: vertical;
+  color: #19251f;
+  background: #fcf8ed;
+  font: inherit;
+}
+.study-saved-card {
+  margin: .7rem 0;
+  padding: .65rem;
+  border: 1px solid #628874;
+  border-radius: .5rem;
+}
+.study-saved-card img { max-height: 24rem; object-fit: contain; }
+.study-saved-card p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.study-saved-card button { margin: .55rem 0 0; }
 .verse sup a,
 .related-verse {
   text-decoration: underline;
@@ -522,7 +627,39 @@ main:focus {
   margin: 0;
 }
 #offline-tools {
+  padding-bottom: 0;
+}
+.site-footer {
   padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.site-footer .developer {
+  color: var(--muted);
+  margin: 16px 0 0;
+}
+.support-body {
+  max-width: 640px;
+  padding: 4px 0 8px;
+}
+.support-account {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin: 16px 0;
+  font-size: 16px;
+}
+.support-account dt {
+  color: var(--muted);
+}
+.support-account dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.copy-status {
+  color: var(--gold);
+  margin-left: 4px;
 }
 #download-bible {
   scroll-margin-bottom: calc(84px + env(safe-area-inset-bottom));

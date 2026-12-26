@@ -2,8 +2,13 @@ import { APP_VERSION } from "./lib/version.js";
 import { READING_VERSION, readState, writeState } from "./lib/storage.js";
 import { keywordHref, legacyKeywordId, parseKeywordId } from "./lib/keyword-ids.js";
 import { initPwa } from "./lib/pwa.js";
+import { initDeveloperSupport } from "./lib/developer-support.js";
 import { parseRefs } from "./lib/refs.js";
 import { httpsSourceUrl } from "./lib/source-links.js";
+import { mountVisualResources } from "./features/verse-research/resources.js";
+import { mountPersonalStudy, personalStudyMarkup } from "./lib/personal-study.js";
+import { personalStudyCloud } from "./lib/personal-study-config.js";
+import { acceptStudyShare, hasStudyShare, rememberShareDestination, shareDestination } from "./lib/study-share.js";
 const main = document.querySelector("main");
 const esc = (s) =>
   String(s).replace(
@@ -75,6 +80,7 @@ const url = (b, c) => `#b-${b}${c ? `-${c}` : ""}`;
 const verseUrl = (b, c, v, end = v) =>
   `${url(b, c)}-v${v}${end === v ? "" : `-${end}`}`;
 const verseId = (c, v) => `verse-${c}-${v}`;
+const bethlehemPhoto = { book: 39, chapter: 2, verse: 1, word: "베들레헴" };
 const commentaryVerseLinks = ".related-verse, .claim-reference, .verse-research__reference";
 const commentarySources = ".claim-sources, .verse-research__evidence";
 const entryViews = new Map();
@@ -208,7 +214,19 @@ function bookScreen(b) {
   const bk = books[b];
   return `<a class="back" href="#books">‹ 성경 찾기</a><p class="eyebrow">${b < 39 ? "구약" : "신약"} 성경</p><h1>${esc(bk.name)}</h1><p class="muted">${bk.chapters}장 · ${bk.verses.toLocaleString()}절${index[b] ? " · 키워드 해설 제공" : ""}</p><h2>장 선택</h2><div class="chapters">${Array.from({ length: bk.chapters }, (_, i) => `<a class="chapter-tile" href="${url(b, i + 1)}" aria-label="${i + 1}장${index[b]?.includes(i + 1) ? ", 해설 있음" : ""}">${i + 1}${index[b]?.includes(i + 1) ? '<span class="dot" aria-hidden="true">●</span>' : ""}</a>`).join("")}</div>`;
 }
-function verseMarkup(b, chapters, refs, term = "", defaultChapter = null, target = null) {
+function studyWords(text, hasPublicPhoto) {
+  const wordButton = (word) => `<button class="verse-photo-word" type="button" aria-haspopup="dialog"
+    aria-controls="bethlehem-photo" data-study-word>${esc(word)}</button>`;
+  return text.split(/([\p{L}\p{M}\p{N}]+)/u).map((part, index) => {
+    if (index % 2 === 0) return esc(part);
+    if (hasPublicPhoto && part.startsWith(bethlehemPhoto.word)) {
+      return wordButton(bethlehemPhoto.word) + esc(part.slice(bethlehemPhoto.word.length));
+    }
+    return wordButton(part);
+  }).join("");
+}
+
+function verseMarkup(b, chapters, refs, term = "", defaultChapter = null, target = null, study = false) {
   const out = [];
   for (const { chapter, verse, text } of parseRefs(
     refs,
@@ -229,10 +247,17 @@ function verseMarkup(b, chapters, refs, term = "", defaultChapter = null, target
       : "";
     const label = `${chapter}:${verse}`;
     const linkedNumber = `<a href="${verseUrl(b, chapter, verse)}" aria-label="${chapter}장 ${verse}절로 이동">${label}</a>`;
+    let words = esc(text);
+    if (term) {
+      words = words.split(esc(term)).join(`<mark>${esc(term)}</mark>`);
+    } else if (study) {
+      words = studyWords(text, b === bethlehemPhoto.book && chapter === bethlehemPhoto.chapter && verse === bethlehemPhoto.verse);
+    }
+    const studyButton = study
+      ? `<button type="button" class="verse-study-button" aria-label="${verse}절 내 자료" aria-haspopup="dialog"
+          aria-controls="bethlehem-photo" data-study-verse>내 자료</button>` : "";
     out.push(
-      `${context}${back}<p class="verse${selected ? " verse-selected" : ""}"${term ? "" : ` id="${verseId(chapter, verse)}"`}${first ? ' tabindex="-1" aria-describedby="verse-reference" data-verse-target' : ""}><sup>${linkedNumber}</sup>${
-        term ? esc(text).split(esc(term)).join(`<mark>${esc(term)}</mark>`) : esc(text)
-      }</p>`,
+      `${context}${back}<p class="verse${selected ? " verse-selected" : ""}"${term ? "" : ` id="${verseId(chapter, verse)}"`}${study ? ` data-study-position="${verse}"` : ""}${first ? ' tabindex="-1" aria-describedby="verse-reference" data-verse-target' : ""}><sup>${linkedNumber}</sup>${words}${studyButton}</p>`,
     );
   }
   return out.join("");
@@ -335,12 +360,24 @@ function chapterScreen(b, c, bible, d, target, expanded) {
       <details id="chapter-text" data-chapter="${url(b, c)}" ${expanded ? "open" : ""}>
         <summary>본문 읽기 · ${verses}절</summary>
         ${chapterVerseForm(verses)}
+        <p class="muted">단어를 누르거나 절 끝의 ‘내 자료’에서 그림과 답변을 저장할 수 있습니다.</p>
+        <p class="study-incoming" id="study-incoming"${hasStudyShare() ? "" : " hidden"}>공유한 자료를 저장할 절이나 단어를 눌러 주세요.</p>
         ${target ? "" : `<div class="sermon-actions">${sermonPassageLink(b, c, null)}</div>`}
         <section class="paper" aria-label="개역한글 본문">
-          ${verseMarkup(b, bible.chapters, `${c}:1–${verses}`, "", null, target)}
+          ${verseMarkup(b, bible.chapters, `${c}:1–${verses}`, "", null, target, true)}
           ${copyright}
         </section>
       </details>
+      <dialog id="bethlehem-photo" class="verse-photo-dialog" aria-labelledby="bethlehem-photo-title">
+        <div class="verse-photo-heading">
+          <div><p id="study-reference"></p><h2 id="bethlehem-photo-title"></h2></div>
+          <form method="dialog"><button class="secondary" autofocus>닫기</button></form>
+        </div>
+        <div class="verse-photo-content">
+          <div id="bethlehem-photo-content"></div>
+          ${personalStudyMarkup}
+        </div>
+      </dialog>
       ${commentary}
     </div>`;
 }
@@ -400,7 +437,7 @@ function settingsScreen(titles) {
           })
           .join("")}</ul>`
       : '<p class="muted">키워드 해설에서 즐겨찾기를 눌러 모아 보세요.</p>'
-  }<h2>이 앱에 관하여</h2><p>본문 66권 · 키워드 해설 현재 룻기 4장 제공</p><p>버전 ${esc(APP_VERSION)} · 읽기 전용 학습 앱</p><p>성경전서 개역한글판 © 대한성서공회 1961</p><p>전자본문 출처: <a href="https://github.com/thiagobodruk/bible/blob/master/json/ko_krv.json" target="_blank" rel="noopener noreferrer">thiagobodruk/bible ko_krv.json</a>. 1961년 인쇄본과 전 구절을 대조한 자료가 아닙니다. 본문 문자열은 원본을 보존합니다.</p><p>본문과 해설을 구분해 읽어 주세요. 해석에 견해 차이가 있을 수 있습니다. 룻기 전달 해설 중 검토 중인 표현은 해당 키워드에 안내합니다.</p><p>학습 기록은 이 브라우저에만 저장됩니다. 계정 동기화와 서버 전송은 하지 않습니다. 브라우저 데이터를 지우면 학습 기록도 사라집니다.</p><p>설치와 오프라인 저장 상태는 아래 ‘설치·오프라인 저장’에서 확인하세요.</p></section>`;
+  }<h2>이 앱에 관하여</h2><p>본문 66권 · 키워드 해설 현재 룻기 4장 제공</p><p>버전 ${esc(APP_VERSION)}</p><p>성경전서 개역한글판 © 대한성서공회 1961</p><p>전자본문 출처: <a href="https://github.com/thiagobodruk/bible/blob/master/json/ko_krv.json" target="_blank" rel="noopener noreferrer">thiagobodruk/bible ko_krv.json</a>. 1961년 인쇄본과 전 구절을 대조한 자료가 아닙니다. 본문 문자열은 원본을 보존합니다.</p><p>본문과 해설을 구분해 읽어 주세요. 해석에 견해 차이가 있을 수 있습니다. 룻기 전달 해설 중 검토 중인 표현은 해당 키워드에 안내합니다.</p><p>이어 읽기, 즐겨찾기, 설교 노트는 이 브라우저에 저장됩니다. 브라우저 데이터를 지우면 이 기록도 사라집니다.</p>${personalStudyCloud ? "<p>‘내 AI 자료’는 이 브라우저에 저장하거나 Google 계정에 연결해 기기 간 동기화할 수 있습니다.</p>" : ""}<p>설치와 오프라인 저장 상태는 아래 ‘설치·오프라인 저장’에서 확인하세요.</p></section>`;
 }
 document.querySelector(".skip").addEventListener("click", (event) => {
   event.preventDefault();
@@ -430,7 +467,39 @@ async function route() {
       readingOpened = false,
       verseTarget = null,
       setup = () => {};
-    if (h === "home") {
+    const shareRoute = /^shared-(image|answer|gemini)-(.+)$/.exec(h);
+    if (shareRoute) {
+      const [, kind, id] = shareRoute;
+      const answer = kind !== "image";
+      const received = await acceptStudyShare(kind, id);
+      if (ticket !== epoch) return;
+      if (received) {
+        const target = shareDestination();
+        if (target && books[target.book]?.chapters >= target.chapter) {
+          const bible = await load(`data/bible/${target.book}.json`);
+          if (ticket !== epoch) return;
+          if (bible.chapters[target.chapter - 1]?.[target.verse - 1] !== undefined) {
+            const next = makeEntry(verseUrl(target.book, target.chapter, target.verse));
+            next.sharedPosition = target;
+            history.replaceState({ ...history.state, readingEntry: next }, "", next.hash);
+            return route();
+          }
+        }
+        html = `<section class="lesson">
+          <h1>공유한 ${answer ? "답변" : "그림"}</h1>
+          <p>저장할 단어나 절 끝의 ‘내 자료’를 눌러 주세요.</p>
+          <a class="primary" href="#books">저장 위치 찾기</a>
+        </section>`;
+      } else {
+        html = `<section class="lesson">
+          <h1>${answer ? "답변을" : "그림을"} 받을 수 없습니다</h1>
+          <p>${answer
+            ? "AI 앱에서 답변 글을 선택해 공유해 주세요. 최대 16,000자까지 저장할 수 있습니다."
+            : "20MB 이하의 JPG, PNG, WebP 그림 한 장을 다시 공유해 주세요."}</p>
+          <a class="secondary" href="#home">홈으로 돌아가기</a>
+        </section>`;
+      }
+    } else if (h === "home") {
       html = home();
       setup = () => {
         main.querySelector("#open-offline").onclick = () => {
@@ -592,6 +661,48 @@ async function route() {
             if (commentaryButton) commentaryButton.onclick = () => main.querySelector("#chapter-commentary").focus();
             const back = main.querySelector("[data-verse-back]");
             if (back) back.onclick = () => history.back();
+            const dialog = main.querySelector("#bethlehem-photo");
+            const content = dialog.querySelector("#bethlehem-photo-content");
+            const personalStudy = mountPersonalStudy(dialog);
+            disposeView = personalStudy.dispose;
+            const chapterText = main.querySelector("#chapter-text");
+            const openStudy = (button) => {
+              const isWord = button.hasAttribute("data-study-word");
+              const verse = Number(button.closest("[data-study-position]").dataset.studyPosition);
+              const word = isWord ? button.textContent : "";
+              const reference = `${books[b].name} ${c}:${verse}`;
+              dialog.querySelector("#study-reference").textContent = isWord ? reference : "개역한글";
+              dialog.querySelector("#bethlehem-photo-title").textContent = word || reference;
+              content.replaceChildren();
+              if (b === bethlehemPhoto.book && c === bethlehemPhoto.chapter &&
+                  verse === bethlehemPhoto.verse && word === bethlehemPhoto.word) {
+                mountVisualResources(content, {
+                  passage: { book: b, chapter: c, first: verse, last: verse }, compact: true,
+                });
+              }
+              const position = { book: b, chapter: c, verse, word };
+              rememberShareDestination(position);
+              personalStudy.open({ ...position, reference, text: bible.chapters[c - 1][verse - 1] });
+              dialog.showModal();
+            };
+            chapterText.addEventListener("click", (event) => {
+              const button = event.target.closest("[data-study-word], [data-study-verse]");
+              if (!button || dialog.open) return;
+              if (button.hasAttribute("data-study-word") && event.detail > 0 &&
+                  document.getSelection()?.isCollapsed === false) return;
+              openStudy(button);
+            });
+            dialog.addEventListener("close", () => {
+              main.querySelector("#study-incoming")?.toggleAttribute("hidden", !hasStudyShare());
+            });
+            if (hasStudyShare() && entry.sharedPosition) {
+              const { verse, word } = entry.sharedPosition;
+              const line = chapterText.querySelector(`[data-study-position="${verse}"]`);
+              const button = word
+                ? [...(line?.querySelectorAll("[data-study-word]") ?? [])].find((node) => node.textContent === word)
+                : line?.querySelector("[data-study-verse]");
+              if (button) openStudy(button);
+            }
           };
         }
         if (ticket === epoch)
@@ -629,7 +740,7 @@ async function route() {
       else a.removeAttribute("aria-current");
     });
     if (savedView || verseTarget) await document.fonts.ready;
-    if (ticket !== epoch || entry.hash !== location.hash) return;
+    if (ticket !== epoch || entry.hash !== location.hash || main.querySelector("dialog[open]")) return;
     if (savedView) {
       const sourceLink = returnFocus?.entryKey === entry.key
         ? main.querySelectorAll(commentaryVerseLinks)[returnFocus.linkIndex]
@@ -652,3 +763,4 @@ addEventListener("hashchange", route);
 route();
 
 initPwa();
+initDeveloperSupport();

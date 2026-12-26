@@ -238,6 +238,39 @@ async function downloadSermonBackup(page) {
   return download.path();
 }
 
+async function checkPersonalStudy(browser) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  await page.goto("http://127.0.0.1:8765/#b-39-2-v2");
+  const verse = page.locator("#verse-2-2");
+  const wordButton = verse.getByRole("button", { name: "별을", exact: true });
+  const verseButton = verse.getByRole("button", { name: "2절 내 자료", exact: true });
+  const wordDialog = page.getByRole("dialog", { name: "별을", exact: true });
+  const verseDialog = page.getByRole("dialog", { name: "마태복음 2:2", exact: true });
+  const wordAnswer = "별이라는 단어의 연구 답변";
+  const verseAnswer = "이 절 전체의 연구 답변";
+  for (const [button, dialog, value] of [
+    [wordButton, wordDialog, wordAnswer], [verseButton, verseDialog, verseAnswer],
+  ]) {
+    await button.click();
+    await dialog.getByRole("button", { name: "답변 붙여넣기" }).click();
+    await dialog.getByLabel("내 AI 답변").fill(value);
+    await dialog.getByRole("button", { name: "답변 저장" }).click();
+    await dialog.getByText(value, { exact: true }).waitFor();
+    await dialog.getByRole("button", { name: "닫기" }).click();
+  }
+  await page.reload();
+  for (const [button, dialog, value] of [
+    [wordButton, wordDialog, wordAnswer], [verseButton, verseDialog, verseAnswer],
+  ]) {
+    await button.click();
+    await dialog.getByText(value, { exact: true }).waitFor();
+    assert.deepEqual(await dialog.locator(".study-saved-card p").allTextContents(), [value]);
+    await dialog.getByRole("button", { name: "닫기" }).click();
+  }
+  await page.close();
+  console.log("Personal study PASS: word and whole-verse answers stay separate after reload");
+}
+
 async function checkSermonNotebook(browser) {
   const base = "http://127.0.0.1:8765/";
   const context = await browser.newContext({
@@ -626,6 +659,7 @@ async function checkSermonPrint(browser) {
   await checkSermonNotebook(browser);
   await checkSermonNoteLimit(browser);
   await checkSermonPrint(browser);
+  await checkPersonalStudy(browser);
   assert.deepEqual(errors, []);
   console.log(
     "PASS: 3 widths, 16 keywords, copyright, lazy loading, resume, search/filter, invalid routes, zero JS errors",

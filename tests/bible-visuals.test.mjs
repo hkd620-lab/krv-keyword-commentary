@@ -79,6 +79,20 @@ test("visual tag and category filters combine with the selected passage", () => 
   assert.deepEqual(findVisuals({ category: "toString" }), []);
 });
 
+test("Matthew 2:1 serves the same Bethlehem photo verified on the tablet", async () => {
+  const photosAt = (verse) => findVisuals({
+    reference: { book: 39, chapter: 2, first: verse, last: verse },
+    tag: "베들레헴",
+    category: "place-photo",
+  });
+  const [photo] = photosAt(1);
+  assert.deepEqual(ids(photosAt(1)), ["bethlehem-skyline"]);
+  assert.deepEqual(photosAt(5), []);
+  const bytes = await readFile(new URL(getVisualMediaUrl(photo.media[0].file)));
+  assert.equal(createHash("sha256").update(bytes).digest("hex"),
+    "906b33652353886598767dca26832b1fb7536e3e56c58a45585d7931e9e218c3");
+});
+
 test("unapproved candidates have source notes and expose no display media", () => {
   assert.deepEqual(findVisuals({ category: "map" }), []);
   const [map] = findVisualCandidates({ tag: "모압", reference: { book: 7, chapter: 1 } });

@@ -1,4 +1,4 @@
-self.KRV_REVISION="4c2fe635b9f2a924";
+self.KRV_REVISION="e6f8ba1275796977";
 self.KRV_BIBLE_REVISION="5b76e6372773aca9";
 self.KRV_ASSETS=[
   "app.js",
@@ -37,8 +37,15 @@ self.KRV_ASSETS=[
   "icons/icon-512.png",
   "index.html",
   "lib/count.js",
+  "lib/developer-support.js",
+  "lib/gemini-share-config.js",
   "lib/keyword-ids.js",
   "lib/learning-meta.js",
+  "lib/personal-study-cloud.js",
+  "lib/personal-study-config.js",
+  "lib/personal-study-image.js",
+  "lib/personal-study-storage.js",
+  "lib/personal-study.js",
   "lib/pwa.js",
   "lib/refs.js",
   "lib/scripture-search.js",
@@ -49,6 +56,7 @@ self.KRV_ASSETS=[
   "lib/sermon-storage.js",
   "lib/source-links.js",
   "lib/storage.js",
+  "lib/study-share.js",
   "lib/version.js",
   "manifest.webmanifest",
   "styles.css"

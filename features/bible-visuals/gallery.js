@@ -25,7 +25,7 @@ export function mountVisualGallery(host, books) {
     const matches = findVisuals({ category: category.value || undefined });
     status.textContent = `자료 ${matches.length}건`;
     results.replaceChildren(...matches.map((entry) => {
-      const card = renderVisual(doc, entry, "h2");
+      const card = renderVisual(doc, entry, { headingTag: "h2" });
       const passages = doc.createElement("ul");
       passages.setAttribute("aria-label", "연결 본문");
       for (const { book, chapter, first, last } of entry.refs) {
